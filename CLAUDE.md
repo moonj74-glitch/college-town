@@ -7,8 +7,9 @@ This file is the current project status source of truth. Implementation performe
 v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 
 - Source: `College-Town-v0.1-source.zip` (25 files), SHA-256 `51404b3ae05f2c0664a918e311b9b5493989d4f578f38de98f3c68c72ce7ad2d`.
-- Imported by Claude Code on 2026-10-29 as commit `8db187040a954fe0ac2b8b4e2ccc7106e98d1800`, tagged `v0.1`, on branch `stage1-prototype`. The imported tree is byte-identical to the ZIP contents.
-- Everything after the `v0.1` tag is a separate, later change.
+- Imported by Claude Code on 2026-10-29 as commit `8db187040a954fe0ac2b8b4e2ccc7106e98d1800` on branch `stage1-prototype`. The imported tree is byte-identical to the ZIP contents. That commit is the v0.1 baseline.
+- The `v0.1` tag must point to that commit. Claude Code created it but could not push it: the cloud session's git proxy allows branch pushes only. Until someone creates `v0.1` on GitHub against `8db1870`, the commit hash is the baseline reference.
+- Everything after the baseline commit is a separate, later change.
 
 ## Built
 
