@@ -1,0 +1,9 @@
+College Town v0.1
+Command: npm run build
+Node: 24.22.1
+TypeScript noEmit: PASS
+Vite 7.3.7 production build: PASS
+Final entry: assets/index-B__DBHN2.js (559.87 kB; gzip 144.96 kB)
+CSS: assets/index-j09CvztZ.css (7.71 kB)
+Advisory: JS chunk exceeds 500 kB.
+No deploy or publish performed.

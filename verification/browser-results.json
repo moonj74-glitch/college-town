@@ -1,0 +1,47 @@
+{
+  "category": "Automated Chromium browser testing; phone checks are viewport/touch emulation",
+  "browser": "153.0.8010.0",
+  "results": [
+    {
+      "name": "WASD movement and statue collision",
+      "result": "PASS"
+    },
+    {
+      "name": "Drag look and keyboard turn",
+      "result": "PASS"
+    },
+    {
+      "name": "Collect, display, save, reload; no duplicate collectible",
+      "result": "PASS"
+    },
+    {
+      "name": "Dialogue releases gameplay, focuses UI, resumes without movement",
+      "result": "PASS"
+    },
+    {
+      "name": "Lab drying, ink bands, blank selection, reset and menu scrolling",
+      "result": "PASS"
+    },
+    {
+      "name": "Save failure remains exportable; malformed and failed imports preserve progress",
+      "result": "PASS"
+    },
+    {
+      "name": "Pointer-lock refusal, actual lock/release and blur pause",
+      "result": "PASS"
+    },
+    {
+      "name": "Backup restores after clearing this isolated context only; home is free",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone viewport, simultaneous two-finger movement/look, cancellation and orientation",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

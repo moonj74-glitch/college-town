@@ -1,0 +1,14 @@
+
+> college-town@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/scratch/9bfdb26a959d/college-town
+
+ ✓ tests/state.test.ts (13 tests) 17ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  20:00:57
+   Duration  460ms (transform 106ms, setup 0ms, collect 134ms, tests 17ms, environment 0ms, prepare 92ms)
+
