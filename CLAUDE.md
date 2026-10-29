@@ -2,6 +2,14 @@
 
 This file is the current project status source of truth. Implementation performed in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. The project is independent of Riff City and all other games.
 
+## Provenance
+
+v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
+
+- Source: `College-Town-v0.1-source.zip` (25 files), SHA-256 `51404b3ae05f2c0664a918e311b9b5493989d4f578f38de98f3c68c72ce7ad2d`.
+- Imported by Claude Code on 2026-10-29 as commit `8db187040a954fe0ac2b8b4e2ccc7106e98d1800`, tagged `v0.1`, on branch `stage1-prototype`. The imported tree is byte-identical to the ZIP contents.
+- Everything after the `v0.1` tag is a separate, later change.
+
 ## Built
 
 - First-person, collidable Old Quad with original toon-style Make Lab facade, professor-and-bird statue, Gus Albright, bus marker, lab bench, one rubber duck, and one display shelf.
@@ -16,7 +24,9 @@ This file is the current project status source of truth. Implementation performe
 Build path: `/workspace/scratch/9bfdb26a959d/college-town`.
 No repository was attached. No repository was created; no branch, commit hash, push, or deployment exists. A dedicated College Town repository is still needed. Source ZIP is the recovery artifact. Do not infer that `moonj74-glitch/college-town` exists.
 
-## Verification
+**Update 2026-10-29 (Claude Code):** The paragraph above records the Codex build workspace and is kept as written. Jason has since created the dedicated private repository `moonj74-glitch/college-town`. Work happens on `stage1-prototype`, the only branch; there is no `main`. No deployment, hosted preview or Netlify site exists.
+
+## Verification — previously reported by ChatGPT/Codex (2026-10-28)
 
 - **Automated state/lab tests:** 13/13 PASS, Vitest 3.2.7. Includes fake IndexedDB transactions and injected failure cases. See `verification/unit-tests.txt`.
 - **Automated browser:** 10/10 checks PASS (behavioral suite before the final render-resolution-only optimization; final production run checks the optimized renderer) on headless Linux Chromium 153.0.8010.0. Checks real UI interactions with development-only setup/failure hooks. Includes actual pointer lock and release, injected refusal, movement and statue collision, collection/display/reload, lab, failed save/import, export, recovery after simulated loss, and blur handling. See `verification/browser-results.json`.
@@ -27,6 +37,21 @@ No repository was attached. No repository was created; no branch, commit hash, p
 - **Human playtest / motion comfort / enjoyment / learning:** NOT TESTED.
 - **Safari / Firefox:** NOT TESTED.
 - **Long-term retention / actual quota exhaustion:** NOT TESTED. Injected failures and fake IndexedDB checks are not substitutes.
+
+## Verification — newly executed by Claude Code (2026-10-29)
+
+Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.22.0, npm 10.9.4. These are separate runs; they do not replace the Codex results above.
+
+- **Locked install (`npm ci`):** PASS. Installed versions match `verification/dependencies.json`: three 0.186.1, @types/three 0.183.1, typescript 5.9.3, vite 7.3.7, vitest 3.2.7, fake-indexeddb 6.2.6, @playwright/test 1.64.1.
+- **`npm audit`:** 3 advisories (2 critical in `tinypool`, 1 moderate in `@vitest/mocker`). Both come in through the Vitest test runner and are not part of the built site. Nothing was changed; the offered fix is a breaking Vitest 5 upgrade.
+- **Type check (`tsc --noEmit`):** PASS.
+- **Automated state/lab tests (`npm test`):** 13/13 PASS, Vitest 3.2.7.
+- **Production build (`npm run build`):** PASS. The output matches the Codex build exactly: `assets/index-B__DBHN2.js` (559.87 kB; gzip 144.96 kB) and `assets/index-j09CvztZ.css` (7.71 kB). The >500 kB chunk advisory still appears; it is not a failure.
+- **Automated browser suite (`node tests/browser.mjs`):** 10/10 PASS, no page errors, headless Linux Chromium 153.0.8010.12 (SwiftShader software rendering). The phone checks are viewport/touch emulation, not device evidence.
+- **Performance (`node tests/performance.mjs`):** headless Chromium 153.0.8010.12 with SwiftShader, 1280×720. The adaptive renderer settled at 896×503. 302.4 s, 58 rounds, average 17.32 fps, median frame 33.4 ms, p95 150 ms, p99 183.3 ms, max 250 ms, 728 frames above 100 ms. 0 page errors; test hooks absent. This is slower than the Codex run (35.29 fps) on a different software-rendering machine. Neither number says anything about real GPU hardware.
+- **Packaged built site:** `College-Town-v0.1-built-site.zip` (`college-town-site/` only) was extracted and served with `python3 -m http.server`. In headless Chromium, the title screen loaded, "Step into the quad" entered the scene, walking worked and the status showed "Saved." No page errors, no failed asset requests and no test hooks. The browser's automatic `/favicon.ico` request returns 404 because the site has no favicon; this is cosmetic.
+- **Firefox:** NOT TESTED. The cloud environment's network policy blocked the Playwright Firefox download (`playwright.download.prss.microsoft.com`) and Mozilla's download hosts. Jason's own Firefox will be the first Firefox run.
+- **Safari, physical devices, human playtest:** NOT TESTED.
 
 ## Known limits
 
@@ -49,7 +74,7 @@ Future universe: Squish Cosmos, chemistry/Squish Atom, biology/Seed Keeper, Litt
 
 Later topics: college pathways/costs/aid, study/help-seeking, writing/sources/numeracy, money, food/rest/health, relationships/boundaries/help, campus segregation/women's exclusion/disability access/protest, optional exam practice. Sensitive topics require qualified review: non-graphic, no punishment for victimization, no guarantees that vigilance prevents harm. Trades depict repetition, skill, and troubleshooting without intelligence ranking. No academic gate controls access or return home.
 
-## Final production performance and release status
+## Final production performance and release status — reported by ChatGPT/Codex (2026-10-28)
 
 Automated Linux headless Chromium 153.0.8010.0, SwiftShader software rendering. Viewport 1280×720, device pixel ratio 1; bounded adaptive resolution finished at 896×503. Five-minute scripted route: repeated walks and 60° keyboard turns, with settings-menu visits.
 
