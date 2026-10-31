@@ -5,7 +5,7 @@ import { FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
 
 export type Rect=[number,number,number,number];
-export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean}
+export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean;object?:T.Object3D}
 export interface Npc {id:string;fig:Figure;yaw:number}
 export interface Area {
  id:AreaId;scene:T.Scene;bounds:[number,number,number,number];obstacles:Rect[];circles:[number,number,number][];targets:Target[];
@@ -20,7 +20,7 @@ const findGlint=glintTexture();
 function placeFindable(area:Area,shared:Shared,id:string,x:number,y:number,z:number,ry=0,reach=2){
  const g=findableModel(id);g.position.set(x,y,z);g.rotation.y=ry;area.scene.add(g);
  const f=FINDABLES.find(f=>f.id===id)!;const glint=sprite(findGlint,x,y+.18,z,.32,.32,{opacity:.8});area.scene.add(glint);
- area.targets.push({id:'find:'+id,label:`Pick up the ${f.name.toLowerCase()}`,pos:V(x,y+.05,z),reach,small:true,enabled:()=>!shared.owned.has(id)});
+ area.targets.push({id:'find:'+id,label:`Pick up the ${f.name.toLowerCase()}`,pos:V(x,y+.05,z),reach,small:true,enabled:()=>!shared.owned.has(id),object:g});
  return {g,glint,id};
 }
 function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
@@ -281,7 +281,8 @@ export function buildRoom(_shared:Shared):Area{
 function printTexture(){const c=document.createElement('canvas');c.width=330;c.height=250;const x=c.getContext('2d')!;x.fillStyle='#f4ecd8';x.fillRect(0,0,330,250);x.fillStyle='#2e5f8f';x.beginPath();x.ellipse(170,150,82,50,0,0,7);x.fill();x.beginPath();x.arc(225,92,36,0,7);x.fill();x.fillStyle='#e2a43a';x.beginPath();x.moveTo(255,92);x.lineTo(292,100);x.lineTo(256,108);x.fill();x.fillStyle='#f4ecd8';x.beginPath();x.arc(234,84,6,0,7);x.fill();x.strokeStyle='#2e5f8f';x.lineWidth=8;x.beginPath();x.arc(92,128,14,Math.PI*.2,Math.PI*1.7);x.stroke();x.fillStyle='#2e5f8f';x.font='bold 20px Georgia';x.fillText('BLUE DUCK · ART CLUB',60,232);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 let portraitFn:(s:Save)=>string=()=>'';
 export function setPortrait(fn:(s:Save)=>string){portraitFn=fn;}
+let mirrorToken=0;
 function drawMirror(c:HTMLCanvasElement,s:Save){
- return new Promise<void>(resolve=>{const img=new Image();img.onload=()=>{const x=c.getContext('2d')!;const g=x.createLinearGradient(0,0,220,240);g.addColorStop(0,'#dfe9e6');g.addColorStop(1,'#b9cbc8');x.fillStyle=g;x.fillRect(0,0,220,240);x.drawImage(img,10,20,200,200);x.fillStyle='#ffffff55';x.beginPath();x.moveTo(20,0);x.lineTo(70,0);x.lineTo(0,90);x.lineTo(0,40);x.fill();resolve();};img.onerror=()=>resolve();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portraitFn(s));});
+ const token=++mirrorToken;return new Promise<void>(resolve=>{const img=new Image();img.onload=()=>{if(token!==mirrorToken){resolve();return;}const x=c.getContext('2d')!;const g=x.createLinearGradient(0,0,220,240);g.addColorStop(0,'#dfe9e6');g.addColorStop(1,'#b9cbc8');x.fillStyle=g;x.fillRect(0,0,220,240);x.drawImage(img,10,20,200,200);x.fillStyle='#ffffff55';x.beginPath();x.moveTo(20,0);x.lineTo(70,0);x.lineTo(0,90);x.lineTo(0,40);x.fill();resolve();};img.onerror=()=>resolve();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portraitFn(s));});
 }
 export { PRINT_ID, textTexture };

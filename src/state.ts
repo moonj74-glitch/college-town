@@ -56,9 +56,10 @@ export function flag(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case.in
 export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
 // Moving a decoration onto an occupied slot of the same layer swaps it out to storage.
 export function place(s:Save,id:string,cell:number,rot=0):Save{
- const layer=DECOR.find(d=>d.id===id)?.layer;if(!layer)return s;
- const placed=s.room.placed.filter(p=>p.id!==id&&!(p.cell===cell&&DECOR.find(d=>d.id===p.id)!.layer===layer));
- return {...s,room:{...s.room,placed:[...placed,{id,cell,rot:((rot%4)+4)%4}]}};
+ const layer=DECOR.find(d=>d.id===id)?.layer;if(!layer)return s;const r=((rot%4)+4)%4,cur=s.room.placed.find(p=>p.id===id);
+ if(cur&&cur.cell===cell&&cur.rot===r)return s;
+ const placed=s.room.placed.filter(p=>p.id===id||!(p.cell===cell&&DECOR.find(d=>d.id===p.id)!.layer===layer)).map(p=>p.id===id?{id,cell,rot:r}:p);
+ return {...s,room:{...s.room,placed:cur?placed:[...placed,{id,cell,rot:r}]}};
 }
 export function rotate(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.map(p=>p.id===id?{...p,rot:(p.rot+1)%4}:p)}};}
 export function unplace(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.filter(p=>p.id!==id)}};}

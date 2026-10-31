@@ -66,6 +66,7 @@ export const CLUES:Record<string,string>={
 };
 
 export function nextHint(flags:readonly string[]){
+ if(flags.includes('revealed')&&!flags.includes('solved'))return 'You revealed the answer. Theo can make the corrected label whenever you visit the art club table.';
  if(!flags.includes('started'))return 'Take a closer look at the statue in the middle of the quad.';
  if(featureCount(flags)<2)return 'Look closely at the statue’s bird. The bill, neck, tail and size all have something to say.';
  if(!flags.includes('refs'))return 'Theo, at the art club table by the notice board, knows the pens around here.';

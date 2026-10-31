@@ -2,7 +2,7 @@
 export class Sound {
  private ctx?:AudioContext;private master?:GainNode;private ambience?:GainNode;private noise?:AudioBuffer;private wind?:AudioBufferSourceNode;private area='';private birdClock=4;private stepClock=0;
  volume=.6;
- start(){if(this.ctx){if(this.ctx.state==='suspended')void this.ctx.resume();return;}
+ start(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return;}
   const C=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!C)return;
   try{this.ctx=new C();}catch{return;}
   this.master=this.ctx.createGain();this.master.gain.value=this.volume*this.volume;this.master.connect(this.ctx.destination);
@@ -10,7 +10,7 @@ export class Sound {
   const n=this.ctx.sampleRate*2;this.noise=this.ctx.createBuffer(1,n,this.ctx.sampleRate);const d=this.noise.getChannelData(0);let last=0;for(let i=0;i<n;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5;}
  }
  setVolume(v:number){this.volume=v;if(this.master&&this.ctx)this.master.gain.setTargetAtTime(v*v,this.ctx.currentTime,.05);}
- suspend(){void this.ctx?.suspend();}
+ suspend(){this.ctx?.suspend().catch(()=>{});}
  setArea(area:string){if(!this.ctx||!this.ambience||!this.noise||area===this.area)return;this.area=area;
   this.wind?.stop();const src=this.ctx.createBufferSource();src.buffer=this.noise;src.loop=true;const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=area==='quad'?520:240;const g=this.ctx.createGain();g.gain.value=area==='quad'?.5:.22;src.connect(f).connect(g).connect(this.ambience);src.start();this.wind=src;
   this.ambience.gain.setTargetAtTime(.35,this.ctx.currentTime,.8);}
