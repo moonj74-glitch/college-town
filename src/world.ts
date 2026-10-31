@@ -23,6 +23,8 @@ export class World {
  sync(s:Save){this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);let changed=false;for(const a of Object.values(this.areas))changed=a.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
  update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);}
  resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);}
- adjustQuality(seconds:number){this.frameCost+=seconds;this.frameCount++;if(this.frameCount<180)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022;if(this.frameCost/this.frameCount>budget&&this.quality>.7){this.quality=Math.max(.7,this.quality-.15);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*this.quality);this.resize();}this.frameCost=0;this.frameCount=0;}
+ adjustQuality(seconds:number){this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022;if(this.frameCost/this.frameCount>budget&&this.quality>.55){this.quality=Math.max(.55,this.quality-.15);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*this.quality);this.resize();if(this.quality<=.7)this.simpleShadows();}this.frameCost=0;this.frameCount=0;}
+ // Struggling devices trade soft shadow edges (five filtered samples per pixel) for one sample.
+ simpleShadows(){if(this.renderer.shadowMap.type===T.BasicShadowMap)return;this.renderer.shadowMap.type=T.BasicShadowMap;for(const a of Object.values(this.areas))a.scene.traverse(o=>{const m=(o as T.Mesh).material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true);});this.renderer.shadowMap.needsUpdate=true;}
  render(){this.effect.render(this.area.scene,this.camera);}
 }

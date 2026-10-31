@@ -1,10 +1,29 @@
-# College Town v0.1 — Stage 1 feasibility
+# College Town v0.2 — Level 1
 
-A small first-person Old Quad prototype. Built in ChatGPT/Codex from Jason's College Town planning v9 implementation brief. This is the feasibility scene, not the full first level.
+A small first-person college town. Level 1 is a compact square with two interiors, three neighbors, six keepsakes to find, a room to decorate and an optional mystery. Nothing to pass, nowhere you have to be.
+
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 builds Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`.
+
+## What's in Level 1
+
+- **The Old Quad:** the Make Lab, Halvard Hall, the Beanery café, the Hollis statue, a notice board, the art club table, lawns, falling leaves, pigeons and the Night Bus stop. One golden-hour lighting condition.
+- **Two interiors:** walk through the Make Lab door or up to Room 2B in Halvard Hall.
+- **Three neighbors:** Gus Albright (materials scientist, in the Make Lab), Theo Park (art club president at the zine table) and Rosa Delgado (facilities electrician fixing a lamp). Each has background stories and one personal question they may politely decline.
+- **Six findables, two rare:** the rubber duck, a brass bus token, a ginkgo leaf, a runaway chess pawn, a rare 1962 Hollis Society pin and a rare galaxy marble. None needs crouching or climbing. Display any one on the Found & Favored shelf; all of them show up on your room's shelves.
+- **Room 2B:** six starter decorations to place on a 3×3 floor grid, rotate or put in storage (rugs can sit under other things). The mirror lets you change your look: skin tone, hair, hair color, sweater and glasses.
+- **"The Goose That Wasn't"** (optional): a doodled label calls the statue's bird a goose. Look closely at the bird, get reference inks from Theo and an authorized sample from Rosa, compare them in the lab's Experiment 02, and hear Rosa's side. Ink chromatography can show the doodle is consistent with the communal pen, but it can't say who wrote it, and the game never blames anyone. Hints and a reveal are always available in the journal. Solving it earns a Blue Duck print for your room.
+- **Make Lab experiments:** Experiment 01 (what's inside an ink?) is always open. Experiment 02 (same pen?) opens with the case samples.
+- **Gentle sound:** footsteps, wind, birdsong and small UI sounds, all synthesized in the browser. Volume is in settings; 0 is silent.
+
+## Controls
+
+Desktop: WASD walk, drag to look, E interact, J journal, Escape menu. Arrow keys look; Q/R turn 30°. Mouse lock is optional in the menu.
+
+Touch: the left stick walks, drag the scene to look, and the action button interacts. Landscape is recommended. Settings include field of view, look sensitivity, text size, sound volume, invert-Y, snap turning and reduced motion. Head bob is always off.
 
 ## Run the source
 
-Use Node.js 22.12+ (the build was run on Node 24.22.1).
+Use Node.js 22.12+.
 
 ```sh
 npm ci
@@ -19,11 +38,11 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-The production files are in `dist/`. `base: './'` permits serving the directory at a nested path. If sustained frame times are high, the renderer lowers only the 3D resolution in bounded steps to 70%; DOM text stays at native resolution. All runtime assets are included; no external fonts, images, music, accounts, or API keys are needed. Do not launch by double-clicking index.html: ES modules require an HTTP server in normal browser configurations.
+The production files are in `dist/`. `base: './'` permits serving the directory at a nested path. All runtime assets are generated in code; no external fonts, images, audio, accounts or API keys are needed. Do not launch by double-clicking `index.html`: ES modules need an HTTP server in normal browser configurations.
 
-## Test the built-site ZIP on your own devices
+## Test the built site on your own devices
 
-Extract `College-Town-v0.1-built-site.zip`. It contains only `college-town-site/`, with index.html, bundled assets, and the runtime license notice.
+Extract `College-Town-v0.2-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -31,46 +50,43 @@ On a computer with Python 3, run from the extracted ZIP's parent directory:
 python3 -m http.server 8080 --bind 0.0.0.0 --directory college-town-site
 ```
 
-On that computer open `http://localhost:8080`. For a phone on the same Wi-Fi, use `http://YOUR-COMPUTER-LAN-IP:8080`. Replace the placeholder with that computer's real local-network address. Network/firewall settings must permit access. This starts a local test server; this project has not been published or deployed. Stop it with Ctrl+C when finished.
+On that computer open `http://localhost:8080`. For a phone on the same Wi-Fi, use `http://YOUR-COMPUTER-LAN-IP:8080`. Stop the server with Ctrl+C.
 
-Saves belong to a browser and origin. Changing the hostname, port, browser, or device does not move the save; export a backup and restore it in the other browser.
+`netlify.toml` lets Netlify build the site from this repository (build command `npm run build`, publish directory `dist`). Nothing has been deployed. A drag-and-drop deploy of the extracted `college-town-site` folder also works.
 
-## Five-minute visit
-
-1. Step into the quad. WASD walks; dragging looks; arrow keys look; Q/R turns 30 degrees. E interacts when a prompt appears. Escape pauses. Optional mouse lock is in the menu.
-2. Look near the bench on the right for a rubber duck. Take it, then cross to the discovery shelf on the left and display it.
-3. Talk with Gus in front of the Make Lab. The brief background conversation is available immediately.
-4. At the lab bench, choose ink or water, spot the baseline, allow drying, dip the lower paper edge, and watch or reveal the result. Reset freely.
-5. Open the menu to back up your progress or take the bus home. You can return immediately.
-
-Touch: left stick walks, independent right-side scene dragging looks, context button interacts. Landscape is recommended. Menus scroll normally in either orientation. Head bob is off. Settings include sensitivity, field of view, invert-Y, snap turning, reduced motion, and text size.
+Saves belong to a browser and origin. Changing the hostname, port, browser or device does not move the save; export a backup and restore it in the other browser.
 
 ## Save behavior
 
-Dedicated database: `college-town-v01`, object store `progress`, key `save`. No other game's data is read or changed. The schema is defined by `Save` and `validate` in `src/state.ts`.
+Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept.
 
-Writes are serialized; “Saved” means a write transaction completed. More recent changes remain unsaved until their own commit. Failed saves retain the live visit for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing invalid/unreadable stored data stays untouched; a temporary session is clearly labeled. Confirmed restoration of a valid backup can recover it.
+Writes are serialized; "Saved" means a write transaction completed. Failed saves keep the live visit available for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing unreadable stored data stays untouched; a temporary session is clearly labeled. Run one active tab per save.
 
-Browser data can be removed. Home-screen installation is not a permanent-save guarantee. Export backups periodically. Run one active tab per save; simultaneous editing in multiple tabs is not supported in this prototype.
+Browser data can be removed, and home-screen installation is not a permanent-save guarantee. Export backups now and then.
 
 ## Tests and evidence
 
-- `npm test`: 13 automated state/lab tests, including fake IndexedDB round trips and injected failures.
-- `node tests/browser.mjs`: browser checks using Playwright and a temporary Vite server. Install its browser first with `npx playwright install chromium` in a normal development environment. Optional `CHROMIUM_EXECUTABLE` and JSON `CHROMIUM_ARGS` select an existing test browser.
-- `node tests/performance.mjs`: starts a production preview and performs a five-minute scripted walking/turning/menu run. Run `npm run build` first.
-- Actual execution results are recorded in `verification/` and summarized in `CLAUDE.md`.
+- `npm test`: 22 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
+- `node tests/browser.mjs`: 17 browser checks using Playwright and a temporary Vite server. They cover movement and collision, every findable, doors, conversations and declines, the full case and the reveal path, room decorating, the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
+- `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
+- Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 
-The browser suite uses an isolated browser context and a development-only `?test=1` inspection interface for setup and injected failures. It exercises real browser input and UI; it is not physical-device testing. Production builds omit the inspection interface. No tests clear unrelated browser data.
+The browser suite uses a development-only `?test=1` inspection interface for setup and injected failures. Production builds omit it.
 
 ## Source map
 
-- `src/world.ts`: procedural 3D art, lighting, collision boundaries, interaction targets.
+- `src/main.ts`: game flow, HUD, every dialog, lab SVGs, room planner, mirror, travel between areas.
+- `src/areas.ts`: the quad, Make Lab and Room 2B: geometry, lights, collision, interaction targets, dynamic props.
+- `src/world.ts`: renderer, outline effect, area switching, collision checks, interaction picking, adaptive resolution.
+- `src/gfx.ts`: cel-shading gradient, material cache, canvas textures, geometry batching, signs, sky.
+- `src/models.ts`: people, ducks, findables, decorations, trees, benches, lamps, planters.
+- `src/content.ts`: areas, findables, decorations, avatar options, case flags, clues and hints.
+- `src/dialogue.ts`: what Gus, Theo and Rosa say.
+- `src/state.ts`: save schema v2, v1 migration, validation, IndexedDB, queued writes, restore.
+- `src/lab.ts`: experiment state machine and band data.
+- `src/portrait.ts`: avatar portrait SVG (dialogs and the room mirror).
+- `src/audio.ts`: procedural sound.
 - `src/input.ts`: pointer lock, drag look, keyboard and independent touch pointers.
-- `src/main.ts`: game flow, accessible DOM dialogs, lab SVG and interaction, backup UI.
-- `src/lab.ts`: bounded experiment state machine.
-- `src/state.ts`: save schema, collectible rules, IndexedDB, queued writes, restore.
 - `src/style.css`: responsive interface and touch controls.
 - `ASSET_LEDGER.md`: origin and rights records.
 - `CLAUDE.md`: authoritative current status and deferred scope.
-
-There was no repository attached to the build workspace. No repository, branch, commit, push, host, or deployment was created. A dedicated repository is still needed for ongoing development; the source ZIP is the recoverable project copy.

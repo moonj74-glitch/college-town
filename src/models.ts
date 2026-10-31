@@ -39,6 +39,9 @@ export function duck(color='#edbc36',curl=false,scale=1,bill='#c46f2a',eyes='#1f
  if(curl)b.add(new T.TorusGeometry(.05,.017,6,12,Math.PI*1.5),mat(color),0,.36,-.36,{ry:Math.PI/2});
  b.flush();return g;
 }
+// Textured materials are made once; models are rebuilt whenever the room or shelf changes.
+let marbleMat:T.Material|undefined,rugMat:T.Material|undefined;
+export function disposeModel(g:T.Object3D){g.traverse(o=>{const m=o as T.Mesh;if(m.isMesh)m.geometry.dispose();});g.clear();}
 export function findableModel(id:string){
  const g=new T.Group(),b=new Builder(g);
  if(id==='quad-rubber-duck')g.add(duck('#edbc36',false,.8));
@@ -46,12 +49,12 @@ export function findableModel(id:string){
  if(id==='ginkgo-leaf'){b.add(new T.CircleGeometry(.13,14,Math.PI*.22,Math.PI*.56),mat('#e9c23c',{side:T.DoubleSide}),0,.012,0,{rx:-Math.PI/2,cast:false});b.box(.012,.006,.1,'#b58a2a',0,.01,.05);}
  if(id==='chess-pawn'){const c='#2c2b2a';b.cyl(.07,.03,c,0,.015,0);b.cyl(.045,.1,c,0,.08,0,{},.028);b.cyl(.045,.015,c,0,.135,0);b.sphere(.04,c,0,.18,0);}
  if(id==='hollis-pin'){b.cyl(.05,.012,'#d9b452',0,.006,0);b.cyl(.04,.014,'#2f5f9f',0,.008,0);b.sphere(.016,'#f2e6c8',0,.016,0,{scale:[1.4,.4,1]});}
- if(id==='galaxy-marble')b.sphere(.04,mat('#ffffff',{map:tex.marble(),emissive:'#3b2a6a',emissiveIntensity:.6}),0,.04,0,{},[16,12]);
+ if(id==='galaxy-marble')b.sphere(.04,marbleMat??=mat('#ffffff',{map:tex.marble(),emissive:'#3b2a6a',emissiveIntensity:.6}),0,.04,0,{},[16,12]);
  b.flush();return g;
 }
 export function decorModel(id:string){
  const g=new T.Group(),b=new Builder(g);
- if(id==='rug'){b.box(1.5,.012,.95,mat('#ffffff',{map:tex.stripes('#c6683f','#efe1c4',7),outline:false}),0,.006,0,{cast:false});b.box(1.54,.008,.99,mat('#2f6e5c',{outline:false}),0,.004,0,{cast:false});}
+ if(id==='rug'){b.box(1.5,.012,.95,rugMat??=mat('#ffffff',{map:tex.stripes('#c6683f','#efe1c4',7),outline:false}),0,.006,0,{cast:false});b.box(1.54,.008,.99,mat('#2f6e5c',{outline:false}),0,.004,0,{cast:false});}
  if(id==='fern'){b.cyl(.16,.3,'#b7714a',0,.15,0,{},.2);b.cyl(.19,.04,'#9f5f3c',0,.3,0);for(let i=0;i<9;i++){const a=i/9*Math.PI*2;b.cone(.07,.55,i%2?'#5f8a4f':'#79a05a',Math.cos(a)*.12,.55,Math.sin(a)*.12,{rx:Math.sin(a)*.7,rz:-Math.cos(a)*.7});}}
  if(id==='lamp'){b.cyl(.18,.04,'#2b3a35',0,.02,0);b.cyl(.025,1.5,'#2b3a35',0,.77,0);for(let i=0;i<12;i++){const a=Math.PI-(i+.5)/12*Math.PI;b.cyl(.022,.125,'#2b3a35',.44+Math.cos(a)*.44,1.5+Math.sin(a)*.44,0,{rz:a},.022,8);}b.cone(.17,.22,mat('#e9c46a',{emissive:'#f1c26a',emissiveIntensity:.5}),.88,1.4,0,{},14);b.sphere(.06,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.4,outline:false}),.88,1.29,0,{cast:false});}
  if(id==='books'){const cs=['#8b4f7a','#3f5b8f','#d6a83a','#2f6e5c','#c6683f'];cs.forEach((c,i)=>{b.box(.42-i*.03,.07,.3-i*.01,c,(i%2-.5)*.04,.035+i*.07,0,{ry:(i-2)*.12});b.box(.4-i*.03,.055,.005,'#f3ead3',(i%2-.5)*.04,.035+i*.07,.15-i*.005,{ry:(i-2)*.12,cast:false});});}

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
-import { person, duck, findableModel, decorModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
+import { person, duck, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
 import { FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
 
@@ -48,11 +48,11 @@ export function buildQuad(shared:Shared):Area{
  skyDome(s,'#7fa6c4','#bcd1d6','#f6dcb3','#c9b48f');
  const sun=new T.DirectionalLight('#ffd8a8',2.75);sun.position.set(-14,13,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:24,bottom:-24,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;s.add(sun);
  s.add(new T.HemisphereLight('#ffe9c8','#7d8a68',1.7));const fill=new T.DirectionalLight('#a9c1dc',.55);fill.position.set(10,6,-12);s.add(fill);
- s.add(sprite(tex.glow('#fff4d6ff','#ffd28a00'),-70,40,90,60,60));s.add(sprite(tex.glow('#ffffffff','#fff2c800'),-55,31,70,10,10));
- const cloud=tex.cloud();[[-40,38,-90,40],[30,45,-100,50],[90,36,-30,44],[-95,30,10,38],[60,42,80,46],[-20,50,110,40]].forEach(([x,y,z,w])=>s.add(sprite(cloud,x,y,z,w,w/2,{opacity:.85})));
+ s.add(sprite(tex.glow('#fff4d6ff','#ffd28a00'),-55,31,70,24,24));s.add(sprite(tex.glow('#ffffffff','#fff2c800'),-55,31,70,8,8));
+ const cloud=tex.cloud();[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].forEach(([x,y,z,w])=>s.add(sprite(cloud,x,y,z,w,w/2,{opacity:.85})));
  // Ground: grass beyond, warm paving inside the square, two lawn beds.
  const paving=mat('#ffffff',{map:tex.paving('#d6c8ad','#b4a58b'),outline:false}),light=mat('#ffffff',{map:tex.paving('#e2d6bf','#c4b597'),outline:false}),grass=mat('#ffffff',{map:tex.grass('#8fa66f'),outline:false});
- b.box(200,.1,200,grass,0,-.08,0,{tile:4,cast:false});b.box(33,.1,23.4,paving,0,-.03,2.3,{tile:2,cast:false});
+ for(const [x,z,w,d] of [[0,-55.5,200,93],[0,64.5,200,101],[-58.25,2.3,83.5,23.4],[58.25,2.3,83.5,23.4]])b.box(w,.1,d,grass,x,-.08,z,{tile:4,cast:false});b.box(33,.1,23.4,paving,0,-.03,2.3,{tile:2,cast:false});
  b.box(3,.1,14,light,.5,-.02,6.5,{tile:2,cast:false});b.box(31,.1,2.2,light,0,-.02,3,{tile:2,cast:false});
  b.cyl(3.6,.1,light,.5,-.015,-1.5,{cast:false},3.6,40);
  for(const [x,z,w,d] of [[-12,10,6,6],[13,8.2,4,6]]){b.box(w,.14,d,grass,x,0,z,{tile:4,cast:false});b.box(w+.3,.18,.18,'#cdbf9f',x,.02,z-d/2,{cast:false});b.box(w+.3,.18,.18,'#cdbf9f',x,.02,z+d/2,{cast:false});b.box(.18,.18,d,'#cdbf9f',x-w/2,.02,z,{cast:false});b.box(.18,.18,d,'#cdbf9f',x+w/2,.02,z,{cast:false});}
@@ -76,7 +76,7 @@ export function buildQuad(shared:Shared):Area{
  // Halvard Hall.
  const brick2=mat('#ffffff',{map:tex.brick('#c98a62','#dfc3a3')});
  b.box(13,10.5,7,brick2,8.5,5.25,-11.5,{tile:2.4});b.box(13.25,.55,7.25,'#d7c7a3',8.5,.27,-11.5);for(const y of [3.5,7])b.box(13.2,.18,7.2,cream,8.5,y,-11.5);b.box(13.5,.4,7.5,cream,8.5,10.6,-11.5);b.box(13.2,.12,7,'#5d6b60',8.5,10.85,-11.5);
- const lit=mat('#ffffff',{map:tex.interior('#ffd98f','room'),emissive:'#ffb85a',emissiveIntensity:.25}),cafeGlass=mat('#ffffff',{map:tex.interior('#ffd08a','cafe'),emissive:'#ffb85a',emissiveIntensity:.3});
+ const lit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.12}),cafeGlass=mat('#ffffff',{map:tex.interior('#ffd08a','cafe'),emissive:'#ffb85a',emissiveIntensity:.3});
  const hw:[number,number][]=[[3.8,1.9],[6,1.9],[11,1.9],[13.2,1.9]];for(const y of [5.2,8.6])for(const x of [3.8,6,8.5,11,13.2])hw.push([x,y]);
  hw.forEach(([x,y],i)=>{b.box(1.45,1.85,.16,cream,x,y,-7.92);b.box(1.2,1.6,.08,i%5===2||i%7===3?lit:glass,x,y,-7.82,{cast:false});b.box(.06,1.6,.06,'#3d5249',x,y,-7.76);b.box(1.6,.1,.3,cream,x,y-.95,-7.78);});
  b.box(2.6,3.3,.3,cream,8.5,1.65,-7.9);b.box(.95,2.5,.1,'#6b4a33',8.02,1.4,-7.74);b.box(.95,2.5,.1,'#6b4a33',8.98,1.4,-7.74);b.box(1.9,.5,.06,glass,8.5,2.95,-7.7,{cast:false});for(const x of [7.9,9.1])b.sphere(.05,'#e2b44c',x+(x<8.5?.45:-.45),1.35,-7.66);
@@ -109,7 +109,7 @@ export function buildQuad(shared:Shared):Area{
  const book=new Builder(s);book.box(.3,.4,.08,'#8f9f92',.12,2.98,-1.36,{rz:.2});book.flush();
  sign(s,'PROF. HOLLIS\n& A VERY SERIOUS BIRD',1.15,.5,.5,1.25,-.745,{bg:'#496658',fg:'#eadfc3',size:75});
  sign(s,'Founder of the Make Lab · “Notice first.”',1.15,.14,.5,.88,-.745,{bg:'#496658',fg:'#eadfc3',size:52,border:false});
- const goose=sign(s,'HOLLIS’S GOOSE\n(honk!)',.62,.42,.62,.55,-.735,{bg:'#fbf6ea',fg:'#6d4f96',size:120,border:false,font:'italic bold 120px "Comic Sans MS", "Marker Felt", cursive'});goose.rotation.z=-.07;
+ const goose=sign(s,'HOLLIS’S GOOSE\n(honk!)',.62,.42,.62,.55,-.735,{bg:'#fbf6ea',fg:'#6d4f96',size:120,border:false,font:'italic bold 120px "Comic Sans MS", "Marker Felt", cursive'});goose.rotation.z=-.07;goose.name='goose-label';
  a.obstacles.push([.5,-1.5,2.4,2.4]);a.targets.push({id:'statue',label:'Look at the statue',pos:V(.5,1.8,-.8),reach:3.4});
  // Pigeons that clearly run the place.
  const pigeons=[[2.6,1.4],[3.2,2.1],[-1.8,1.9]].map(([x,z],i)=>{const g=new T.Group(),pb=new Builder(g);pb.sphere(.13,'#8a8f95',0,.14,0,{scale:[1,.85,1.4]});pb.sphere(.05,'#5d6a73',0,.14,-.17,{scale:[1,1,1.3]});const head=new T.Group();head.position.set(0,.26,.13);g.add(head);const hb=new Builder(head);hb.sphere(.07,'#6f7a85',0,0,0);hb.cone(.025,.07,'#c9a46a',0,-.01,.08,{rx:Math.PI/2});hb.sphere(.012,mat('#c65a2e',{outline:false}),.04,.02,.04);hb.flush();pb.flush();g.position.set(x,0,z);g.rotation.y=i*2.1;s.add(g);return {g,head,phase:i*1.3};});
@@ -126,7 +126,7 @@ export function buildQuad(shared:Shared):Area{
  for(const [z,y,c,t] of [[1.85,1.8,'#fff3c8','CHESS CLUB\nseeks pawn.\nAnswers to “Pawn.”'],[2.6,1.85,'#d9ecf2','BIRD WALK\nSat · 8am\n— Rosa'],[3.15,1.45,'#f6d5c8','ZINE SWAP\nArt Club table'],[2.2,1.3,'#e8f0d4','Lost: one glove.\nFound: many gloves.']] as [number,number,string,string][])sign(s,t,.48,.42,14.53,y,z,{bg:c,fg:'#3d4a44',size:96,border:false,ry:-Math.PI/2});
  b.cyl(.012,.5,'#2f2f2f',14.5,1.95,3.45);b.cyl(.025,.13,'#6d4f96',14.5,1.66,3.45);
  const fixedLabel=sign(s,'PROF. HOLLIS & A VERY SERIOUS BIRD\nmost likely a mallard drake.\nLook for the curled tail!\n(Sculptors take liberties.) — Art Club',.62,.46,14.52,1.3,3.1,{bg:'#fbf6ea',fg:'#2e5f8f',size:62,border:true,ry:-Math.PI/2});
- a.obstacles.push([14.6,2.5,.5,2.2]);a.targets.push({id:'board',label:'Read the notice board',pos:V(14.5,1.6,2.5),reach:2.8});
+ fixedLabel.name='fixed-label';a.obstacles.push([14.6,2.5,.5,2.2]);a.targets.push({id:'board',label:'Read the notice board',pos:V(14.5,1.6,2.5),reach:2.8});
  b.box(.8,.06,1.9,'#e9e1cf',12.1,.76,3.4);for(const [dx,dz] of [[-.35,-.85],[.35,-.85],[-.35,.85],[.35,.85]])b.box(.05,.74,.05,'#2f453d',12.1+dx,.37,3.4+dz);
  ['#c6683f','#2f6e5c','#d6a83a','#8b4f7a','#3f5b8f'].forEach((c,i)=>b.box(.22,.02,.3,c,12+(i%2)*.25,.8+Math.floor(i/2)*.02,2.7+i*.32,{ry:(i-2)*.2}));
  sign(s,'ART CLUB · FREE ZINES',1.8,.32,11.68,.55,3.4,{bg:'#3f5b8f',fg:'#f6e7c4',size:86,ry:-Math.PI/2});a.obstacles.push([12.1,3.4,.9,2]);
@@ -159,7 +159,7 @@ export function buildQuad(shared:Shared):Area{
  let shelfKey='?';
  a.sync=(save)=>{let changed=false;
   for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
-  const key=save.displayed??'';if(key!==shelfKey){shelfKey=key;shelfSlot.clear();if(key){const m=findableModel(key);m.scale.setScalar(key==='quad-rubber-duck'?1:2.2);shelfSlot.add(m);}changed=true;}
+  const key=save.displayed??'';if(key!==shelfKey){shelfKey=key;disposeModel(shelfSlot);if(key){const m=findableModel(key);m.scale.setScalar(key==='quad-rubber-duck'?1:2.2);shelfSlot.add(m);}changed=true;}
   const g=!save.case.includes('sample');if(goose.visible!==g){goose.visible=g;changed=true;}
   const fl=save.case.includes('solved');if(fixedLabel.visible!==fl){fixedLabel.visible=fl;changed=true;}
   return changed;};
@@ -270,8 +270,8 @@ export function buildRoom(_shared:Shared):Area{
  b.flush();walls.flush();
  const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='';
  a.sync=(save)=>{let changed=false;
-  const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;decor.clear();a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
-  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;shelfGroup.clear();save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.55:2;m.scale.setScalar(big);m.position.set(-2.2+(i%3)*.45,i<3?1.28:1.73,-2.33);if(id==='ginkgo-leaf'||id==='brass-bus-token'||id==='hollis-pin'){m.rotation.x=Math.PI/2.6;m.position.y+=.12;}shelfGroup.add(m);});changed=true;}
+  const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
+  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.55:2;m.scale.setScalar(big);m.position.set(-2.2+(i%3)*.45,i<3?1.28:1.73,-2.33);if(id==='ginkgo-leaf'||id==='brass-bus-token'||id==='hollis-pin'){m.rotation.x=Math.PI/2.6;m.position.y+=.12;}shelfGroup.add(m);});changed=true;}
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
   const mk=JSON.stringify(save.avatar);if(mk!==mirrorKey){mirrorKey=mk;drawMirror(mirrorCanvas,save).then(()=>{mirrorTex.needsUpdate=true;});}
   return changed;};

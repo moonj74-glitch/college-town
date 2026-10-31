@@ -85,7 +85,7 @@ export function skyDome(scene:T.Scene,top:string,mid:string,horizon:string,groun
  const g=new T.SphereGeometry(140,24,16),pos=g.attributes.position,col=new Float32Array(pos.count*3);const ct=new T.Color(top),cm=new T.Color(mid),ch=new T.Color(horizon),cg=new T.Color(ground),c=new T.Color();
  for(let i=0;i<pos.count;i++){const y=pos.getY(i)/140;if(y>.25)c.lerpColors(cm,ct,Math.min(1,(y-.25)/.6));else if(y>0)c.lerpColors(ch,cm,y/.25);else c.lerpColors(ch,cg,Math.min(1,-y*6));col.set([c.r,c.g,c.b],i*3);}
  g.setAttribute('color',new T.BufferAttribute(col,3));
- const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));m.material.userData.outlineParameters={visible:false};m.renderOrder=-1;scene.add(m);return m;
+ const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));m.material.userData.outlineParameters={visible:false};m.renderOrder=10;m.frustumCulled=false;scene.add(m);return m;
 }
 export function sprite(texture:T.Texture,x:number,y:number,z:number,sx:number,sy:number,o:{fog?:boolean;opacity?:number;depthWrite?:boolean}={}){
  const s=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,fog:o.fog??false,opacity:o.opacity??1,depthWrite:o.depthWrite??false}));s.position.set(x,y,z);s.scale.set(sx,sy,1);return s;
