@@ -66,8 +66,8 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 22 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
-- `node tests/browser.mjs`: 17 browser checks using Playwright and a temporary Vite server. They cover movement and collision, every findable, doors, conversations and declines, the full case and the reveal path, room decorating, the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
+- `npm test`: 23 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
+- `node tests/browser.mjs`: 19 browser checks using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 

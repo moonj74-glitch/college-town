@@ -1,0 +1,83 @@
+{
+  "category": "Automated Chromium browser testing; phone checks are viewport/touch emulation",
+  "browser": "153.0.8010.12",
+  "results": [
+    {
+      "name": "Title opens on the quad and enters play",
+      "result": "PASS"
+    },
+    {
+      "name": "WASD movement and statue collision",
+      "result": "PASS"
+    },
+    {
+      "name": "Drag look and keyboard turn",
+      "result": "PASS"
+    },
+    {
+      "name": "Collect the duck once, display it, save and reload",
+      "result": "PASS"
+    },
+    {
+      "name": "Every quad findable can be reached on foot, is in plain sight and can be picked up",
+      "result": "PASS"
+    },
+    {
+      "name": "Doors connect the quad, the Make Lab and Room 2B",
+      "result": "PASS"
+    },
+    {
+      "name": "Talking: topics answer, personal questions can be declined, people are remembered",
+      "result": "PASS"
+    },
+    {
+      "name": "The Goose That Wasn’t can be solved start to finish",
+      "result": "PASS"
+    },
+    {
+      "name": "Room: decorate with placement, rotation and storage; change your look",
+      "result": "PASS"
+    },
+    {
+      "name": "Lab 01: drying, ink bands, blank selection, reset and menu scrolling",
+      "result": "PASS"
+    },
+    {
+      "name": "Save failure remains exportable; malformed and failed imports preserve progress",
+      "result": "PASS"
+    },
+    {
+      "name": "Pointer-lock refusal, actual lock/release and blur pause",
+      "result": "PASS"
+    },
+    {
+      "name": "Backup restores the whole visit after loss; v0.1 backups upgrade; home is free",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone viewport, simultaneous two-finger movement/look, cancellation and orientation",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone: the action button interacts and the room planner fits",
+      "result": "PASS"
+    },
+    {
+      "name": "A fresh visit can reveal the answer instead of solving",
+      "result": "PASS"
+    },
+    {
+      "name": "A decoration placed where you stand never traps you",
+      "result": "PASS"
+    },
+    {
+      "name": "Escape twice from a menu never strands the game",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

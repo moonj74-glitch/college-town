@@ -1,6 +1,6 @@
-# College Town v0.1 — Stage 1 feasibility
+# College Town v0.2 — Level 1
 
-This file is the current project status source of truth. Implementation performed in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 builds Level 1 on top of it in Claude Code. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -10,8 +10,41 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Imported by Claude Code on 2026-10-29 as commit `8db187040a954fe0ac2b8b4e2ccc7106e98d1800` on branch `stage1-prototype`. The imported tree is byte-identical to the ZIP contents. That commit is the v0.1 baseline.
 - The `v0.1` tag must point to that commit. Claude Code created it but could not push it: the cloud session's git proxy allows branch pushes only. Until someone creates `v0.1` on GitHub against `8db1870`, the commit hash is the baseline reference.
 - Everything after the baseline commit is a separate, later change.
+- v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 
-## Built
+## Built — v0.2 Level 1 (Claude Code, 2026-10-31)
+
+- **Compact square:** the Old Quad expanded with the Make Lab, Halvard Hall (three floors), the Beanery café front with outdoor tables, a clock tower, the Hollis statue, a notice board with a communal pen, the art club table, two lawns, five trees (ginkgo, maples, greens) with falling leaves, pigeons, lamps, planters, benches, a bike rack, a street with a far-side row of buildings, the Night Bus stop, distant hills and skyline.
+- **One lighting condition:** golden-hour autumn afternoon (low warm sun, long shadows, sky gradient, clouds). Interiors get window light and light shafts.
+- **Interiors:** the Make Lab (experiment bench, Gus, chalkboard, cardboard robot, jar shelves, pegboard) and Room 2B in Halvard Hall (bed, desk, wardrobe, mirror, collection shelves, window view). Doors fade between areas; reduced motion makes it instant.
+- **Three speaking NPCs** (written dialogue, no voice): Gus Albright (inside the Make Lab), Theo Park (art club table), Rosa Delgado (fixing a lamp). Each has background topics available without case progress, one personal question they decline kindly, and case topics. Heads turn toward the player.
+- **Six findables, two rare:** rubber duck (v0.1 ID kept), brass bus token, ginkgo leaf, chess pawn, rare 1962 Hollis Society pin (behind the plinth), rare galaxy marble (Make Lab windowsill). No crouching or climbing. Any one can be featured on the Found & Favored shelf; all appear on the room shelves.
+- **Six immediate starter decorations** (rug, fern, arc lamp, books, beanbag, side table) with simple placement on a 3×3 room grid, quarter-turn rotation and storage. Rugs share a spot with one object. New visits start with the rug, fern and lamp placed.
+- **Modest avatar customization** at the room mirror: six skin tones, six hair styles (including a head wrap), six hair colors, six sweater colors, three glasses options. Shown as a portrait in the mirror and on the campus card.
+- **Optional mystery, "The Goose That Wasn't":** described below. Hints and a two-step reveal are in the journal; no test screen, no repeat-visit gate.
+- **Make Lab Experiment 02 ("Same pen?"):** four lanes (authorized doodle sample, communal board pen, Theo's marker, clean-margin blank) with patterned, text-labeled bands. The margin is only a blank, never an ink sample.
+- **Journal** (J key or HUD button): case notes, finds (unfound ones say only which area), people met.
+- **Procedural sound:** footsteps by surface, wind, birdsong in the quad, chimes, a duck squeak and UI sounds, all synthesized with Web Audio. Volume setting; 0 is silent.
+- **Graphics:** three-step cel shading, canvas-painted textures (brick, paving, grass, planks, plaster), outlines, merged geometry batches per material (the room renders in about 15 draw calls), sky dome and sprites, blob shadows under people, glints on findables. Adaptive resolution steps 100/85/70/55% and switches to single-sample shadows at 70% or below.
+- **Save schema v2:** current area, volume, avatar, room layout, case flags and people met. Version 1 saves and backups migrate automatically (duck, display, settings, position kept). Same IndexedDB database, store and key as v0.1. All v0.1 save-safety behavior is kept: serialized writes, failure banner, validated and confirmed restore, unreadable saves left untouched.
+- `netlify.toml` (build `npm run build`, publish `dist`, Node 22) and an SVG favicon. Nothing has been deployed.
+
+### "The Goose That Wasn't" as built
+
+A doodled label on the plinth reads "HOLLIS'S GOOSE (honk!)". The player can examine four statue features (bill, neck, tail, size); each is phrased as a clue, not proof. Theo provides a reference card with dots from the communal notice-board pen and his marker, made with permission. Rosa removes the label under posting rules and provides an authorized prepared sample (inked corner plus clean margin). Experiment 02 shows the doodle is consistent with the communal pen and says explicitly that this cannot identify who wrote it; Theo and Gus reinforce that no one needs to be blamed. After at least two features, Rosa voluntarily shares her old bird-walk map ("Statue: goose?") and accepts the correction. No private-notebook snooping. With Rosa's note and the ink test, or after a reveal, Theo makes a corrected label for the notice board (Rosa approves it) and gives the Blue Duck print, which hangs in Room 2B and can be taken down in the planner.
+
+### Details invented in v0.2 (Jason should review)
+
+These are new fiction or design choices, not from Jason's plan:
+- Gus stands inside the Make Lab, not in front of it.
+- Theo's community college is named "Lakeshore Community College"; his part-time job is pulling espresso at the Beanery three mornings a week.
+- Rosa's apprenticeship is four years with night classes, found through a cousin. She spotted cedar waxwings in the ginkgo.
+- The statue plaque adds "Founder of the Make Lab · 'Notice first.'" The Make Lab sign says "EST. 1962", and the rare pin is a "1962 Hollis Society" pin.
+- The "goose" claim traces to Rosa's old bird-walk map. Who drew the label is never determined.
+- Gus mentions a first-year named Priya who is building the cardboard robot.
+- The case closes with Rosa's note plus the ink test, or with the reveal; at least two statue features are needed before Rosa shares her note.
+
+## Built — v0.1 baseline (ChatGPT/Codex)
 
 - First-person, collidable Old Quad with original toon-style Make Lab facade, professor-and-bird statue, Gus Albright, bus marker, lab bench, one rubber duck, and one display shelf.
 - Keyboard walking/turning, optional pointer lock, drag look, simultaneous touch move/look, context interaction, deliberate menu resume and input clearing.
@@ -27,6 +60,21 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-10-29 (Claude Code):** The paragraph above records the Codex build workspace and is kept as written. Jason has since created the dedicated private repository `moonj74-glitch/college-town`. Work happens on `stage1-prototype`, the only branch; there is no `main`. No deployment, hosted preview or Netlify site exists.
 
+**Update 2026-10-31 (Claude Code):** v0.2 is committed on `stage1-prototype`. `netlify.toml` makes a Git-connected Netlify build possible, but no site has been created or deployed.
+
+## Verification — v0.2 Level 1, executed by Claude Code (2026-10-31)
+
+Linux cloud container (4 CPUs), Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader software rendering. Evidence files are in `verification/v0.2/`.
+
+- **Type check (`tsc --noEmit`) and production build:** PASS. `assets/index-bBYlQgUw.js` 661.33 kB (gzip 179.97 kB), `assets/index-CjLhjPQ-.css` 11.98 kB. The >500 kB chunk advisory remains; it is not a failure. See `verification/v0.2/build.txt`.
+- **Automated state, room, case and lab tests (`npm test`):** 23/23 PASS, Vitest 3.2.7. They include v1→v2 migration, rejection of invalid avatars, rooms, case notes and conversations, placement rules, the hint order and the Experiment 02 comparison. See `verification/v0.2/unit-tests.txt`.
+- **Automated browser suite (`node tests/browser.mjs`):** 19/19 PASS, no page errors. It drives real input and dialogs through: movement and collision; drag look and the Q turn; every findable picked up from a walkable spot, with the pin hidden behind the plinth; doors in both directions; conversations and polite declines; the full case (statue, Theo, Rosa, Experiment 02, Gus, corrected label, journal, notice board); the reveal path; room placement, rotation, storage and collision; the avatar; reload into the room; Experiment 01; save failure and malformed or failed imports; pointer lock; full-visit restore after loss; v0.1 backup upgrade; volume; phone touch, the action button and the planner layout; a decoration placed under the player; and Escape twice. See `verification/v0.2/browser-results.json`.
+- **Independent code review:** a separate review agent read the v0.2 diff. Every confirmed finding was fixed, including a high-severity trap (a decoration placed where the player stands blocked all movement), geometry and texture leaks on room rebuilds, a door trip that could be undone by opening a menu mid-fade, Escape handling, focus management, and tests that checked less than their names claimed.
+- **Performance (`node tests/performance.mjs`, same route as v0.1):** 300.2 s, 58 rounds, average 16.41 fps, median frame 50.1 ms, p95 100.1 ms, p99 150 ms, max 550 ms, 247 frames above 100 ms. 0 page errors; test hooks absent. The adaptive renderer settled at 704×396 (55%). For comparison, v0.1 in the same container averaged 17.32 fps at 896×503 with 728 frames above 100 ms. v0.2 draws far more scenery, so on this software renderer it reaches a similar frame rate by rendering at a lower resolution. That says nothing about real GPUs, where both are expected to run at full resolution. See `verification/v0.2/performance.json`.
+- **Packaged built site:** `College-Town-v0.2-built-site.zip` (`college-town-site/` only, SHA-256 `1347c9287b72dd113d5f74ed39bb5066356b1d2ea92e5eaa84eebf7615502a8f`) was extracted and served with `python3 -m http.server`. In headless Chromium the title loaded, the quad rendered, walking worked and the status showed "Saved". All requests returned 200, with no page errors and no test hooks.
+- **Firefox:** NOT TESTED (the session network still blocks the Firefox download hosts).
+- **Safari, physical phones, tablets and desktops, human playtest, motion comfort, sound quality:** NOT TESTED.
+
 ## Verification — previously reported by ChatGPT/Codex (2026-10-28)
 
 - **Automated state/lab tests:** 13/13 PASS, Vitest 3.2.7. Includes fake IndexedDB transactions and injected failure cases. See `verification/unit-tests.txt`.
@@ -39,7 +87,7 @@ No repository was attached. No repository was created; no branch, commit hash, p
 - **Safari / Firefox:** NOT TESTED.
 - **Long-term retention / actual quota exhaustion:** NOT TESTED. Injected failures and fake IndexedDB checks are not substitutes.
 
-## Verification — newly executed by Claude Code (2026-10-29)
+## Verification — v0.1 re-run by Claude Code (2026-10-29)
 
 Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.22.0, npm 10.9.4. These are separate runs; they do not replace the Codex results above.
 
@@ -56,8 +104,10 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 
 ## Known limits
 
-- Procedural feasibility art is not the final illustrated art pass. The reference image was absent; only its written description was available.
-- The prototype is silent. No crowds, avatar creation, finished interiors, full mystery, or module integration.
+- Procedural art (primitives and canvas textures) is not a final illustrated art pass. The reference image was absent; only its written description was available.
+- Only Level 1 exists. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
+- The JS bundle is about 660 kB (three.js is most of it); Vite's >500 kB advisory remains.
+- In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
 - Only one active tab per save is supported. Cross-tab conflict resolution is deferred.
 - Browser data can be evicted. Export backups. Home-screen install is not a permanence guarantee.
 - No phone-accessible hosted preview was created. The built-site ZIP requires serving over HTTP; see README for local desktop/LAN instructions.
@@ -65,11 +115,13 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 
 ## Later — do not implement without a scoped next task
 
-First level: compact square, personal room and Make Lab interiors, three speaking NPCs, six findables including two rare items, six immediate starter decorations, one optional mystery, one lighting condition, simple placement/rotation, modest avatar customization.
+The original first-level plan below is kept for reference; v0.2 implements it (see "Built — v0.2").
 
-Characters: Gus Albright, materials scientist who changed academic direction; Theo Park, art-club president/zine maker/community-college transfer with part-time work; Rosa Delgado, facilities electrician/birdwatcher/apprenticeship pathway. Ordinary background stories are available without case progress; personal questions may be declined.
+First level (built in v0.2): compact square, personal room and Make Lab interiors, three speaking NPCs, six findables including two rare items, six immediate starter decorations, one optional mystery, one lighting condition, simple placement/rotation, modest avatar customization.
 
-Mystery proposal: “The Goose That Wasn't.” Authorized prepared doodle-ink sample; comparison consistent with a communal pen does not identify a person. Rosa voluntarily shares a birding note and acknowledges the correction. Statue features remain clues, not conclusive zoology. Optional hints/reveal; no test screen or repeat-visit gate. Theo makes a corrected label, and the case can award a Blue Duck print. No clean-margin-as-ink shortcut or private-notebook snooping. Rare finds must not require crouching.
+Characters (built in v0.2): Gus Albright, materials scientist who changed academic direction; Theo Park, art-club president/zine maker/community-college transfer with part-time work; Rosa Delgado, facilities electrician/birdwatcher/apprenticeship pathway. Ordinary background stories are available without case progress; personal questions may be declined.
+
+Mystery proposal (built in v0.2): “The Goose That Wasn't.” Authorized prepared doodle-ink sample; comparison consistent with a communal pen does not identify a person. Rosa voluntarily shares a birding note and acknowledges the correction. Statue features remain clues, not conclusive zoology. Optional hints/reveal; no test screen or repeat-visit gate. Theo makes a corrected label, and the case can award a Blue Duck print. No clean-margin-as-ink shortcut or private-notebook snooping. Rare finds must not require crouching.
 
 Future universe: Squish Cosmos, chemistry/Squish Atom, biology/Seed Keeper, Little Doctors, philosophy, fashion/history, Riff City music experiences, later art/literature/careers. Each game keeps its own identity and saves. No current launch hooks, shared inventory, arbitrary return URLs, or save migration. Squish Cosmos completion and other games' test-level status are creator-reported, not audited here.
 
