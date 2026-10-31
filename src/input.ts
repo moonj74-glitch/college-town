@@ -1,8 +1,8 @@
 export class Input {
  keys=new Set<string>();active=false;stick={x:0,y:0};look={x:0,y:0};private pointers=new Map<number,{x:number;y:number;kind:'stick'|'look';sx:number;sy:number}>();private cooldown=0;
- onPause=()=>{};onInteract=()=>{};onSnap=(_d:number)=>{};onMode=(_s:string)=>{};
+ onPause=()=>{};onInteract=()=>{};onJournal=()=>{};onSnap=(_d:number)=>{};onMode=(_s:string)=>{};
  constructor(private canvas:HTMLCanvasElement,private pad:HTMLElement){
-  window.addEventListener('keydown',e=>{if(!this.active)return;if(e.code==='Escape'){e.preventDefault();this.onPause();return;}if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyR','KeyE','Space'].includes(e.code)){e.preventDefault();this.keys.add(e.code);}if(e.code==='KeyE'&&!e.repeat&&performance.now()>this.cooldown)this.onInteract();if((e.code==='KeyQ'||e.code==='KeyR')&&!e.repeat)this.onSnap(e.code==='KeyQ'?-1:1);});
+  window.addEventListener('keydown',e=>{if(!this.active)return;if(e.code==='Escape'){e.preventDefault();this.onPause();return;}if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyR','KeyE','Space'].includes(e.code)){e.preventDefault();this.keys.add(e.code);}if(e.code==='KeyE'&&!e.repeat&&performance.now()>this.cooldown)this.onInteract();if((e.code==='KeyQ'||e.code==='KeyR')&&!e.repeat)this.onSnap(e.code==='KeyQ'?-1:1);if(e.code==='KeyJ'&&!e.repeat&&performance.now()>this.cooldown){e.preventDefault();this.onJournal();}});
   window.addEventListener('keyup',e=>this.keys.delete(e.code));
   document.addEventListener('mousemove',e=>{if(this.active&&document.pointerLockElement===canvas){this.look.x+=e.movementX;this.look.y+=e.movementY;}});
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&this.active)this.onPause();});

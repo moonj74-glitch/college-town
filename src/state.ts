@@ -1,19 +1,67 @@
+import {AVATAR,CASE_FLAGS,DECOR,DECOR_IDS,FINDABLE_IDS,NPCS,ROOM_CELLS,canMakeLabel,type AreaId,type HairStyle,type GlassesStyle} from './content';
 export const DUCK_ID='quad-rubber-duck';
-export interface Save {schemaVersion:1; player:{x:number;z:number;yaw:number;pitch:number}; settings:{fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number}; items:string[]; displayed:string|null}
-export const fresh=():Save=>({schemaVersion:1,player:{x:0,z:9,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100},items:[],displayed:null});
+export const PRINT_ID='blue-duck-print';
+export interface Settings {fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number;volume:number}
+export interface Placement {id:string;cell:number;rot:number}
+export interface Avatar {skin:number;hair:HairStyle;hairColor:number;top:number;glasses:GlassesStyle}
+export interface Save {schemaVersion:2; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; talked:string[]}
+interface SaveV1 {schemaVersion:1; player:{x:number;z:number;yaw:number;pitch:number}; settings:Omit<Settings,'volume'>; items:string[]; displayed:string|null}
+export const fresh=():Save=>({schemaVersion:2,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],talked:[]});
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(o:Record<string,unknown>,k:string[])=>Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
 const num=(v:unknown,a:number,b:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
-export function validate(v:unknown):Save {
- if(!obj(v)||!keys(v,['schemaVersion','player','settings','items','displayed'])||v.schemaVersion!==1)throw Error('Unsupported or malformed backup. This build accepts version 1 only.');
- const p=v.player,s=v.settings;
+const int=(v:unknown,a:number,b:number)=>num(v,a,b)&&Number.isInteger(v);
+const list=(v:unknown,allowed:readonly string[],max:number):v is string[]=>Array.isArray(v)&&v.length<=max&&v.every(x=>typeof x==='string'&&allowed.includes(x))&&new Set(v).size===v.length;
+const SETTING_KEYS=['fov','sensitivity','invertY','snapTurn','reducedMotion','textSize'];
+function checkSettings(s:unknown,withVolume:boolean):asserts s is Settings{
+ if(!obj(s)||!keys(s,withVolume?[...SETTING_KEYS,'volume']:SETTING_KEYS)||!num(s.fov,45,95)||!num(s.sensitivity,.25,2.5)||!num(s.textSize,85,150)||(withVolume&&!int(s.volume,0,100))||!['invertY','snapTurn','reducedMotion'].every(k=>typeof s[k]==='boolean'))throw Error('Backup contains invalid settings.');
+}
+// Version 1 backups (v0.1) are still accepted and upgraded.
+function validateV1(v:Record<string,unknown>):SaveV1{
+ if(!keys(v,['schemaVersion','player','settings','items','displayed']))throw Error('Unsupported or malformed backup.');
+ const p=v.player;
  if(!obj(p)||!keys(p,['x','z','yaw','pitch'])||!num(p.x,-13.5,13.5)||!num(p.z,-11.5,11.5)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
- if(!obj(s)||!keys(s,['fov','sensitivity','invertY','snapTurn','reducedMotion','textSize'])||!num(s.fov,45,95)||!num(s.sensitivity,.25,2.5)||!num(s.textSize,85,150)||!['invertY','snapTurn','reducedMotion'].every(k=>typeof s[k]==='boolean'))throw Error('Backup contains invalid settings.');
+ checkSettings(v.settings,false);
  if(!Array.isArray(v.items)||v.items.length>1||v.items.some(x=>x!==DUCK_ID)||(v.displayed!==null&&v.displayed!==DUCK_ID)||(v.displayed===DUCK_ID&&!v.items.includes(DUCK_ID)))throw Error('Backup contains invalid collectible data.');
+ return v as unknown as SaveV1;
+}
+export function migrate(v:SaveV1):Save{const s=fresh();return {...s,player:{area:'quad',...v.player},settings:{...v.settings,volume:s.settings.volume},items:[...v.items],displayed:v.displayed};}
+export function validate(v:unknown):Save {
+ if(!obj(v)||(v.schemaVersion!==1&&v.schemaVersion!==2))throw Error('Unsupported or malformed backup. This build accepts versions 1 and 2.');
+ if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
+ if(!keys(v,['schemaVersion','player','settings','items','displayed','avatar','room','case','talked']))throw Error('Unsupported or malformed backup.');
+ const p=v.player;
+ if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!['quad','lab','room'].includes(p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
+ checkSettings(v.settings,true);
+ if(!list(v.items,FINDABLE_IDS,FINDABLE_IDS.length)||(v.displayed!==null&&(typeof v.displayed!=='string'||!v.items.includes(v.displayed))))throw Error('Backup contains invalid collectible data.');
+ const a=v.avatar;
+ if(!obj(a)||!keys(a,['skin','hair','hairColor','top','glasses'])||!int(a.skin,0,AVATAR.skin.length-1)||!AVATAR.hair.includes(a.hair as HairStyle)||!int(a.hairColor,0,AVATAR.hairColor.length-1)||!int(a.top,0,AVATAR.top.length-1)||!AVATAR.glasses.includes(a.glasses as GlassesStyle))throw Error('Backup contains an invalid avatar.');
+ const c=v.case;
+ if(!list(c,CASE_FLAGS,CASE_FLAGS.length)||(c.length&&!c.includes('started'))||(c.includes('tested')&&!(c.includes('refs')&&c.includes('sample')))||(c.includes('solved')&&!canMakeLabel(c)))throw Error('Backup contains inconsistent case notes.');
+ if(!list(v.talked,NPCS,NPCS.length))throw Error('Backup contains invalid conversation data.');
+ const r=v.room;
+ if(!obj(r)||!keys(r,['placed','printHung'])||typeof r.printHung!=='boolean'||(r.printHung&&!c.includes('solved'))||!Array.isArray(r.placed)||r.placed.length>DECOR.length)throw Error('Backup contains an invalid room.');
+ const used=new Set<string>();
+ for(const x of r.placed){
+  if(!obj(x)||!keys(x,['id','cell','rot'])||typeof x.id!=='string'||!DECOR_IDS.includes(x.id)||!int(x.cell,0,ROOM_CELLS-1)||!int(x.rot,0,3))throw Error('Backup contains an invalid room.');
+  const layer=DECOR.find(d=>d.id===x.id)!.layer,slot=`${layer}:${x.cell}`;
+  if(used.has(x.id)||used.has(slot))throw Error('Backup contains overlapping room decorations.');
+  used.add(x.id);used.add(slot);
+ }
  return structuredClone(v) as unknown as Save;
 }
-export function collect(s:Save):Save{return {...s,items:[DUCK_ID]};}
-export function display(s:Save,on:boolean):Save{return {...s,displayed:on&&s.items.includes(DUCK_ID)?DUCK_ID:null};}
+export function collect(s:Save,id=DUCK_ID):Save{return s.items.includes(id)?s:{...s,items:[...s.items,id]};}
+export function display(s:Save,on:boolean,id=DUCK_ID):Save{return {...s,displayed:on&&s.items.includes(id)?id:null};}
+export function flag(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case.includes(x));return add.length?{...s,case:[...s.case,...add]}:s;}
+export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
+// Moving a decoration onto an occupied slot of the same layer swaps it out to storage.
+export function place(s:Save,id:string,cell:number,rot=0):Save{
+ const layer=DECOR.find(d=>d.id===id)?.layer;if(!layer)return s;
+ const placed=s.room.placed.filter(p=>p.id!==id&&!(p.cell===cell&&DECOR.find(d=>d.id===p.id)!.layer===layer));
+ return {...s,room:{...s.room,placed:[...placed,{id,cell,rot:((rot%4)+4)%4}]}};
+}
+export function rotate(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.map(p=>p.id===id?{...p,rot:(p.rot+1)%4}:p)}};}
+export function unplace(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.filter(p=>p.id!==id)}};}
 export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<void>}
 export class IndexedStore implements StorageBackend {
  private connection?:Promise<IDBDatabase>;
@@ -23,11 +71,11 @@ export class IndexedStore implements StorageBackend {
  async write(s:Save){const db=await this.db();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(s,'save');tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
 }
 export class Progress {
- state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false;
+ state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false;
  private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1;
  onChange=()=>{};
  constructor(public backend:StorageBackend){}
- async init(){try{const raw=await this.backend.read();if(raw!==undefined)this.state=validate(raw);this.status=raw===undefined?'New visit':'Saved';}catch(e){this.protectedSave=true;this.error=`Existing storage could not be read; it has been left untouched. Temporary session. ${String(e)}`;this.status='Temporary session';}this.onChange();}
+ async init(){try{const raw=await this.backend.read();if(raw!==undefined){this.state=validate(raw);this.migrated=obj(raw)&&raw.schemaVersion===1;}this.status=raw===undefined?'New visit':'Saved';}catch(e){this.protectedSave=true;this.error=`Existing storage could not be read; it has been left untouched. Temporary session. ${String(e)}`;this.status='Temporary session';}this.onChange();}
  update(fn:(s:Save)=>Save){const next=validate(fn(structuredClone(this.state)));if(JSON.stringify(next)===JSON.stringify(this.state))return;this.state=next;this.revision++;this.status='Unsaved changes';this.onChange();}
  save():Promise<void>{
   if(this.protectedSave){this.status='Temporary session';this.onChange();return Promise.resolve();}
