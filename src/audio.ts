@@ -32,5 +32,6 @@ export class Sound {
  squeak(){this.tone(900,.12,{type:'square',to:1400,gain:.05});this.tone(1300,.14,{type:'square',to:800,gain:.05,delay:.12});}
  door(){this.thump(160,.25,.9);this.tone(110,.2,{gain:.08});}
  success(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.35,{gain:.08,type:'triangle',delay:i*.1}));}
+ pop(){this.thump(140,.35,.35);this.tone(90,.3,{gain:.04,delay:.02});}
  bubble(){this.tone(300+Math.random()*200,.08,{to:700,gain:.04});}
 }

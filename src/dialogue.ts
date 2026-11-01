@@ -1,10 +1,11 @@
 import { canMakeLabel, featureCount, type AreaId, type NpcId } from './content';
-import { flag, flag2, PRINT_ID, type Save } from './state';
+import { flag, flag2, flag3, PRINT_ID, type Save } from './state';
 // A topic can change the visit (case notes, a gift). Personal questions may be politely declined; nothing is lost.
 export interface Topic {id:string;ask:string;reply:(s:Save)=>string;when?:(s:Save)=>boolean;effect?:(s:Save)=>Save;notice?:string;personal?:boolean;caseTopic?:boolean}
 export interface Npc {id:NpcId;name:string;role:string;greet:(s:Save,first:boolean)=>string;topics:Topic[]}
 const has=(s:Save,...f:string[])=>f.every(x=>s.case.includes(x));
 const has2=(s:Save,...f:string[])=>f.every(x=>s.case2.includes(x));
+const has3=(s:Save,...f:string[])=>f.every(x=>s.case3.includes(x));
 export const PEOPLE:Record<'gus'|'theo'|'rosa',Npc>={
  gus:{id:'gus',name:'Gus Albright',role:'Materials scientist · professionally curious',
   greet:(s,first)=>first?'“Welcome to the Make Lab. I’m Gus. Mind the cables, ignore the smell of solder, and anything with a green tag is yours to try.”':has(s,'refs','sample')&&!has(s,'tested')?'“Those samples won’t test themselves. Well, they will, with a little water. The bench is all yours.”':s.displayed?'“Back again! And I hear your discovery shelf has company now. Excellent.”':'“Back again. Excellent. Curiosity is very good for the equipment.”',
@@ -91,7 +92,32 @@ const ROSA_EVENING:Npc={id:'rosa',name:'Rosa Delgado',role:'Facilities electrici
   {id:'log',ask:'The 1962 paper says the capsule is under the sundial.',when:s=>has2(s,'paper')&&!has2(s,'log'),caseTopic:true,effect:s=>flag2(s,'log'),notice:'Rosa’s facilities log was added to your case notes.',reply:()=>'“Under the sundial? Huh. Hang on.” She flips through a worn binder of old facilities logs, long before her time. “Here. 1988, steps renovation: ‘Sundial relocated 20 feet north, toward the library. Old base left in place, paved over.’ So if your capsule was under the sundial in 1962…”'},
   {id:'lift',ask:'I think I found the old sundial base.',when:s=>has2(s,'spot')&&!has2(s,'found'),caseTopic:true,effect:s=>flag2(s,'found'),notice:'You found the capsule! Take it to Ines in the library.',reply:()=>'“The ringed stone? All right. We don’t pry up campus without a work order, and lucky for you, I can write one.” A few careful minutes with a pry bar. “Well, would you look at that. A copper tube, sealed with wax. Let’s not open it out here. Ines will want gloves.”'},
  ]};
-export function npcFor(id:NpcId,area:AreaId):Npc{if(id==='rosa'&&area==='hill')return ROSA_EVENING;return id in LEVEL2?LEVEL2[id as keyof typeof LEVEL2]:PEOPLE[id as 'gus'|'theo'|'rosa'];}
+// Centennial Night: everyone is on the quad. Each can add something to the new capsule once Ines starts it.
+const give=(id:string,ask:string,reply:string):Topic=>({id:'contrib',ask,when:s=>has3(s,'started')&&!has3(s,id),caseTopic:true,effect:s=>flag3(s,id),notice:'Added to the new capsule list.',reply:()=>reply});
+const what:Topic={id:'what',ask:'What’s happening by the stage?',when:s=>!has3(s,'started'),reply:()=>'“Ines has a copper tube and a clipboard. That’s either a time capsule or an audit.”'};
+const PARTY:Record<NpcId,Npc>={
+ gus:{id:'gus',name:'Gus Albright',role:'Materials scientist · off duty, mostly',greet:()=>'“Happy hundredth! I’ve been told I’m not allowed to run experiments near the confetti.”',topics:[what,
+  give('gus','What would you put in a new capsule?','“Priya’s robot arm. It waves now! And a notebook page with ‘What happens if…?’ at the top. Let them finish the sentence.”'),
+  {id:'hundred',ask:'Any wishes for the next hundred years?',reply:()=>'“That someone is still asking questions out loud in a room full of solder smoke. And that they open a window.”'}]},
+ theo:{id:'theo',name:'Theo Park',role:'Art club president · zine maker',greet:s=>has2(s,'dates')?'“You made it! I printed a commemorative zine. The correction is on page one, in a little frame.”':'“You made it! I printed a commemorative zine. Hot off the press. Lukewarm, really.”',topics:[what,
+  give('theo','What would you put in a new capsule?','“Issue 4 of the zine, with the correction on page one. I want future people to know we fixed things when we got them wrong.”'),
+  {id:'sketch',ask:'What are you drawing tonight?',reply:()=>'“Everybody. Quick sketches, two minutes each. You’re next, if you can stand still that long.”'}]},
+ rosa:{id:'rosa',name:'Rosa Delgado',role:'Facilities electrician · birdwatcher',greet:()=>'“Every lamp on this quad is working tonight. I checked twice.”',topics:[what,
+  give('rosa','What would you put in a new capsule?','“My corrected bird-walk map, and a blank work order. Whoever opens it should know to ask first.”'),
+  {id:'birds',ask:'Seen any birds tonight?',reply:()=>'“A mallard by the statue, looking very serious. I didn’t put him there. Nobody did. That’s what I love about birds.”'}]},
+ ines:{id:'ines',name:'Ines Okoro',role:'Archivist · on capsule duty',greet:s=>has2(s,'solved')?'“Welcome! After last time, I’ve brought extra gloves.”':'“Welcome to the centennial! I’m on capsule duty. Somebody has to label things.”',topics:[
+  {id:'newcap',ask:'What’s the copper tube?',when:s=>!has3(s,'started'),caseTopic:true,effect:s=>flag3(s,'started'),notice:'New in your journal: “The New Capsule.” Entirely optional.',reply:()=>'“A new time capsule, for 2126. I’m asking everyone what to put in it. Will you help? Ask around, at least three of us, then choose something of your own and bring it to the stage.”'},
+  give('ines','What would you put in it?','“A catalog card for the capsule itself. Future archivists will thank me. Probably.”'),
+  {id:'future',ask:'What will people make of us in 2126?',reply:()=>'“They’ll find our handwriting messy and our questions familiar. That’s how it always goes with archives.”'},
+  {id:'dean',ask:'Dean would have loved this.',when:s=>has2(s,'solved'),reply:()=>'“Dean would have glared at it very seriously, which was how he showed love.”'}]},
+ sam:{id:'sam',name:'Sam Whitfield',role:'Writing Center tutor · toastmaster',greet:()=>'“I wrote a toast. Then I edited it. Then I asked the Writing Center for help. I am the Writing Center.”',topics:[what,
+  give('sam','What would you put in a new capsule?','“A blank page, folded in thirds. Every draft starts as one. Whoever finds it can write whatever they want.”'),
+  {id:'toast',ask:'Will you read your toast?',reply:()=>'“‘To a hundred years of people noticing things, checking them and changing their minds when they should.’ …Too much? It’s too much.”'}]},
+ dev:{id:'dev',name:'Dev Raman',role:'Night Owl pop-up · stargazer',greet:()=>'“Night Owl pop-up! Tonight’s special is Centennial Noodles. They’re regular noodles with a candle in them.”',topics:[what,
+  give('dev','What would you put in a new capsule?','“Tonight’s noodle spreadsheet. Cost per bowl in 2026. They’ll laugh, or cry. Possibly both.”'),
+  {id:'fireworks',ask:'How do fireworks get their colors?',reply:()=>'“Metal salts. Strontium for red, barium for green, copper compounds for blue. Sodium makes yellow, a little too easily. Please don’t try it in the Make Lab.”'}]},
+};
+export function npcFor(id:NpcId,area:AreaId):Npc{if(area==='party')return PARTY[id];if(id==='rosa'&&area==='hill')return ROSA_EVENING;return id in LEVEL2?LEVEL2[id as keyof typeof LEVEL2]:PEOPLE[id as 'gus'|'theo'|'rosa'];}
 export const ROLES:Record<NpcId,{name:string;role:string;where:string}>={gus:{name:'Gus Albright',role:'Materials scientist',where:'Someone in the Make Lab.'},theo:{name:'Theo Park',role:'Art club president · zine maker',where:'Someone at the art club table.'},rosa:{name:'Rosa Delgado',role:'Facilities electrician · birdwatcher',where:'Someone fixing a lamp.'},ines:{name:'Ines Okoro',role:'Archivist',where:'Someone in the library archive.'},sam:{name:'Sam Whitfield',role:'Writing Center tutor',where:'Someone at the Writing Center.'},dev:{name:'Dev Raman',role:'Noodle truck owner · stargazer',where:'Someone at the noodle truck.'}};
 export const available=(n:Npc,s:Save)=>n.topics.filter(t=>!t.when||t.when(s));
 export const PRINT=PRINT_ID;

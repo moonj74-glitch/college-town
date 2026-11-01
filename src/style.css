@@ -31,3 +31,7 @@ h2{font:normal 1.6rem/1.15 Georgia,serif;margin:18px 0 8px;letter-spacing:-.02em
 body[data-area=hill] .location,body[data-area=hill] .key-hints{background:#1f2a26e0;color:#f6e7c4}body[data-area=hill] .key-hints span{color:#c9d6c8}body[data-area=hill] .wordmark{color:#f6e7c4;text-shadow:0 1px #000}body[data-area=hill] .seal{background:#1f2a26aa;border-color:#f6e7c4}
 body[data-area=hill] #save-status{color:#f6e7c4;text-shadow:0 1px 2px #000}
 .letter.note p,.letter.note p:last-child{text-align:left;font-style:normal}
+.photo svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 8px 24px #1a1a2a44}
+.credits{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:18px 0}.credits dt{font-size:.75rem;letter-spacing:.06em;color:#6c7564}.credits dd{margin:0;font-family:Georgia,serif}
+@media(max-width:600px){.credits{grid-template-columns:1fr}.credits dd{margin-bottom:8px}}
+body[data-area=party] .location,body[data-area=party] .key-hints{background:#1f2a26e0;color:#f6e7c4}body[data-area=party] .key-hints span{color:#c9d6c8}body[data-area=party] .wordmark{color:#f6e7c4;text-shadow:0 1px #000}body[data-area=party] .seal{background:#1f2a26aa;border-color:#f6e7c4}body[data-area=party] #save-status{color:#f6e7c4;text-shadow:0 1px 2px #000}

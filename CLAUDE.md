@@ -1,6 +1,6 @@
-# College Town v0.4 — Levels 1 and 2
+# College Town v0.5 — Levels 1 to 3
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1 and v0.3 built Level 2 on top of it in Claude Code. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -12,6 +12,19 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.5 Level 3, Centennial Night (Claude Code, 2026-11-01)
+
+Jason asked to "continue until complete". Both mysteries build toward the college's hundredth birthday, so v0.5 adds a finale that pays that off and closes the story.
+- **Getting there:** the Night Bus now offers three destinations from wherever you are: the Old Quad (Level 1), Library Hill (Level 2) and Centennial Night (Level 3). Nothing is locked; the party works whether or not the earlier cases are solved, and dialogue adapts if they are.
+- **Centennial Night:** the Old Quad rebuilt at night. The quad builder takes a night setup, so all the architecture is shared. It has starlight and moonlight, lit windows everywhere, bunting and string lights criss-crossing the square, glowing paper lanterns, lamp light pools, and a stage with a "100 YEARS · COLLEGE TOWN · 1926–2026" banner. Dev runs a Night Owl pop-up stall by the Beanery. Fireworks burst over the Make Lab and Halvard Hall with a soft pop, and a very serious mallard sits by the statue. The Make Lab and Halvard doors show "closed for the party" notes.
+- **All six neighbors** are on the quad in party hats, each with new party dialogue. Dev explains firework colors.
+- **Six party keepsakes, two rare:** centennial button, foil confetti star, kazoo, paper party hat, rare 1926 opening-day ticket (behind the notice board), rare curled drake feather (near the mallard). There are eighteen in all.
+- **"The New Capsule"** (optional): Ines starts a capsule for 2126. Ask at least three neighbors what they'd add; each answer is a small character beat. Then choose one of your keepsakes to write a note about (the keepsake stays on your shelf), or a note about the night, and seal it at the stage. Sealing shows a group photo of everyone (two rows, your avatar included) and the credits; the photo then hangs above the bed in Room 2B.
+- **Credits:** idea, planning and direction by Jason Moon; Stage 1 prototype by ChatGPT/Codex; Levels 1–3 by Claude Code.
+- **Save schema v4:** adds `case3` (contributions, your chosen item and "sealed"). Version 3 saves migrate with an empty `case3`; versions 2 and 1 still migrate.
+
+Details invented in v0.5 (Jason should review): the party itself; what each neighbor contributes; Sam's toast; Dev's firework chemistry line (red from strontium, green from barium, blue from copper compounds, yellow from sodium: standard pyrotechnics facts); the mallard; the 1926 ticket; the credits wording.
 
 ## Built — v0.4 story and life pass (Claude Code, 2026-11-01)
 
@@ -106,7 +119,7 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-10-31 (Claude Code):** v0.2 is committed on `stage1-prototype`. `netlify.toml` makes a Git-connected Netlify build possible, but no site has been created or deployed.
 
-**Update 2026-11-01 (Claude Code):** v0.3 (Level 2) is committed on `stage1-prototype`. Still no deployment.
+**Update 2026-11-01 (Claude Code):** v0.3 (Level 2), v0.4 and v0.5 (Level 3) are committed on `stage1-prototype`. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
@@ -167,7 +180,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 ## Known limits
 
 - Procedural art (primitives and canvas textures) is not a final illustrated art pass. The reference image was absent; only its written description was available.
-- Levels 1 and 2 exist. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
+- Levels 1 to 3 exist; the story is complete through the centennial. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
 - The JS bundle is about 660 kB (three.js is most of it); Vite's >500 kB advisory remains.
 - In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
 - Only one active tab per save is supported. Cross-tab conflict resolution is deferred.
@@ -177,7 +190,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 
 ## Later — do not implement without a scoped next task
 
-The original first-level plan below is kept for reference; v0.2 implements it (see "Built — v0.2"). Level 2 (v0.3) was designed by Claude Code at Jason's request and uses only the sources, numeracy and help-seeking topics below. Any Level 3 should get its own scoped plan, and sensitive topics still need qualified review.
+The original first-level plan below is kept for reference; v0.2 implements it (see "Built — v0.2"). Level 2 (v0.3) was designed by Claude Code at Jason's request and uses only the sources, numeracy and help-seeking topics below. Level 3 (v0.5) is a celebration finale with no new topics. Any further level should get its own scoped plan, and sensitive topics still need qualified review.
 
 First level (built in v0.2): compact square, personal room and Make Lab interiors, three speaking NPCs, six findables including two rare items, six immediate starter decorations, one optional mystery, one lighting condition, simple placement/rotation, modest avatar customization.
 

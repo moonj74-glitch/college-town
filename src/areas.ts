@@ -10,7 +10,7 @@ export interface Npc {id:string;fig:Figure;yaw:number}
 export interface Area {
  id:AreaId;scene:T.Scene;bounds:[number,number,number,number];obstacles:Rect[];circles:[number,number,number][];targets:Target[];
  spawns:Record<string,[number,number,number]>;surface:'stone'|'wood';npcs:Npc[];
- update(dt:number,t:number,cam:T.Camera,reduced:boolean):void;sync(s:Save):boolean;
+ update(dt:number,t:number,cam:T.Camera,reduced:boolean):void;sync(s:Save):boolean;onBurst?:()=>void;
 }
 export interface Shared {owned:Set<string>;flags:Set<string>}
 export const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -45,15 +45,20 @@ export const LOOKS={
  dev:{skin:'#b07a52',hair:'#1f1a17',style:'short',top:'#2f3d36',bottom:'#3a3f4a',shoes:'#efe6d6',accent:'#c6683f'} as const,
 };
 
-export function buildQuad(shared:Shared):Area{
- const a=base('quad','stone'),s=a.scene,b=new Builder(s);
- a.bounds=[-15,15,-7.2,13];a.spawns={start:[0,11,0],lab:[-8,-6.2,Math.PI],room:[8.5,-6.2,Math.PI],hill:[9.4,11.4,0]};
+// The Old Quad. Passing a night setup builds the same square for Centennial Night (Level 3).
+export function buildQuad(shared:Shared,night?:(s:T.Scene)=>void):Area{
+ const a=base(night?'party':'quad','stone'),s=a.scene,b=new Builder(s);
+ a.bounds=[-15,15,-7.2,13];a.spawns=night?{quad:[9.4,11.4,0],hill:[9.4,11.4,0]}:{start:[0,11,0],lab:[-8,-6.2,Math.PI],room:[8.5,-6.2,Math.PI],hill:[9.4,11.4,0],party:[9.4,11.4,0]};
+ let clouds:T.Sprite[]=[];const cloud=tex.cloud();
+ if(night)night(s);else{
  s.fog=new T.Fog('#efd6b0',38,120);
  skyDome(s,'#7fa6c4','#bcd1d6','#f6dcb3','#c9b48f');
  const sun=new T.DirectionalLight('#ffd8a8',2.75);sun.position.set(-14,13,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:24,bottom:-24,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;s.add(sun);
  s.add(new T.HemisphereLight('#ffe9c8','#7d8a68',1.7));const fill=new T.DirectionalLight('#a9c1dc',.55);fill.position.set(10,6,-12);s.add(fill);
  s.add(sprite(tex.glow('#fff4d6ff','#ffd28a00'),-55,31,70,24,24));s.add(sprite(tex.glow('#ffffffff','#fff2c800'),-55,31,70,8,8));
- const cloud=tex.cloud(),clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y,z,w])=>{const c=sprite(cloud,x,y,z,w,w/2,{opacity:.85});s.add(c);return c;});
+clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y,z,w])=>{const c=sprite(cloud,x,y,z,w,w/2,{opacity:.85});s.add(c);return c;});
+ }
+ const nightLit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.45});
  // Ground: grass beyond, warm paving inside the square, two lawn beds.
  const paving=mat('#ffffff',{map:tex.paving('#d6c8ad','#b4a58b'),outline:false}),light=mat('#ffffff',{map:tex.paving('#e2d6bf','#c4b597'),outline:false}),grass=mat('#ffffff',{map:tex.grass('#8fa66f'),outline:false});
  for(const [x,z,w,d] of [[0,-55.5,200,93],[0,64.5,200,101],[-58.25,2.3,83.5,23.4],[58.25,2.3,83.5,23.4]])b.box(w,.1,d,grass,x,-.08,z,{tile:4,cast:false});b.box(33,.1,23.4,paving,0,-.03,2.3,{tile:2,cast:false});
@@ -68,12 +73,12 @@ export function buildQuad(shared:Shared):Area{
  // Make Lab.
  const brick=mat('#ffffff',{map:tex.brick('#b8704f','#d7b394')}),cream='#efe1be',green='#315b50',glass=mat('#ffffff',{map:tex.glass()});
  b.box(14,6.4,6,brick,-8,3.2,-11,{tile:2.4});b.box(14.25,.55,6.25,'#d7c7a3',-8,.27,-11);b.box(14.4,.35,6.4,cream,-8,6.35,-11);b.box(14.1,.5,.3,'#b26d4f',-8,6.75,-8.2);b.box(13.9,.12,5.8,'#5d6b60',-8,6.55,-11);
- for(const [x,y] of [[-13,1.95],[-10.6,1.95],[-5.4,1.95],[-3,1.95],[-13,4.65],[-10.6,4.65],[-5.4,4.65],[-3,4.65]]){b.box(1.9,2.1,.2,cream,x,y,-7.92);b.box(1.6,1.8,.08,glass,x,y,-7.8,{cast:false});b.box(.07,1.8,.06,green,x,y,-7.74);b.box(1.6,.07,.06,green,x,y+.1,-7.74);b.box(2.1,.12,.35,cream,x,y-1.07,-7.75);}
+ for(const [x,y] of [[-13,1.95],[-10.6,1.95],[-5.4,1.95],[-3,1.95],[-13,4.65],[-10.6,4.65],[-5.4,4.65],[-3,4.65]]){b.box(1.9,2.1,.2,cream,x,y,-7.92);b.box(1.6,1.8,.08,night?nightLit:glass,x,y,-7.8,{cast:false});b.box(.07,1.8,.06,green,x,y,-7.74);b.box(1.6,.07,.06,green,x,y+.1,-7.74);b.box(2.1,.12,.35,cream,x,y-1.07,-7.75);}
  b.box(2.9,3.6,.3,'#ecd8b1',-8,1.8,-7.9);b.box(2.3,3.1,.12,green,-8,1.6,-7.72);b.box(1.7,1.3,.06,glass,-8,2.3,-7.64,{cast:false});b.box(.06,3,.08,'#24463f',-8,1.6,-7.64);b.sphere(.07,'#e2b44c',-7.55,1.25,-7.6);b.box(3.4,.18,1,'#d7c7a3',-8,.09,-7.4);
  sign(s,'THE MAKE LAB',5,.7,-8,4.15,-7.84,{size:72});sign(s,'Curiosity welcome.\nPerfect answers optional.',2.1,.75,-10,.95,-7.77,{bg:'#315b50',fg:'#f5e7c3',size:70});
  sign(s,'CHESS CLUB\nWe are losing.\nCome help.',1.1,1.3,-14.1,1.9,-7.8,{bg:'#e9c967',fg:'#3f5445',size:92});
  planter(b,-12,-7.3,2.2);planter(b,-4,-7.3,2.2);a.obstacles.push([-12,-7.3,2.2,.6],[-4,-7.3,2.2,.6]);
- a.targets.push({id:'door:lab',label:'Enter the Make Lab',pos:V(-8,1.4,-7.7),reach:2.6});
+ a.targets.push(night?{id:'closed-lab',label:'The Make Lab',pos:V(-8,1.4,-7.7),reach:2.6}:{id:'door:lab',label:'Enter the Make Lab',pos:V(-8,1.4,-7.7),reach:2.6});
  // Clock tower behind the Make Lab.
  b.box(4,22,4,mat('#ffffff',{map:tex.brick('#a9694c','#c9a88a')}),-8,11,-21,{tile:2.4});b.box(4.6,.5,4.6,cream,-8,22.2,-21);b.cone(3.4,4,'#4f6b5f',-8,24.4,-21,{ry:Math.PI/4},4);
  const face=new T.Mesh(new T.CircleGeometry(1.3,32),mat('#ffffff',{map:clockTexture(),outline:false}));face.position.set(-8,18.5,-18.95);s.add(face);
@@ -82,11 +87,11 @@ export function buildQuad(shared:Shared):Area{
  b.box(13,10.5,7,brick2,8.5,5.25,-11.5,{tile:2.4});b.box(13.25,.55,7.25,'#d7c7a3',8.5,.27,-11.5);for(const y of [3.5,7])b.box(13.2,.18,7.2,cream,8.5,y,-11.5);b.box(13.5,.4,7.5,cream,8.5,10.6,-11.5);b.box(13.2,.12,7,'#5d6b60',8.5,10.85,-11.5);
  const lit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.12}),cafeGlass=mat('#ffffff',{map:tex.interior('#ffd08a','cafe'),emissive:'#ffb85a',emissiveIntensity:.3});
  const hw:[number,number][]=[[3.8,1.9],[6,1.9],[11,1.9],[13.2,1.9]];for(const y of [5.2,8.6])for(const x of [3.8,6,8.5,11,13.2])hw.push([x,y]);
- hw.forEach(([x,y],i)=>{b.box(1.45,1.85,.16,cream,x,y,-7.92);b.box(1.2,1.6,.08,i%5===2||i%7===3?lit:glass,x,y,-7.82,{cast:false});b.box(.06,1.6,.06,'#3d5249',x,y,-7.76);b.box(1.6,.1,.3,cream,x,y-.95,-7.78);});
+ hw.forEach(([x,y],i)=>{b.box(1.45,1.85,.16,cream,x,y,-7.92);b.box(1.2,1.6,.08,night||i%5===2||i%7===3?(night?nightLit:lit):glass,x,y,-7.82,{cast:false});b.box(.06,1.6,.06,'#3d5249',x,y,-7.76);b.box(1.6,.1,.3,cream,x,y-.95,-7.78);});
  b.box(2.6,3.3,.3,cream,8.5,1.65,-7.9);b.box(.95,2.5,.1,'#6b4a33',8.02,1.4,-7.74);b.box(.95,2.5,.1,'#6b4a33',8.98,1.4,-7.74);b.box(1.9,.5,.06,glass,8.5,2.95,-7.7,{cast:false});for(const x of [7.9,9.1])b.sphere(.05,'#e2b44c',x+(x<8.5?.45:-.45),1.35,-7.66);
  b.box(3.4,.16,1.2,'#d7c7a3',8.5,.08,-7.35);b.box(3,.16,.8,'#d7c7a3',8.5,.24,-7.55);
  sign(s,'HALVARD HALL',3.2,.55,8.5,3.85,-7.73,{size:76});sign(s,'Residents & guests',1.2,.25,10.4,1.6,-7.73,{bg:'#efe1be',fg:'#315549',size:70});
- a.targets.push({id:'door:room',label:'Go up to Room 2B',pos:V(8.5,1.4,-7.7),reach:2.6});
+ a.targets.push(night?{id:'closed-room',label:'Halvard Hall',pos:V(8.5,1.4,-7.7),reach:2.6}:{id:'door:room',label:'Go up to Room 2B',pos:V(8.5,1.4,-7.7),reach:2.6});
  for(let i=0;i<5;i++){b.add(new T.TorusGeometry(.32,.03,6,14,Math.PI),mat('#3c4f47'),3.6+i*.5,0,-6.9,{ry:Math.PI/2});}a.obstacles.push([4.6,-6.9,2.6,.5]);
  // Gate between buildings.
  for(let x=-.9;x<=1.9;x+=.2)b.box(.04,1.8,.04,'#2f453d',x,.9,-8);b.box(2.9,.06,.06,'#2f453d',.5,1.75,-8);b.box(2.9,.06,.06,'#2f453d',.5,.3,-8);
@@ -117,7 +122,7 @@ export function buildQuad(shared:Shared):Area{
  const dean=sign(s,'& DEAN, A VERY SERIOUS DUCK · 1962\nadded by Facilities',1,.2,.5,.19,-.29,{bg:'#c9a04a',fg:'#3a2a1a',size:58,border:true});dean.name='dean-plaque';dean.visible=false;
  a.obstacles.push([.5,-1.5,2.4,2.4]);a.targets.push({id:'statue',label:'Look at the statue',pos:V(.5,1.8,-.8),reach:3.4});
  // Pigeons that clearly run the place.
- const pigeons=[[2.6,1.4],[3.2,2.1],[-1.8,1.9]].map(([x,z],i)=>{const g=new T.Group(),pb=new Builder(g);pb.sphere(.13,'#8a8f95',0,.14,0,{scale:[1,.85,1.4]});pb.sphere(.05,'#5d6a73',0,.14,-.17,{scale:[1,1,1.3]});const head=new T.Group();head.position.set(0,.26,.13);g.add(head);const hb=new Builder(head);hb.sphere(.07,'#6f7a85',0,0,0);hb.cone(.025,.07,'#c9a46a',0,-.01,.08,{rx:Math.PI/2});hb.sphere(.012,mat('#c65a2e',{outline:false}),.04,.02,.04);hb.flush();pb.flush();g.position.set(x,0,z);g.rotation.y=i*2.1;s.add(g);return {g,head,phase:i*1.3};});
+ const pigeons=(night?[]:[[2.6,1.4],[3.2,2.1],[-1.8,1.9]]).map(([x,z],i)=>{const g=new T.Group(),pb=new Builder(g);pb.sphere(.13,'#8a8f95',0,.14,0,{scale:[1,.85,1.4]});pb.sphere(.05,'#5d6a73',0,.14,-.17,{scale:[1,1,1.3]});const head=new T.Group();head.position.set(0,.26,.13);g.add(head);const hb=new Builder(head);hb.sphere(.07,'#6f7a85',0,0,0);hb.cone(.025,.07,'#c9a46a',0,-.01,.08,{rx:Math.PI/2});hb.sphere(.012,mat('#c65a2e',{outline:false}),.04,.02,.04);hb.flush();pb.flush();g.position.set(x,0,z);g.rotation.y=i*2.1;s.add(g);return {g,head,phase:i*1.3};});
  // Duck bench, other benches, lamps, trees and planters.
  bench(b,6.4,1.1,0,2.4);a.obstacles.push([6.4,1,2.5,.8]);bench(b,-4,9.6,Math.PI,2.2);a.obstacles.push([-4,9.6,2.3,.8]);bench(b,-3.6,-1.4,Math.PI/2,2.2);a.obstacles.push([-3.6,-1.4,.8,2.3]);
  for(const [x,z] of [[-6,6],[7,6],[-5,-5.6],[6,-5.6]]){lampPost(b,x,z);a.circles.push([x,z,.25]);}
@@ -145,8 +150,8 @@ export function buildQuad(shared:Shared):Area{
  for(let i=0;i<22;i++){const ang=i/22*Math.PI*2,r=70+(i*13%20),h=8+(i*29%14);if(Math.abs(Math.sin(ang))<.25&&Math.cos(ang)>0)continue;b.box(8+(i%3)*3,h,6,mat('#b9b6c6',{outline:false}),Math.sin(ang)*r,h/2-1,Math.cos(ang)*r,{ry:ang,cast:false,receive:false});}
  for(let i=0;i<7;i++){const ang=i/7*Math.PI*2+.3;b.sphere(30,mat('#a3b48d',{outline:false}),Math.sin(ang)*105,-14,Math.cos(ang)*105,{scale:[1.6,.7,1],cast:false,receive:false},[12,8]);}
  b.flush();
- const bus=nightBus(false);bus.position.set(9,0,16);s.add(bus);
- const birds=[0,1,2].map(i=>{const g=new T.Group(),bb=new Builder(g);for(const side of [-1,1])bb.box(.9,.05,.25,'#3a3f4a',side*.42,0,0,{rz:side*.35,cast:false});bb.flush();g.position.set(0,22+i*1.5,0);s.add(g);return g;});
+ const bus=nightBus(!!night);bus.position.set(9,0,16);s.add(bus);
+ const birds=(night?[]:[0,1,2]).map(i=>{const g=new T.Group(),bb=new Builder(g);for(const side of [-1,1])bb.box(.9,.05,.25,'#3a3f4a',side*.42,0,0,{rz:side*.35,cast:false});bb.flush();g.position.set(0,22+i*1.5,0);s.add(g);return g;});
  // Falling leaves near the trees.
  const leafCount=40,leaves=new T.InstancedMesh(new T.PlaneGeometry(.14,.1),mat('#e2a43a',{side:T.DoubleSide,outline:false}),leafCount);leaves.castShadow=false;s.add(leaves);
  const trees=[[-12.3,10.2],[13.2,8.4],[-3,13.2]];const leafState=Array.from({length:leafCount},(_,i)=>({x:0,y:-1,z:0,vx:0,phase:i,rest:0,tree:trees[i%3]}));
@@ -155,14 +160,14 @@ export function buildQuad(shared:Shared):Area{
  const respawn=(l:typeof leafState[0],y?:number)=>{l.x=l.tree[0]+(Math.random()-.5)*3;l.z=l.tree[1]+(Math.random()-.5)*3;l.y=y??3+Math.random()*1.5;l.vx=(Math.random()-.3)*.3;l.rest=0;};
  leafState.forEach(l=>respawn(l,Math.random()*4));
  // Findables.
- const finds=[placeFindable(a,shared,'quad-rubber-duck',6.4,0,1.75,.3),placeFindable(a,shared,'brass-bus-token',10.3,0,12.4,0),placeFindable(a,shared,'ginkgo-leaf',-11.2,.08,11.2,.6),placeFindable(a,shared,'chess-pawn',-13,0,1.55,0,2.1),placeFindable(a,shared,'hollis-pin',.85,.36,-2.62,0,1.7)];
+ const finds=night?[]:[placeFindable(a,shared,'quad-rubber-duck',6.4,0,1.75,.3),placeFindable(a,shared,'brass-bus-token',10.3,0,12.4,0),placeFindable(a,shared,'ginkgo-leaf',-11.2,.08,11.2,.6),placeFindable(a,shared,'chess-pawn',-13,0,1.55,0,2.1),placeFindable(a,shared,'hollis-pin',.85,.36,-2.62,0,1.7)];
  // People.
- const theo=addNpc(a,'theo',person(LOOKS.theo),13.15,3.3,-Math.PI/2);a.targets.push({id:'npc:theo',label:'Talk with Theo',pos:V(13.15,1.5,3.3),reach:3.2});
+ if(!night){const theo=addNpc(a,'theo',person(LOOKS.theo),13.15,3.3,-Math.PI/2);a.targets.push({id:'npc:theo',label:'Talk with Theo',pos:V(13.15,1.5,3.3),reach:3.2});
  const rosa=addNpc(a,'rosa',person(LOOKS.rosa),-5.2,6.7,Math.PI*.75);a.targets.push({id:'npc:rosa',label:'Talk with Rosa',pos:V(-5.2,1.5,6.7),reach:3});
  const rb=new Builder(rosa.body);rb.box(.44,.08,.3,'#5a4632',0,.9,0);rb.cyl(.035,.1,'#2a2a2a',-.045,1.24,.17,{rx:Math.PI/2});rb.cyl(.035,.1,'#2a2a2a',.045,1.24,.17,{rx:Math.PI/2});for(const a2 of [-1,1])rb.box(.06,.5,.02,'#e5c33a',a2*.1,1.08,.15);rb.flush();
  const tb=new Builder(theo.body);for(const [x,y,c] of [[.08,1.0,'#e98a4f'],[-.1,.85,'#d6a83a'],[.05,1.2,'#2f6e5c']] as [number,number,string][])tb.sphere(.022,mat(c,{outline:false}),x,y,.15,{scale:[1.4,1,.3],cast:false});tb.flush();
  const ladder=new Builder(s);for(const dx of [-.25,.25])ladder.box(.05,1.6,.06,'#c9c4b6',-6.8+dx,.8,6.6,{rx:.12});for(let y=.35;y<1.6;y+=.4)ladder.box(.55,.04,.12,'#c9c4b6',-6.8,y,6.6-y*.1);ladder.box(.5,.25,.3,'#c6683f',-5.6,.12,5.7);ladder.flush();a.obstacles.push([-6.8,6.6,.8,.5],[-5.6,5.7,.6,.4]);
- for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
+ for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);}
  let shelfKey='?';
  a.sync=(save)=>{let changed=false;
   for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
@@ -277,11 +282,14 @@ export function buildRoom(_shared:Shared):Area{
  a.targets.push({id:'door:quad',label:'Back to the quad',pos:V(1.5,1.3,2.35),reach:2.2});
  a.targets.push({id:'window',label:'Look out the window',pos:V(0,1.65,-2.4),reach:2.4});
  b.flush();walls.flush();
- const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='';
+ const photoCanvas=document.createElement('canvas');photoCanvas.width=640;photoCanvas.height=360;const photoTex=new T.CanvasTexture(photoCanvas);photoTex.colorSpace=T.SRGBColorSpace;
+ const photo=new T.Group();photo.name='group-photo';photo.position.set(-2.97,1.95,.1);photo.rotation.y=Math.PI/2;photo.visible=false;s.add(photo);{const pb=new Builder(photo);pb.box(1.06,.62,.04,'#3a2a1f',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.96,.54),mat('#ffffff',{map:photoTex,basic:true}));pm.position.z=.025;photo.add(pm);}
+ const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='',photoKey='';
  a.sync=(save)=>{let changed=false;
   const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
   const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.45:1.7;m.scale.setScalar(big);m.position.set(-2.22+(i%4)*.31,[1.18,1.58,1.98][Math.floor(i/4)],-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
+  const sealed=save.case3.includes('sealed'),pk=sealed?JSON.stringify(save.avatar):'';if(pk!==photoKey){photoKey=pk;if(photo.visible!==sealed){photo.visible=sealed;changed=true;}if(sealed){const tk=++photoToken;drawSVG(photoCanvas,groupFn(save),()=>tk===photoToken).then(()=>{photoTex.needsUpdate=true;});}}
   const mk=JSON.stringify(save.avatar);if(mk!==mirrorKey){mirrorKey=mk;drawMirror(mirrorCanvas,save).then(()=>{mirrorTex.needsUpdate=true;});}
   return changed;};
  a.update=()=>{};
@@ -289,6 +297,10 @@ export function buildRoom(_shared:Shared):Area{
 }
 function printTexture(){const c=document.createElement('canvas');c.width=330;c.height=250;const x=c.getContext('2d')!;x.fillStyle='#f4ecd8';x.fillRect(0,0,330,250);x.fillStyle='#2e5f8f';x.beginPath();x.ellipse(170,150,82,50,0,0,7);x.fill();x.beginPath();x.arc(225,92,36,0,7);x.fill();x.fillStyle='#e2a43a';x.beginPath();x.moveTo(255,92);x.lineTo(292,100);x.lineTo(256,108);x.fill();x.fillStyle='#f4ecd8';x.beginPath();x.arc(234,84,6,0,7);x.fill();x.strokeStyle='#2e5f8f';x.lineWidth=8;x.beginPath();x.arc(92,128,14,Math.PI*.2,Math.PI*1.7);x.stroke();x.fillStyle='#2e5f8f';x.font='bold 20px Georgia';x.fillText('BLUE DUCK · ART CLUB',60,232);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 let portraitFn:(s:Save)=>string=()=>'';
+let groupFn:(s:Save)=>string=()=>'';
+export function setGroupPhoto(fn:(s:Save)=>string){groupFn=fn;}
+let photoToken=0;
+function drawSVG(c:HTMLCanvasElement,svg:string,token:()=>boolean){return new Promise<void>(resolve=>{if(!svg){resolve();return;}const img=new Image();img.onload=()=>{if(!token()){resolve();return;}c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);resolve();};img.onerror=()=>resolve();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
 export function setPortrait(fn:(s:Save)=>string){portraitFn=fn;}
 let mirrorToken=0;
 function drawMirror(c:HTMLCanvasElement,s:Save){

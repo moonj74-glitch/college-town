@@ -1,13 +1,14 @@
 // Level content: areas, findables, decorations, avatar choices and the optional cases.
-export type AreaId='quad'|'lab'|'room'|'hill'|'library';
+export type AreaId='quad'|'lab'|'room'|'hill'|'library'|'party';
 export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  quad:{number:'01',name:'THE OLD QUAD',line:'A little room for curiosity.'},
  lab:{number:'02',name:'THE MAKE LAB',line:'What happens if…?'},
  room:{number:'03',name:'ROOM 2B · HALVARD HALL',line:'Make it yours.'},
  hill:{number:'04',name:'LIBRARY HILL',line:'Lamps on. Stars out.'},
  library:{number:'05',name:'HOLLIS LIBRARY',line:'Quiet, mostly.'},
+ party:{number:'06',name:'CENTENNIAL NIGHT',line:'A hundred years, one evening.'},
 };
-export const LEVEL_OF:Record<AreaId,1|2>={quad:1,lab:1,room:1,hill:2,library:2};
+export const LEVEL_OF:Record<AreaId,1|2|3>={quad:1,lab:1,room:1,hill:2,library:2,party:3};
 
 export interface Findable {id:string;name:string;rare:boolean;area:AreaId;where:string;blurb:string}
 export const FINDABLES:Findable[]=[
@@ -23,6 +24,12 @@ export const FINDABLES:Findable[]=[
  {id:'clover-bookmark',name:'Four-leaf clover bookmark',rare:false,area:'library',where:'On a reading table.',blurb:'Pressed between two squares of wax paper. Lucky, or at least careful.'},
  {id:'library-card-1962',name:'1962 library card',rare:true,area:'library',where:'Tucked in a book on the returns cart.',blurb:'Made out to “The Make Lab (all of it).” The ink has gone brown with age.'},
  {id:'star-chart',name:'Pocket star chart',rare:true,area:'hill',where:'On the telescope’s storage box.',blurb:'A folding paper star wheel. Turn it to the date and it shows the sky, give or take a cloud.'},
+ {id:'centennial-button',name:'Centennial button',rare:false,area:'party',where:'By the stage.',blurb:'Red enamel, a big “100” and a pin that only pokes you a little.'},
+ {id:'confetti-star',name:'Foil confetti star',rare:false,area:'party',where:'On the statue’s base.',blurb:'Somebody overdid the confetti. This one landed on Prof. Hollis and stayed.'},
+ {id:'kazoo',name:'Kazoo',rare:false,area:'party',where:'On a Beanery table.',blurb:'Plays exactly one note, enthusiastically.'},
+ {id:'party-hat',name:'Paper party hat',rare:false,area:'party',where:'On the bench east of the statue.',blurb:'Striped, slightly squashed, still festive.'},
+ {id:'ticket-1926',name:'1926 opening-day ticket',rare:true,area:'party',where:'Tucked behind the notice board.',blurb:'“College Town · Opening Day · Admit One.” It has waited a hundred years to be found.'},
+ {id:'drake-feather',name:'Curled drake feather',rare:true,area:'party',where:'Near the very serious mallard.',blurb:'One small curled tail feather. You did not pull it; it was simply there, the way good clues are.'},
 ];
 export const FINDABLE_IDS=FINDABLES.map(f=>f.id);
 export const findable=(id:string)=>FINDABLES.find(f=>f.id===id);
@@ -60,6 +67,7 @@ export type CaseFlag=typeof CASE_FLAGS[number];
 export const featureCount=(flags:readonly string[])=>FEATURES.filter(f=>flags.includes(f)).length;
 export const canMakeLabel=(flags:readonly string[])=>flags.includes('revealed')||(flags.includes('note')&&flags.includes('tested'));
 export const NPCS=['gus','theo','rosa','ines','sam','dev'] as const;
+export const LEVEL_FINDS=(lv:number)=>FINDABLES.filter(f=>LEVEL_OF[f.area]===lv);
 export type NpcId=typeof NPCS[number];
 
 export const CLUES:Record<string,string>={
@@ -135,4 +143,32 @@ export const STUDENT_LETTERS=[
  'To whoever is a student in 2026: Do you still have to walk uphill to the library both ways? We do. Also, does the third-floor radiator in Halvard still clank like a marching band? Ours does. — Ruth, class of ’64',
  'Dear Future, I hope you have flying cars. If not, I hope you at least have a better cafeteria. Signed, a hungry engineering student, spring 1962.',
  'I built my first radio in the Make Lab this year. It only picks up one station, and the station is the weather. I love it anyway. Keep building things. — J.T.',
+];
+
+// Level 3: "The New Capsule" — optional. Everyone adds something for 2126; you add one thing of your own.
+export const CASE3_PEOPLE=['gus','theo','rosa','ines','sam','dev'] as const;
+export const CONTRIBUTIONS:Record<string,string>={
+ gus:'Gus: the cardboard robot’s arm (it waves now) and a notebook page headed “What happens if…?”',
+ theo:'Theo: issue 4 of the zine, with the correction on page one. Future people should know we fixed things.',
+ rosa:'Rosa: her corrected bird-walk map, and a blank work order, so whoever opens this asks first.',
+ ines:'Ines: a catalog card for the capsule itself. Archivists label everything.',
+ sam:'Sam: a blank page, folded. Every draft starts as one.',
+ dev:'Dev: tonight’s noodle spreadsheet, cost per bowl in 2026. They’ll laugh, or cry.',
+};
+export const contributionCount=(flags:readonly string[])=>CASE3_PEOPLE.filter(p=>flags.includes(p)).length;
+export const chosenItem=(flags:readonly string[])=>flags.find(f=>f.startsWith('item:'))?.slice(5)??null;
+export const canSeal=(flags:readonly string[])=>flags.includes('started')&&contributionCount(flags)>=3&&!!chosenItem(flags);
+export function nextHint3(flags:readonly string[]){
+ if(flags.includes('sealed'))return 'Sealed for 2126. Your Centennial group photo hangs in Room 2B.';
+ if(!flags.includes('started'))return 'Ines is by the stage with a copper tube. Ask her about it.';
+ if(contributionCount(flags)<3)return `Ask your neighbors what they’d put in a new capsule. (${contributionCount(flags)} of at least 3 so far.)`;
+ if(!chosenItem(flags))return 'Pick something of your own to add at the stage. A keepsake, or just a note.';
+ return 'Everything’s ready. Seal the capsule at the stage.';
+}
+export const CREDITS=[
+ ['Idea, planning and direction','Jason Moon'],
+ ['Stage 1 prototype (v0.1)','ChatGPT / Codex'],
+ ['Levels 1–3, characters and code (v0.2–v0.5)','Claude Code'],
+ ['Made with','three.js and a great deal of procedural paint'],
+ ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Prof. Hollis and Dean'],
 ];

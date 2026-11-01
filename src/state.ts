@@ -1,12 +1,12 @@
-import {AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,DECOR,DECOR_IDS,FINDABLE_IDS,NPCS,ROOM_CELLS,canMakeLabel,type AreaId,type HairStyle,type GlassesStyle} from './content';
+import {AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLE_IDS,NPCS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type AreaId,type HairStyle,type GlassesStyle} from './content';
 export const DUCK_ID='quad-rubber-duck';
 export const PRINT_ID='blue-duck-print';
 export interface Settings {fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number;volume:number}
 export interface Placement {id:string;cell:number;rot:number}
 export interface Avatar {skin:number;hair:HairStyle;hairColor:number;top:number;glasses:GlassesStyle}
-export interface Save {schemaVersion:3; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; talked:string[]}
+export interface Save {schemaVersion:4; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; case3:string[]; talked:string[]}
 interface SaveV1 {schemaVersion:1; player:{x:number;z:number;yaw:number;pitch:number}; settings:Omit<Settings,'volume'>; items:string[]; displayed:string|null}
-export const fresh=():Save=>({schemaVersion:3,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],talked:[]});
+export const fresh=():Save=>({schemaVersion:4,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],case3:[],talked:[]});
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(o:Record<string,unknown>,k:string[])=>Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
 const num=(v:unknown,a:number,b:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
@@ -28,11 +28,13 @@ function validateV1(v:Record<string,unknown>):SaveV1{
 export function migrate(v:SaveV1):Save{const s=fresh();return {...s,player:{area:'quad',...v.player},settings:{...v.settings,volume:s.settings.volume},items:[...v.items],displayed:v.displayed};}
 const V2_KEYS=['schemaVersion','player','settings','items','displayed','avatar','room','case','talked'];
 export function validate(v:unknown):Save {
- if(!obj(v)||![1,2,3].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1, 2 and 3.');
+ if(!obj(v)||![1,2,3,4].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 4.');
  if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
  // Version 2 (v0.2) is version 3 without Level 2 case notes.
  if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLE_IDS.slice(0,6))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
- if(!obj(v)||!keys(v,[...V2_KEYS,'case2']))throw Error('Unsupported or malformed backup.');
+ // Version 3 (v0.3–v0.4) is version 4 without Level 3 notes.
+ if(obj(v)&&v.schemaVersion===3){if(!keys(v,[...V2_KEYS,'case2'])||(v.player as {area?:string})?.area==='party'||(Array.isArray(v.items)&&v.items.some((i:unknown)=>!FINDABLE_IDS.slice(0,12).includes(i as string))))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:4,case3:[]};}
+ if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3']))throw Error('Unsupported or malformed backup.');
  const p=v.player;
  if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!Object.hasOwn(AREAS,p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
  checkSettings(v.settings,true);
@@ -43,6 +45,8 @@ export function validate(v:unknown):Save {
  if(!list(c,CASE_FLAGS,CASE_FLAGS.length)||(c.length&&!c.includes('started'))||(c.includes('tested')&&!(c.includes('refs')&&c.includes('sample')))||(c.includes('solved')&&!canMakeLabel(c)))throw Error('Backup contains inconsistent case notes.');
  const c2=v.case2;
  if(!list(c2,CASE2_FLAGS,CASE2_FLAGS.length)||(c2.length&&!c2.includes('started'))||(c2.includes('spot')&&!(c2.includes('log')||c2.includes('revealed')))||(c2.includes('found')&&!c2.includes('spot'))||(c2.includes('solved')&&!c2.includes('found')))throw Error('Backup contains inconsistent case notes.');
+ const c3=v.case3,items=v.items as string[],okFlag=(f:unknown)=>typeof f==='string'&&(['started','sealed',...CASE3_PEOPLE].includes(f)||(f.startsWith('item:')&&(f==='item:note'||items.includes(f.slice(5)))));
+ if(!Array.isArray(c3)||c3.length>10||!c3.every(okFlag)||new Set(c3).size!==c3.length||(c3.length&&!c3.includes('started'))||c3.filter(f=>(f as string).startsWith('item:')).length>1||(c3.includes('sealed')&&!canSeal(c3 as string[])))throw Error('Backup contains inconsistent capsule notes.');
  if(!list(v.talked,NPCS,NPCS.length))throw Error('Backup contains invalid conversation data.');
  const r=v.room;
  if(!obj(r)||!keys(r,['placed','printHung'])||typeof r.printHung!=='boolean'||(r.printHung&&!c.includes('solved'))||!Array.isArray(r.placed)||r.placed.length>DECOR.length)throw Error('Backup contains an invalid room.');
@@ -60,6 +64,9 @@ export function collect(s:Save,id=DUCK_ID):Save{return s.items.includes(id)?s:{.
 export function display(s:Save,on:boolean,id=DUCK_ID):Save{return {...s,displayed:on&&s.items.includes(id)?id:null};}
 export function flag(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case.includes(x));return add.length?{...s,case:[...s.case,...add]}:s;}
 export function flag2(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case2.includes(x));return add.length?{...s,case2:[...s.case2,...add]}:s;}
+export function flag3(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case3.includes(x));return add.length?{...s,case3:[...s.case3,...add]}:s;}
+export function chooseItem(s:Save,id:string):Save{if(s.case3.includes('sealed')||(id!=='note'&&!s.items.includes(id)))return s;return {...s,case3:[...s.case3.filter(f=>!f.startsWith('item:')),'item:'+id]};}
+export { chosenItem };
 export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
 // Moving a decoration onto an occupied slot of the same layer swaps it out to storage.
 export function place(s:Save,id:string,cell:number,rot=0):Save{

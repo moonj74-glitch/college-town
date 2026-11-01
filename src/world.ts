@@ -2,6 +2,7 @@ import * as T from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { buildQuad, buildLab, buildRoom, type Area, type Target, type Shared } from './areas';
 import { buildHill, buildLibrary } from './areas2';
+import { buildParty } from './areas3';
 import type { AreaId } from './content';
 import type { Save } from './state';
 export type { Target };
@@ -9,15 +10,15 @@ export class World {
  camera=new T.PerspectiveCamera(68,1,.1,320);renderer:T.WebGLRenderer;effect:OutlineEffect;
  shared:Shared={owned:new Set(),flags:new Set()};areas:Partial<Record<AreaId,Area>>;area:Area;private last?:Save;
  // Level 2 areas are built the first time someone travels there, keeping startup quick.
- private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared)};interaction:Target|null=null;
- private ray=new T.Raycaster();private frameCost=0;private frameCount=0;quality=1;
+ private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared),party:()=>buildParty(this.shared)};interaction:Target|null=null;
+ onBurst?:()=>void;private ray=new T.Raycaster();private frameCost=0;private frameCount=0;quality=1;
  constructor(public canvas:HTMLCanvasElement){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
   this.effect=new OutlineEffect(this.renderer,{defaultThickness:.0028,defaultColor:[.16,.2,.18],defaultAlpha:.7});
   this.areas={};for(const id of ['quad','lab','room'] as AreaId[])this.get(id);this.area=this.get('quad');
   this.camera.position.set(0,1.65,11);this.camera.rotation.order='YXZ';this.resize();this.renderer.shadowMap.needsUpdate=true;
  }
- get(id:AreaId):Area{let a=this.areas[id];if(!a){a=this.areas[id]=this.builders[id]();if(this.last)a.sync(this.last);}return a;}
+ get(id:AreaId):Area{let a=this.areas[id];if(!a){a=this.areas[id]=this.builders[id]();a.onBurst=()=>this.onBurst?.();if(this.last)a.sync(this.last);}return a;}
  enter(id:AreaId){if(this.area.id!==id){this.area=this.get(id);this.renderer.shadowMap.needsUpdate=true;}}
  walkable(x:number,z:number){return this.inBounds(x,z)&&this.overlap(x,z)===0;}
  inBounds(x:number,z:number){const [x0,x1,z0,z1]=this.area.bounds;return x>x0&&x<x1&&z>z0&&z<z1;}

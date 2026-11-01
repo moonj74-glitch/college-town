@@ -1,8 +1,8 @@
-# College Town v0.4 — Levels 1 and 2
+# College Town v0.5 — Levels 1 to 3
 
-A small first-person college town. Level 1 is a compact square on a golden afternoon; Level 2 is Library Hill at dusk. Each level has neighbors to meet, six keepsakes to find and an optional mystery. You also have a room to decorate. Nothing to pass, nowhere you have to be.
+A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, and v0.4 adds story threads between the levels and more life in both.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, and v0.5 adds the finale, Level 3.
 
 ## What's in Level 1
 
@@ -25,6 +25,12 @@ Take the Night Bus from the quad. College Town keeps its own hours, so you can r
 - **Six more findables, two rare:** a paper crane, a fortune slip, a brass lens cap, a four-leaf clover bookmark, a rare 1962 library card and a rare pocket star chart.
 - **"The Hollis Time Capsule"** (optional): the college turns 100, and legend says Prof. Hollis left something behind. Check the legend in Theo's zine against the dates, read the 1962 newspaper on microfilm, find out from an old facilities log in Rosa's binder that the sundial moved 20 feet in 1988, have Dev convert that to meters and lend you a tape measure, then find the old spot. Rosa writes a work order to lift the stone, and Ines opens the capsule with gloves on. Hollis's letter explains the statue's very serious bird. Hints and a reveal are in the journal. Solving it earns a Centennial lantern for your room.
 - **Telescope:** a simplified view of the Moon and Jupiter's four largest moons.
+
+## What's in Level 3
+
+- **Centennial Night:** the Old Quad at night with bunting, string lights, paper lanterns, a stage, fireworks, Dev's pop-up stall, a very serious mallard and all six neighbors in party hats.
+- **Six party keepsakes, two rare,** for eighteen in all.
+- **"The New Capsule"** (optional): Ines is sealing a capsule for 2126. Ask your neighbors what they'd add, write a note about one of your keepsakes (or about the night), and seal it at the stage. You get a group photo for your room and the credits.
 
 ## Controls
 
@@ -53,7 +59,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.4-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.5-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -89,6 +95,7 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 - `src/main.ts`: game flow, HUD, every dialog, lab SVGs, room planner, mirror, travel between areas.
 - `src/areas.ts`: the quad, Make Lab and Room 2B: geometry, lights, collision, interaction targets, dynamic props.
 - `src/areas2.ts`: Library Hill and the Hollis Library (Level 2).
+- `src/areas3.ts`: Centennial Night (Level 3), built on the quad's night variant.
 - `src/world.ts`: renderer, outline effect, area switching, collision checks, interaction picking, adaptive resolution.
 - `src/gfx.ts`: cel-shading gradient, material cache, canvas textures, geometry batching, signs, sky.
 - `src/models.ts`: people, ducks, findables, decorations, trees, benches, lamps, planters.

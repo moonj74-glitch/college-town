@@ -6,16 +6,16 @@ import type { Save } from './state';
 
 // Warm light pools under lamps: additive decals instead of real lights, cheap on phones.
 const poolTex=tex.glow('#ffcf8a88','#ffcf8a00');
-function glowPool(s:T.Scene,x:number,z:number,r:number,opacity=1){const m=new T.Mesh(new T.CircleGeometry(r,24),new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}));m.material.userData.outlineParameters={visible:false};m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.renderOrder=2;s.add(m);return m;}
-function nightLamp(b:Builder,s:T.Scene,x:number,z:number){lampPost(b,x,z);const glow=sprite(tex.glow('#ffe2a8cc','#ffd08a00'),x,4.1,z,1.8,1.8,{fog:true});s.add(glow);return {glow,pool:glowPool(s,x,z,3.2)};}
-function stars(s:T.Scene,count:number){const g=new T.BufferGeometry(),p=new Float32Array(count*3);let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+export function glowPool(s:T.Scene,x:number,z:number,r:number,opacity=1){const m=new T.Mesh(new T.CircleGeometry(r,24),new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}));m.material.userData.outlineParameters={visible:false};m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.renderOrder=2;s.add(m);return m;}
+export function nightLamp(b:Builder,s:T.Scene,x:number,z:number){lampPost(b,x,z);const glow=sprite(tex.glow('#ffe2a8cc','#ffd08a00'),x,4.1,z,1.8,1.8,{fog:true});s.add(glow);return {glow,pool:glowPool(s,x,z,3.2)};}
+export function stars(s:T.Scene,count:number){const g=new T.BufferGeometry(),p=new Float32Array(count*3);let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
  for(let i=0;i<count;i++){const az=r()*Math.PI*2,el=.12+r()*1.3;p.set([Math.cos(az)*Math.cos(el)*130,Math.sin(el)*130,Math.sin(az)*Math.cos(el)*130],i*3);}
  g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.Points(g,new T.PointsMaterial({color:'#fff6e0',size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));m.renderOrder=11;s.add(m);}
-function stringLights(b:Builder,from:[number,number,number],to:[number,number,number],n=14){const bulb=mat('#fff0c4',{emissive:'#ffd27a',emissiveIntensity:1.4,outline:false});for(let i=0;i<=n;i++){const t=i/n,x=from[0]+(to[0]-from[0])*t,z=from[2]+(to[2]-from[2])*t,y=from[1]+(to[1]-from[1])*t-Math.sin(t*Math.PI)*.6;b.sphere(.06,bulb,x,y,z,{cast:false},[6,4]);}}
+export function stringLights(b:Builder,from:[number,number,number],to:[number,number,number],n=14){const bulb=mat('#fff0c4',{emissive:'#ffd27a',emissiveIntensity:1.4,outline:false});for(let i=0;i<=n;i++){const t=i/n,x=from[0]+(to[0]-from[0])*t,z=from[2]+(to[2]-from[2])*t,y=from[1]+(to[1]-from[1])*t-Math.sin(t*Math.PI)*.6;b.sphere(.06,bulb,x,y,z,{cast:false},[6,4]);}}
 
 export function buildHill(shared:Shared):Area{
  const a=base('hill','stone'),s=a.scene,b=new Builder(s);
- a.bounds=[-14,14,-7.6,12.4];a.spawns={quad:[-6.5,10.2,.25],library:[0,-6.6,Math.PI]};
+ a.bounds=[-14,14,-7.6,12.4];a.spawns={quad:[-6.5,10.2,.25],library:[0,-6.6,Math.PI],party:[-6.5,10.2,.25]};
  s.fog=new T.Fog('#2c3456',26,95);
  skyDome(s,'#141c38','#33416f','#d98d63','#1d1f2c');stars(s,420);
  s.add(sprite(tex.glow('#f5f1ffff','#cfd8ff00'),60,48,-70,12,12));s.add(sprite(tex.glow('#ffffffff','#e8ecff00'),60,48,-70,4.2,4.2));
