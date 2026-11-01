@@ -49,6 +49,12 @@ export function findableModel(id:string){
  if(id==='ginkgo-leaf'){b.add(new T.CircleGeometry(.13,14,Math.PI*.22,Math.PI*.56),mat('#e9c23c',{side:T.DoubleSide}),0,.012,0,{rx:-Math.PI/2,cast:false});b.box(.012,.006,.1,'#b58a2a',0,.01,.05);}
  if(id==='chess-pawn'){const c='#2c2b2a';b.cyl(.07,.03,c,0,.015,0);b.cyl(.045,.1,c,0,.08,0,{},.028);b.cyl(.045,.015,c,0,.135,0);b.sphere(.04,c,0,.18,0);}
  if(id==='hollis-pin'){b.cyl(.05,.012,'#d9b452',0,.006,0);b.cyl(.04,.014,'#2f5f9f',0,.008,0);b.sphere(.016,'#f2e6c8',0,.016,0,{scale:[1.4,.4,1]});}
+ if(id==='paper-crane'){const w=mat('#f3ead3',{side:T.DoubleSide});b.cone(.035,.16,w,0,.06,0,{rz:Math.PI/2},4);for(const a of [-1,1])b.add(new T.PlaneGeometry(.11,.07),w,0,.09,a*.05,{rx:a*-.9,cast:false});b.cone(.012,.07,w,.09,.1,0,{rz:-.5},3);}
+ if(id==='fortune-slip'){b.box(.12,.004,.03,'#fbf6ea',0,.003,0,{cast:false});b.box(.08,.005,.006,mat('#b8473a',{outline:false}),0,.004,0,{cast:false});}
+ if(id==='lens-cap'){b.cyl(.055,.025,'#c9a04a',0,.0125,0,{},.055,16);b.cyl(.045,.027,'#7c5f2a',0,.013,0,{},.045,16);}
+ if(id==='clover-bookmark'){b.box(.05,.004,.13,mat('#fff8e8',{transparent:true,opacity:.75}),0,.003,0,{cast:false});for(let i=0;i<4;i++){const a=i/4*Math.PI*2;b.sphere(.009,mat('#4f8a4a',{outline:false}),Math.cos(a)*.01,.006,.02+Math.sin(a)*.01,{scale:[1,.3,1],cast:false});}}
+ if(id==='library-card-1962'){b.box(.13,.06,.18,'#6b2f2f',0,.03,0);b.box(.09,.004,.12,'#efe2c2',0,.07,.02,{rx:-.2,cast:false});for(let i=0;i<3;i++)b.box(.07,.005,.004,mat('#7a5a3a',{outline:false}),0,.073,-.01+i*.025,{rx:-.2,cast:false});}
+ if(id==='star-chart'){b.cyl(.075,.006,'#22305f',0,.003,0,{},.075,20);b.cyl(.06,.007,mat('#f0d27a',{outline:false}),.008,.004,0,{},.06,20);for(let i=0;i<6;i++)b.sphere(.005,mat('#22305f',{outline:false}),Math.cos(i)*.035,.009,Math.sin(i*1.7)*.03,{cast:false},[4,3]);}
  if(id==='galaxy-marble')b.sphere(.04,marbleMat??=mat('#ffffff',{map:tex.marble(),emissive:'#3b2a6a',emissiveIntensity:.6}),0,.04,0,{},[16,12]);
  b.flush();return g;
 }
@@ -60,8 +66,11 @@ export function decorModel(id:string){
  if(id==='books'){const cs=['#8b4f7a','#3f5b8f','#d6a83a','#2f6e5c','#c6683f'];cs.forEach((c,i)=>{b.box(.42-i*.03,.07,.3-i*.01,c,(i%2-.5)*.04,.035+i*.07,0,{ry:(i-2)*.12});b.box(.4-i*.03,.055,.005,'#f3ead3',(i%2-.5)*.04,.035+i*.07,.15-i*.005,{ry:(i-2)*.12,cast:false});});}
  if(id==='beanbag'){b.sphere(.42,'#d6a83a',0,.3,0,{scale:[1.1,.72,1]},[16,10]);b.sphere(.3,'#c99a2e',.05,.48,-.18,{scale:[1.2,.6,.8]});}
  if(id==='side-table'){b.cyl(.3,.04,'#9a6b47',0,.55,0,{},.3,16);for(let i=0;i<3;i++){const a=i/3*Math.PI*2;b.cyl(.025,.55,'#6b4a33',Math.cos(a)*.2,.27,Math.sin(a)*.2);}b.cyl(.055,.11,'#e9e1cf',.1,.63,.05);b.add(new T.TorusGeometry(.035,.01,6,10),mat('#e9e1cf'),.16,.63,.05,{ry:0});b.box(.2,.03,.14,'#3f5b8f',-.1,.585,-.04,{ry:.4});}
+ if(id==='lantern'){b.box(.34,.05,.34,'#2f3d36',0,.025,0);for(const [dx,dz] of [[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])b.box(.03,.6,.03,'#2f3d36',dx,.33,dz);b.box(.27,.5,.27,mat('#ffe2a1',{emissive:'#ffc46a',emissiveIntensity:1.1,transparent:true,opacity:.85}),0,.33,0,{cast:false});b.cone(.26,.18,'#2f3d36',0,.72,0,{ry:Math.PI/4},4);b.add(new T.TorusGeometry(.07,.015,6,14),mat('#2f3d36'),0,.86,0);b.box(.2,.06,.005,mat('#c6683f',{outline:false}),0,.2,.137,{cast:false});}
  b.flush();return g;
 }
+// The brass duck from the Hollis time capsule.
+export function brassDuck(){return duck('#c9a04a',true,1,'#a8802f','#3a2a1a');}
 export function tree(b:Builder,x:number,z:number,kind:'ginkgo'|'maple'|'green',s=1){
  const cs={ginkgo:['#e2b93b','#f0cd56','#cf9f2e'],maple:['#d0672f','#e3893c','#b9502a'],green:['#6f8a4f','#8a9b55','#a7a95d']}[kind];
  b.cyl(.2*s,2.8*s,'#6e5a46',x,1.4*s,z,{},.13*s,8);b.cyl(.06*s,1.1*s,'#6e5a46',x+.35*s,2.5*s,z,{rz:-.6},.04*s,6);

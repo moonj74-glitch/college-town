@@ -13,17 +13,17 @@ export interface Area {
  update(dt:number,t:number,cam:T.Camera,reduced:boolean):void;sync(s:Save):boolean;
 }
 export interface Shared {owned:Set<string>;flags:Set<string>}
-const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
+export const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 const findGlint=glintTexture();
 
 // Findables share one pattern: a small model, a soft glint and a target that disappears once taken.
-function placeFindable(area:Area,shared:Shared,id:string,x:number,y:number,z:number,ry=0,reach=2){
+export function placeFindable(area:Area,shared:Shared,id:string,x:number,y:number,z:number,ry=0,reach=2){
  const g=findableModel(id);g.position.set(x,y,z);g.rotation.y=ry;area.scene.add(g);
  const f=FINDABLES.find(f=>f.id===id)!;const glint=sprite(findGlint,x,y+.18,z,.32,.32,{opacity:.8});area.scene.add(glint);
  area.targets.push({id:'find:'+id,label:`Pick up the ${f.name.toLowerCase()}`,pos:V(x,y+.05,z),reach,small:true,enabled:()=>!shared.owned.has(id),object:g});
  return {g,glint,id};
 }
-function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
+export function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
  for(const n of npcs){
   const p=n.fig.root.position,dx=cam.position.x-p.x,dz=cam.position.z-p.z,d=Math.hypot(dx,dz);
   let want=0;if(d<6){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
@@ -31,19 +31,22 @@ function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
   if(!reduced)n.fig.body.scale.y=1+Math.sin(t*1.7+p.x)*.008;
  }
 }
-function addNpc(area:Area,id:string,fig:Figure,x:number,z:number,ry:number){fig.root.position.set(x,0,z);fig.root.rotation.y=ry;area.scene.add(fig.root);area.npcs.push({id,fig,yaw:ry});area.circles.push([x,z,.4]);return fig;}
-function blobShadow(scene:T.Object3D,x:number,z:number,r:number){const m=new T.Mesh(new T.CircleGeometry(r,20),mat('#000000',{basic:true,transparent:true,opacity:.18}));m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);return m;}
-function base(id:AreaId,surface:'stone'|'wood'):Area{return {id,scene:new T.Scene(),bounds:[0,0,0,0],obstacles:[],circles:[],targets:[],spawns:{},surface,npcs:[],update(){},sync:()=>false};}
+export function addNpc(area:Area,id:string,fig:Figure,x:number,z:number,ry:number){fig.root.position.set(x,0,z);fig.root.rotation.y=ry;area.scene.add(fig.root);area.npcs.push({id,fig,yaw:ry});area.circles.push([x,z,.4]);return fig;}
+export function blobShadow(scene:T.Object3D,x:number,z:number,r:number){const m=new T.Mesh(new T.CircleGeometry(r,20),mat('#000000',{basic:true,transparent:true,opacity:.18}));m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);return m;}
+export function base(id:AreaId,surface:'stone'|'wood'):Area{return {id,scene:new T.Scene(),bounds:[0,0,0,0],obstacles:[],circles:[],targets:[],spawns:{},surface,npcs:[],update(){},sync:()=>false};}
 
 export const LOOKS={
  gus:{skin:'#c08a6a',hair:'#d9d8c6',style:'short',top:'#c48f3c',coat:'#efe8d4',bottom:'#3d625b',shoes:'#293d37',glasses:'round',mustache:true} as const,
  theo:{skin:'#e2b48f',hair:'#c6683f',style:'beanie',top:'#3f5b8f',bottom:'#4a5f7a',shoes:'#efe6d6',accent:'#e9c46a'} as const,
  rosa:{skin:'#a86b47',hair:'#2b1d16',style:'ponytail',top:'#2f4a66',bottom:'#5a5446',shoes:'#3a2a20',accent:'#e5c33a'} as const,
+ ines:{skin:'#6f4430',hair:'#7a3f6b',style:'wrap',top:'#c9a46a',coat:'#5a3a5a',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'square'} as const,
+ sam:{skin:'#f0c9a8',hair:'#8a3f22',style:'curly',top:'#6f8d80',bottom:'#4a5f7a',shoes:'#6b4a33',glasses:'round'} as const,
+ dev:{skin:'#b07a52',hair:'#1f1a17',style:'short',top:'#2f3d36',bottom:'#3a3f4a',shoes:'#efe6d6',accent:'#c6683f'} as const,
 };
 
 export function buildQuad(shared:Shared):Area{
  const a=base('quad','stone'),s=a.scene,b=new Builder(s);
- a.bounds=[-15,15,-7.2,13];a.spawns={start:[0,11,0],lab:[-8,-6.2,Math.PI],room:[8.5,-6.2,Math.PI]};
+ a.bounds=[-15,15,-7.2,13];a.spawns={start:[0,11,0],lab:[-8,-6.2,Math.PI],room:[8.5,-6.2,Math.PI],hill:[9.4,11.4,0]};
  s.fog=new T.Fog('#efd6b0',38,120);
  skyDome(s,'#7fa6c4','#bcd1d6','#f6dcb3','#c9b48f');
  const sun=new T.DirectionalLight('#ffd8a8',2.75);sun.position.set(-14,13,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:24,bottom:-24,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;s.add(sun);
@@ -108,7 +111,7 @@ export function buildQuad(shared:Shared):Area{
  const bird=duck('#93a395',true,.9,'#879887','#5f6f62');bird.position.set(.86,3.07,-1.38);bird.rotation.y=.5;s.add(bird);
  const book=new Builder(s);book.box(.3,.4,.08,'#8f9f92',.12,2.98,-1.36,{rz:.2});book.flush();
  sign(s,'PROF. HOLLIS\n& A VERY SERIOUS BIRD',1.15,.5,.5,1.25,-.745,{bg:'#496658',fg:'#eadfc3',size:75});
- sign(s,'Founder of the Make Lab · “Notice first.”',1.15,.14,.5,.88,-.745,{bg:'#496658',fg:'#eadfc3',size:52,border:false});
+ sign(s,'Founder of the Make Lab · “Notice first.” · Dedicated 1971',1.15,.14,.5,.88,-.745,{bg:'#496658',fg:'#eadfc3',size:46,border:false});
  const goose=sign(s,'HOLLIS’S GOOSE\n(honk!)',.62,.42,.62,.55,-.735,{bg:'#fbf6ea',fg:'#6d4f96',size:120,border:false,font:'italic bold 120px "Comic Sans MS", "Marker Felt", cursive'});goose.rotation.z=-.07;goose.name='goose-label';
  a.obstacles.push([.5,-1.5,2.4,2.4]);a.targets.push({id:'statue',label:'Look at the statue',pos:V(.5,1.8,-.8),reach:3.4});
  // Pigeons that clearly run the place.
@@ -133,7 +136,7 @@ export function buildQuad(shared:Shared):Area{
  // Bus stop on the south edge.
  b.box(3.4,.1,1.3,'#2f453d',9,2.55,13.5);for(const x of [7.5,10.5])b.box(.08,2.5,.08,'#2f453d',x,1.27,13.95);b.box(3,1.6,.04,mat('#bcd3d1',{transparent:true,opacity:.45}),9,1.6,14);b.box(2.2,.06,.4,'#9a6b47',9,.5,13.75);
  b.cyl(.05,3.3,'#31564d',11.2,1.65,13.4);sign(s,'NIGHT BUS\nHOME · ANY TIME',1.6,.75,11.2,2.9,13.33,{bg:'#31564d',fg:'#f8e8bf',size:78});
- a.targets.push({id:'bus',label:'Take the bus home',pos:V(9,1.4,13.2),reach:2.8});
+ a.targets.push({id:'bus',label:'Wait for the Night Bus',pos:V(9,1.4,13.2),reach:2.8});
  // South railing.
  for(let x=-15.5;x<=15.5;x+=1){if(x>6.6&&x<11.4)continue;b.box(.07,.9,.07,'#2f453d',x,.45,13.75);}b.box(23,.06,.06,'#2f453d',-4.5,.88,13.75);b.box(4.2,.06,.06,'#2f453d',13.5,.88,13.75);
  // Distant hills and town haze, beyond walking range.
@@ -175,14 +178,14 @@ export function buildQuad(shared:Shared):Area{
 }
 function clockTexture(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;x.fillStyle='#f4ecd6';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.strokeStyle='#2f453d';x.lineWidth=8;x.stroke();for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x.fillStyle='#2f453d';x.fillRect(128+Math.sin(a)*100-4,128-Math.cos(a)*100-4,8,8);}x.lineWidth=10;x.lineCap='round';x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.sin(4.9)*60,128-Math.cos(4.9)*60);x.moveTo(128,128);x.lineTo(128+Math.sin(0)*90,128-Math.cos(0)*90);x.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 
-function interiorLights(s:T.Scene,sunPos:[number,number,number],sky='#fff1dc',ground='#8a7a66'){
+export function interiorLights(s:T.Scene,sunPos:[number,number,number],sky='#fff1dc',ground='#8a7a66'){
  s.add(new T.HemisphereLight(sky,ground,1.7));const sun=new T.DirectionalLight('#ffd9a6',2.6);sun.position.set(...sunPos);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,far:40});sun.shadow.bias=-.0008;sun.shadow.normalBias=.02;s.add(sun);
  s.background=new T.Color('#2d2a26');
 }
-function windowGlow(b:Builder,x:number,y:number,z:number,w:number,h:number,ry=0){
+export function windowGlow(b:Builder,x:number,y:number,z:number,w:number,h:number,ry=0){
  const view=mat('#ffffff',{map:tex.glow('#fff6dc','#f5d9a6'),basic:true});b.box(w,h,.04,view,x,y,z,{ry,cast:false,receive:false});
 }
-function lightShaft(s:T.Scene,x:number,z:number,w:number,len:number,ry=0){
+export function lightShaft(s:T.Scene,x:number,z:number,w:number,len:number,ry=0){
  const m=new T.Mesh(new T.PlaneGeometry(w,len),new T.MeshBasicMaterial({map:tex.glow('#fff1c866','#fff1c800'),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
  m.material.userData.outlineParameters={visible:false};m.position.set(x,1.2,z);m.rotation.set(-.9,ry,0);s.add(m);return m;
 }
@@ -260,7 +263,7 @@ export function buildRoom(_shared:Shared):Area{
  const mirror=new T.Mesh(new T.PlaneGeometry(.62,1.15),mat('#ffffff',{map:mirrorTex,basic:true}));mirror.position.set(2.91,1.45,.7);mirror.rotation.y=-Math.PI/2;s.add(mirror);
  a.targets.push({id:'mirror',label:'Change your look',pos:V(2.85,1.5,.7),reach:2.4});
  // Collection shelves and the print wall.
- for(const y of [1.25,1.7])b.box(1.3,.05,.3,'#8a5f40',-1.75,y,-2.33);a.targets.push({id:'collection',label:'Look at your collection',pos:V(-1.75,1.45,-2.2),reach:2.2});
+ for(const y of [1.15,1.55,1.95])b.box(1.3,.05,.3,'#8a5f40',-1.75,y,-2.33);a.targets.push({id:'collection',label:'Look at your collection',pos:V(-1.75,1.45,-2.2),reach:2.2});
  const shelfGroup=new T.Group();s.add(shelfGroup);
  const print=new T.Group();print.position.set(1.6,1.85,-2.46);s.add(print);{const pb=new Builder(print);pb.box(.78,.62,.04,'#2f453d',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.66,.5),mat('#ffffff',{map:printTexture(),basic:true}));pm.position.z=.025;print.add(pm);}
  b.box(1,.06,1,'#f4eee0',0,2.92,0,{cast:false});b.cyl(.35,.06,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:.9,outline:false}),0,2.88,0,{cast:false},.35,20);
@@ -271,7 +274,7 @@ export function buildRoom(_shared:Shared):Area{
  const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='';
  a.sync=(save)=>{let changed=false;
   const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
-  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.55:2;m.scale.setScalar(big);m.position.set(-2.2+(i%3)*.45,i<3?1.28:1.73,-2.33);if(id==='ginkgo-leaf'||id==='brass-bus-token'||id==='hollis-pin'){m.rotation.x=Math.PI/2.6;m.position.y+=.12;}shelfGroup.add(m);});changed=true;}
+  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.45:1.7;m.scale.setScalar(big);m.position.set(-2.22+(i%4)*.31,[1.18,1.58,1.98][Math.floor(i/4)],-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
   const mk=JSON.stringify(save.avatar);if(mk!==mirrorKey){mirrorKey=mk;drawMirror(mirrorCanvas,save).then(()=>{mirrorTex.needsUpdate=true;});}
   return changed;};

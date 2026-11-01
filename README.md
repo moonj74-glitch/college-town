@@ -1,8 +1,8 @@
-# College Town v0.2 — Level 1
+# College Town v0.3 — Levels 1 and 2
 
-A small first-person college town. Level 1 is a compact square with two interiors, three neighbors, six keepsakes to find, a room to decorate and an optional mystery. Nothing to pass, nowhere you have to be.
+A small first-person college town. Level 1 is a compact square on a golden afternoon; Level 2 is Library Hill at dusk. Each level has neighbors to meet, six keepsakes to find and an optional mystery. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 builds Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 adds Level 2.
 
 ## What's in Level 1
 
@@ -10,10 +10,21 @@ v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unc
 - **Two interiors:** walk through the Make Lab door or up to Room 2B in Halvard Hall.
 - **Three neighbors:** Gus Albright (materials scientist, in the Make Lab), Theo Park (art club president at the zine table) and Rosa Delgado (facilities electrician fixing a lamp). Each has background stories and one personal question they may politely decline.
 - **Six findables, two rare:** the rubber duck, a brass bus token, a ginkgo leaf, a runaway chess pawn, a rare 1962 Hollis Society pin and a rare galaxy marble. None needs crouching or climbing. Display any one on the Found & Favored shelf; all of them show up on your room's shelves.
-- **Room 2B:** six starter decorations to place on a 3×3 floor grid, rotate or put in storage (rugs can sit under other things). The mirror lets you change your look: skin tone, hair, hair color, sweater and glasses.
+- **Room 2B:** six starter decorations (plus a Centennial lantern from Level 2) to place on a 3×3 floor grid, rotate or put in storage (rugs can sit under other things). The mirror lets you change your look: skin tone, hair, hair color, sweater and glasses.
 - **"The Goose That Wasn't"** (optional): a doodled label calls the statue's bird a goose. Look closely at the bird, get reference inks from Theo and an authorized sample from Rosa, compare them in the lab's Experiment 02, and hear Rosa's side. Ink chromatography can show the doodle is consistent with the communal pen, but it can't say who wrote it, and the game never blames anyone. Hints and a reveal are always available in the journal. Solving it earns a Blue Duck print for your room.
 - **Make Lab experiments:** Experiment 01 (what's inside an ink?) is always open. Experiment 02 (same pen?) opens with the case samples.
 - **Gentle sound:** footsteps, wind, birdsong and small UI sounds, all synthesized in the browser. Volume is in settings; 0 is silent.
+
+## What's in Level 2
+
+Take the Night Bus from the quad. College Town keeps its own hours, so you can ride back and forth any time; nothing is locked.
+
+- **Library Hill at dusk:** the columned Hollis Library, a sundial, a fountain, the Night Owl noodle truck, a telescope terrace, a poster kiosk, lamps with warm light pools, string lights, stars, the Moon and fireflies.
+- **The Hollis Library:** a reading room with tall book-lined walls, green banker's lamps, the archive corner with a microfilm reader, the Writing Center and an exhibit case.
+- **New neighbors:** Ines Okoro (archivist), Sam Whitfield (Writing Center tutor) and Dev Raman (noodle truck owner and stargazer). Rosa is on her evening shift. Gus, Theo and Rosa react when you solve the Level 2 case.
+- **Six more findables, two rare:** a paper crane, a fortune slip, a brass lens cap, a four-leaf clover bookmark, a rare 1962 library card and a rare pocket star chart.
+- **"The Hollis Time Capsule"** (optional): the college turns 100, and legend says Prof. Hollis left something behind. Check the legend in Theo's zine against the dates, read the 1962 newspaper on microfilm, find out from Rosa's facilities log that the sundial moved 20 feet in 1988, have Dev convert that to meters and lend you a tape measure, then find the old spot. Rosa writes a work order to lift the stone, and Ines opens the capsule with gloves on. Hollis's letter explains the statue's very serious bird. Hints and a reveal are in the journal. Solving it earns a Centennial lantern for your room.
+- **Telescope:** a simplified view of the Moon and Jupiter's four largest moons.
 
 ## Controls
 

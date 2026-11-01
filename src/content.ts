@@ -1,10 +1,13 @@
-// Level 1 content: findables, decorations, avatar choices and the optional case.
-export type AreaId='quad'|'lab'|'room';
+// Level content: areas, findables, decorations, avatar choices and the optional cases.
+export type AreaId='quad'|'lab'|'room'|'hill'|'library';
 export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  quad:{number:'01',name:'THE OLD QUAD',line:'A little room for curiosity.'},
  lab:{number:'02',name:'THE MAKE LAB',line:'What happens if…?'},
  room:{number:'03',name:'ROOM 2B · HALVARD HALL',line:'Make it yours.'},
+ hill:{number:'04',name:'LIBRARY HILL',line:'Lamps on. Stars out.'},
+ library:{number:'05',name:'HOLLIS LIBRARY',line:'Quiet, mostly.'},
 };
+export const LEVEL_OF:Record<AreaId,1|2>={quad:1,lab:1,room:1,hill:2,library:2};
 
 export interface Findable {id:string;name:string;rare:boolean;area:AreaId;where:string;blurb:string}
 export const FINDABLES:Findable[]=[
@@ -14,11 +17,17 @@ export const FINDABLES:Findable[]=[
  {id:'chess-pawn',name:'Runaway chess pawn',rare:false,area:'quad',where:'Under a café table on the west side.',blurb:'The chess club is losing. This may be part of the reason.'},
  {id:'hollis-pin',name:'1962 Hollis Society pin',rare:true,area:'quad',where:'Tucked behind the statue plinth.',blurb:'A tiny enamel bird with one curled tail feather. Somebody noticed that tail a long time ago.'},
  {id:'galaxy-marble',name:'Galaxy marble',rare:true,area:'lab',where:'On a Make Lab windowsill.',blurb:'Glass with a swirl of tiny sparkles inside. It had rolled into a sunny corner.'},
+ {id:'paper-crane',name:'Paper crane',rare:false,area:'hill',where:'On the fountain rim.',blurb:'Folded from an old due-date slip. Someone has very patient fingers.'},
+ {id:'fortune-slip',name:'Fortune slip',rare:false,area:'hill',where:'By the Night Owl noodle truck.',blurb:'It says “Notice first.” Dev swears he didn’t write it.'},
+ {id:'lens-cap',name:'Brass lens cap',rare:false,area:'hill',where:'Near the telescope terrace.',blurb:'From an old telescope. It also fits over a cup of noodles, which is not what it is for.'},
+ {id:'clover-bookmark',name:'Four-leaf clover bookmark',rare:false,area:'library',where:'On a reading table.',blurb:'Pressed between two squares of wax paper. Lucky, or at least careful.'},
+ {id:'library-card-1962',name:'1962 library card',rare:true,area:'library',where:'Tucked in a book on the returns cart.',blurb:'Made out to “The Make Lab (all of it).” The ink has gone brown with age.'},
+ {id:'star-chart',name:'Pocket star chart',rare:true,area:'hill',where:'On the telescope’s storage box.',blurb:'A folding paper star wheel. Turn it to the date and it shows the sky, give or take a cloud.'},
 ];
 export const FINDABLE_IDS=FINDABLES.map(f=>f.id);
 export const findable=(id:string)=>FINDABLES.find(f=>f.id===id);
 
-export interface Decor {id:string;name:string;layer:'floor'|'object'}
+export interface Decor {id:string;name:string;layer:'floor'|'object';reward?:boolean}
 export const DECOR:Decor[]=[
  {id:'rug',name:'Striped rug',layer:'floor'},
  {id:'fern',name:'Potted fern',layer:'object'},
@@ -26,6 +35,7 @@ export const DECOR:Decor[]=[
  {id:'books',name:'Stack of books',layer:'object'},
  {id:'beanbag',name:'Beanbag',layer:'object'},
  {id:'side-table',name:'Side table and mug',layer:'object'},
+ {id:'lantern',name:'Centennial lantern',layer:'object',reward:true},
 ];
 export const DECOR_IDS=DECOR.map(d=>d.id);
 export const ROOM_CELLS=9;
@@ -49,7 +59,7 @@ export const CASE_FLAGS=['started',...FEATURES,'refs','sample','tested','note','
 export type CaseFlag=typeof CASE_FLAGS[number];
 export const featureCount=(flags:readonly string[])=>FEATURES.filter(f=>flags.includes(f)).length;
 export const canMakeLabel=(flags:readonly string[])=>flags.includes('revealed')||(flags.includes('note')&&flags.includes('tested'));
-export const NPCS=['gus','theo','rosa'] as const;
+export const NPCS=['gus','theo','rosa','ines','sam','dev'] as const;
 export type NpcId=typeof NPCS[number];
 
 export const CLUES:Record<string,string>={
@@ -77,3 +87,46 @@ export function nextHint(flags:readonly string[]){
  return 'Case closed. Enjoy your Blue Duck print.';
 }
 export const REVEAL='The statue’s bird is most likely a mallard drake: flat bill, short neck, small size and that curled tail feather. These are clues, not proof, because sculptors take liberties. The “goose” idea traces back to an old bird-walk map. The doodled label is consistent with the communal pen, which means it could have been anyone. Nobody needs to be blamed.';
+
+// Level 2: "The Hollis Time Capsule" — optional. Sources, dates, units and a measured spot.
+export const CASE2_FLAGS=['started','zine','dates','paper','log','feet','spot','found','revealed','solved'] as const;
+export const FEET_TO_M=.3048;
+export const CLUES2:Record<string,string>={
+ started:'The centennial poster: the college turns 100 this year (1926–2026). Campus legend says Prof. Hollis sealed a time capsule for this birthday. Nobody knows where it is.',
+ zine:'Theo’s zine (a secondary source, written this year) says the capsule is “under the Hollis statue.” It doesn’t say how anyone knows.',
+ dates:'Dates check: the statue was dedicated in 1971. The capsule was sealed in 1962, nine years earlier. It can’t have been buried under a statue that didn’t exist yet.',
+ paper:'The Quad Courier, 1962 (a primary source, written that week): the capsule was sealed “beneath the new sundial in front of the library.”',
+ log:'Facilities log, 1988 (Rosa): during the steps renovation the sundial was moved 20 feet north, toward the library. Its old base was left in place and paved over.',
+ feet:'Dev’s conversion: one foot is exactly 0.3048 meters, so 20 feet is 6.096 meters. Dev lent you a tape measure.',
+ spot:'About 6.1 meters south of the sundial, a paving stone shows a faint ring where a base once sat.',
+ found:'Rosa wrote a work order, lifted the stone and found a small copper capsule. It’s waiting for Ines at the library.',
+ revealed:'You chose to reveal the answer. Rosa and Ines are ready whenever you are.',
+ solved:'Ines opened the capsule with gloves on. Its contents are on display in the library. Case closed, a hundred years in the making.',
+};
+export const canLift=(flags:readonly string[])=>flags.includes('spot');
+export function nextHint2(flags:readonly string[]){
+ if(flags.includes('revealed')&&!flags.includes('found'))return flags.includes('spot')?'Rosa can lift the ringed paving stone south of the sundial.':'Look at the paving stone about six meters south of the sundial, then ask Rosa to lift it.';
+ if(!flags.includes('started'))return 'Read the centennial poster on the round kiosk on Library Hill.';
+ if(!flags.includes('zine'))return 'Theo’s zines are in the kiosk rack. What does the legend say?';
+ if(!flags.includes('dates'))return 'Ask Ines in the library whether the legend’s dates add up.';
+ if(!flags.includes('paper'))return 'Old newspapers live on the microfilm reader in the library’s archive corner.';
+ if(!flags.includes('log'))return 'Things get moved over the years. Rosa keeps the facilities log; she’s on Library Hill tonight.';
+ if(!flags.includes('feet'))return 'The log is in feet. Dev at the noodle truck is good with numbers.';
+ if(!flags.includes('spot'))return 'Walk about 6.1 meters south of the sundial and look closely at the paving.';
+ if(!flags.includes('found'))return 'Don’t pry up campus yourself. Ask Rosa; she can write a work order.';
+ if(!flags.includes('solved'))return 'Bring the capsule to Ines. Archivists open old things carefully.';
+ return 'Case closed. Your Centennial lantern is ready to place in Room 2B.';
+}
+export const REVEAL2='The legend in the zine can’t be right: the statue (1971) is younger than the capsule (1962). The 1962 newspaper puts the capsule under the sundial, and Rosa’s 1988 log says the sundial later moved 20 feet north. Twenty feet is about 6.1 meters, so the capsule is under the ringed paving stone about 6.1 meters south of today’s sundial. Rosa can lift it; Ines can open it.';
+export const HOLLIS_LETTER=`To whoever opens this in 2026,
+
+By now the Make Lab is either famous or a parking lot. Either way, I hope someone is still asking “what happens if…?”
+
+In this capsule: a class photograph, a slide rule, twelve letters from students, and a small brass duck we cast in the lab.
+
+About the duck. A mallard drake wandered in through our loading door last spring and would not leave. The students named him Dean. He attended every lecture and approved of none of them. If anyone ever makes a statue of me, I hope they put Dean in it. He was the most serious member of the department.
+
+Notice first. Then ask. Then check.
+
+— M. Hollis, the Make Lab, 1962`;
+export const ZINE='From “Stone Faces, Soft Hearts,” issue 3, by the Art Club: “Every campus has a legend. Ours: in 1962, Prof. Hollis buried a time capsule under the Hollis statue, to be opened at the hundredth birthday. Who told us? Everybody. Literally everybody.”';
