@@ -1,4 +1,4 @@
-# College Town v0.3 — Levels 1 and 2
+# College Town v0.4 — Levels 1 and 2
 
 This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1 and v0.3 built Level 2 on top of it in Claude Code. The project is independent of Riff City and all other games.
 
@@ -12,6 +12,18 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.4 story and life pass (Claude Code, 2026-11-01)
+
+Continuing Jason's request to keep improving the graphics, story and characters:
+- **Threads between levels:** Theo (Level 1) shares the time-capsule legend and points to the kiosk on Library Hill until you've checked the dates. After that he offers his correction instead. Gus suggests visiting Ines at the Hollis Library once the Level 1 case is closed or you've met three people.
+- **Epilogue:** once the capsule is opened, a small brass plate appears on the statue's base: "& DEAN, A VERY SERIOUS DUCK · 1962, added by Facilities."
+- **The exhibit** now offers three of the twelve 1962 student letters (Ruth, class of '64, on the clanking Halvard radiator; a hungry engineering student hoping for flying cars; J.T., whose first Make Lab radio only picks up the weather).
+- **More life:** when you're not nearby, neighbors glance around, and Rosa looks up at her lamp now and then. One lamp near Rosa on Library Hill flickers. Clouds drift and three birds circle over the quad. A parked Night Bus waits at both stops, with lit windows at night. Reduced motion turns all of this off.
+
+Details invented in v0.4 (Jason should review): the three student letters and their signers; the brass "& Dean" plate added by Facilities.
+
+Verification (v0.4, same container as v0.3): type check and production build PASS (`assets/index-D_0yYr8F.js` 747.17 kB, gzip 208.46 kB). `npm test` 27/27 PASS. `node tests/browser.mjs` 22/22 PASS with no page errors; the Level 1 talking check now covers Theo's legend topic, and the capsule check now covers the student letters, the Dean plate and Theo's topic switching to the correction. The packaged `College-Town-v0.4-built-site.zip` (SHA-256 `9f95e0d52b7462d1720a4bc7b21b0fe720a6d2123cc4eb8686bc0825c172bfe1`) loaded from a static server with all requests 200 and no errors. Evidence is in `verification/v0.4/`. The performance route was not re-run for this pass, which adds only small animated details. Firefox, Safari, physical devices and human playtest: NOT TESTED.
 
 ## Built — v0.3 Level 2 (Claude Code, 2026-11-01)
 

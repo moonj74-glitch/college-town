@@ -1,13 +1,13 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite } from './gfx';
-import { person, tree, bench, lampPost, planter, findableModel, brassDuck, type Figure } from './models';
+import { person, tree, bench, lampPost, planter, findableModel, brassDuck, nightBus, type Figure } from './models';
 import { V, LOOKS, base, placeFindable, npcHeads, addNpc, blobShadow, type Area, type Shared } from './areas';
 import type { Save } from './state';
 
 // Warm light pools under lamps: additive decals instead of real lights, cheap on phones.
 const poolTex=tex.glow('#ffcf8a88','#ffcf8a00');
 function glowPool(s:T.Scene,x:number,z:number,r:number,opacity=1){const m=new T.Mesh(new T.CircleGeometry(r,24),new T.MeshBasicMaterial({map:poolTex,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}));m.material.userData.outlineParameters={visible:false};m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.renderOrder=2;s.add(m);return m;}
-function nightLamp(b:Builder,s:T.Scene,x:number,z:number){lampPost(b,x,z);s.add(sprite(tex.glow('#ffe2a8cc','#ffd08a00'),x,4.1,z,1.8,1.8,{fog:true}));glowPool(s,x,z,3.2);}
+function nightLamp(b:Builder,s:T.Scene,x:number,z:number){lampPost(b,x,z);const glow=sprite(tex.glow('#ffe2a8cc','#ffd08a00'),x,4.1,z,1.8,1.8,{fog:true});s.add(glow);return {glow,pool:glowPool(s,x,z,3.2)};}
 function stars(s:T.Scene,count:number){const g=new T.BufferGeometry(),p=new Float32Array(count*3);let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
  for(let i=0;i<count;i++){const az=r()*Math.PI*2,el=.12+r()*1.3;p.set([Math.cos(az)*Math.cos(el)*130,Math.sin(el)*130,Math.sin(az)*Math.cos(el)*130],i*3);}
  g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.Points(g,new T.PointsMaterial({color:'#fff6e0',size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));m.renderOrder=11;s.add(m);}
@@ -70,10 +70,13 @@ export function buildHill(shared:Shared):Area{
  b.cyl(.72,2.6,mat('#ffffff',{map:posterTexture()}),-6,1.4,-4.5,{},.72,24);b.cyl(.85,.12,'#2f3d36',-6,2.76,-4.5,{},.8,24);b.add(new T.SphereGeometry(.6,16,8,0,Math.PI*2,0,Math.PI/2),mat('#2f3d36'),-6,2.8,-4.5);b.box(.6,.5,.25,'#3f5b8f',-6,.9,-3.68);
  a.circles.push([-6,-4.5,.78]);a.targets.push({id:'kiosk',label:'Read the kiosk',pos:V(-6,1.5,-3.8),reach:2.8});
  // Bus stop, lamps, trees, benches, hedges, string lights.
+ b.box(60,.1,7,mat('#ffffff',{map:tex.asphalt(),outline:false}),0,-.05,17.2,{tile:3,cast:false});b.box(60,.2,.5,'#9d937f',0,0,13.6,{cast:false});for(let x=-24;x<=24;x+=4)b.box(1.8,.02,.16,'#d9d2bf',x,.01,17.2,{cast:false});
+ const bus=nightBus(true);bus.position.set(-8.5,0,15.2);s.add(bus);s.add(sprite(tex.glow('#ffe2a888','#ffd08a00'),-3.4,1.05,15.2,2.6,1.4,{fog:true}));
  b.box(3.4,.1,1.3,'#2f453d',-8.5,2.55,12.3);for(const x of [-10,-7])b.box(.08,2.5,.08,'#2f453d',x,1.27,12.75);b.box(3,1.6,.04,mat('#9fb4c8',{transparent:true,opacity:.4}),-8.5,1.6,12.8);b.box(2.2,.06,.4,'#9a6b47',-8.5,.5,12.55);
  a.circles.push([-6.4,12.1,.1]);b.cyl(.05,3.3,'#31564d',-6.4,1.65,12.1);sign(s,'NIGHT BUS\nOLD QUAD · HOME',1.6,.75,-6.4,2.9,12.03,{bg:'#31564d',fg:'#f8e8bf',size:78});
  a.targets.push({id:'bus',label:'Wait for the Night Bus',pos:V(-8.5,1.4,12),reach:2.8});
- for(const [x,z] of [[-3.5,-6],[3.5,-6],[-11,1],[4,6.5],[-4,7],[11.5,-1.5]]){nightLamp(b,s,x,z);a.circles.push([x,z,.25]);}
+ const lamps=([[-3.5,-6],[3.5,-6],[-11,1],[4,6.5],[-4,7],[11.5,-1.5]] as [number,number][]).map(([x,z])=>{a.circles.push([x,z,.25]);return nightLamp(b,s,x,z);});
+ const fussy=lamps[1];// the lamp Rosa is wrangling flickers now and then
  for(const [x,z,k] of [[-12.4,-4.4,'green'],[12.5,8.6,'green'],[-12.5,9,'green'],[4.6,11.2,'green']] as [number,number,'green'][]){tree(b,x,z,k,.95);a.circles.push([x,z,.42]);}
  bench(b,-2.6,1.4,Math.PI/2,2);a.obstacles.push([-2.6,1.4,.8,2.1]);bench(b,2.6,1.4,-Math.PI/2,2);a.obstacles.push([2.6,1.4,.8,2.1]);bench(b,-7.5,6.1,Math.PI,2.2);a.obstacles.push([-7.5,6.1,2.3,.8]);
  planter(b,-3.2,-7,1.6,['#c98bc2','#f0c75e']);planter(b,3.2,-7,1.6,['#f0c75e','#e98a4f']);a.obstacles.push([-3.2,-7,1.6,.6],[3.2,-7,1.6,.6]);
@@ -95,7 +98,7 @@ export function buildHill(shared:Shared):Area{
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
  a.sync=()=>{let changed=false;for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}return changed;};
  a.update=(dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;}
-  if(reduced)return;waterTex.offset.set(Math.sin(t*.3)*.05,t*.03);spout.scale.y=1+Math.sin(t*6)*.04;
+  if(reduced)return;{const f=Math.sin(t*13)*Math.sin(t*2.1)>.82?.25:1;fussy.glow.material.opacity=f;(fussy.pool.material as T.MeshBasicMaterial).opacity=f;}waterTex.offset.set(Math.sin(t*.3)*.05,t*.03);spout.scale.y=1+Math.sin(t*6)*.04;
   for(let i=0;i<flyCount;i++){const h=home[i],q=t*(2.4+h[3]*.3)+h[3];flyPos[i*3]=h[0]+Math.cos(q)*h[4];flyPos[i*3+1]=h[1]+Math.sin(q*2.3)*.18;flyPos[i*3+2]=h[2]+Math.sin(q)*h[4];}flyGeo.attributes.position.needsUpdate=true;};
  return a;
 }

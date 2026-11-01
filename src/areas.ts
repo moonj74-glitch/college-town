@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
-import { person, duck, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
+import { person, duck, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
 import { FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
 
@@ -26,8 +26,9 @@ export function placeFindable(area:Area,shared:Shared,id:string,x:number,y:numbe
 export function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
  for(const n of npcs){
   const p=n.fig.root.position,dx=cam.position.x-p.x,dz=cam.position.z-p.z,d=Math.hypot(dx,dz);
-  let want=0;if(d<6){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
-  n.fig.head.rotation.y+=(want-n.fig.head.rotation.y)*.08;
+  let want=0,tilt=0;if(d<6){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
+  else if(!reduced){const ph=p.x*1.7+p.z;want=Math.sin(t*.23+ph)*.55*(Math.sin(t*.11+ph)>0?1:.2);if(n.id==='rosa'&&Math.sin(t*.17+ph)>.55)tilt=-.45;}
+  n.fig.head.rotation.y+=(want-n.fig.head.rotation.y)*.06;n.fig.head.rotation.x+=(tilt-n.fig.head.rotation.x)*.05;
   if(!reduced)n.fig.body.scale.y=1+Math.sin(t*1.7+p.x)*.008;
  }
 }
@@ -52,7 +53,7 @@ export function buildQuad(shared:Shared):Area{
  const sun=new T.DirectionalLight('#ffd8a8',2.75);sun.position.set(-14,13,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:24,bottom:-24,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;s.add(sun);
  s.add(new T.HemisphereLight('#ffe9c8','#7d8a68',1.7));const fill=new T.DirectionalLight('#a9c1dc',.55);fill.position.set(10,6,-12);s.add(fill);
  s.add(sprite(tex.glow('#fff4d6ff','#ffd28a00'),-55,31,70,24,24));s.add(sprite(tex.glow('#ffffffff','#fff2c800'),-55,31,70,8,8));
- const cloud=tex.cloud();[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].forEach(([x,y,z,w])=>s.add(sprite(cloud,x,y,z,w,w/2,{opacity:.85})));
+ const cloud=tex.cloud(),clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y,z,w])=>{const c=sprite(cloud,x,y,z,w,w/2,{opacity:.85});s.add(c);return c;});
  // Ground: grass beyond, warm paving inside the square, two lawn beds.
  const paving=mat('#ffffff',{map:tex.paving('#d6c8ad','#b4a58b'),outline:false}),light=mat('#ffffff',{map:tex.paving('#e2d6bf','#c4b597'),outline:false}),grass=mat('#ffffff',{map:tex.grass('#8fa66f'),outline:false});
  for(const [x,z,w,d] of [[0,-55.5,200,93],[0,64.5,200,101],[-58.25,2.3,83.5,23.4],[58.25,2.3,83.5,23.4]])b.box(w,.1,d,grass,x,-.08,z,{tile:4,cast:false});b.box(33,.1,23.4,paving,0,-.03,2.3,{tile:2,cast:false});
@@ -113,6 +114,7 @@ export function buildQuad(shared:Shared):Area{
  sign(s,'PROF. HOLLIS\n& A VERY SERIOUS BIRD',1.15,.5,.5,1.25,-.745,{bg:'#496658',fg:'#eadfc3',size:75});
  sign(s,'Founder of the Make Lab · “Notice first.” · Dedicated 1971',1.15,.14,.5,.88,-.745,{bg:'#496658',fg:'#eadfc3',size:46,border:false});
  const goose=sign(s,'HOLLIS’S GOOSE\n(honk!)',.62,.42,.62,.55,-.735,{bg:'#fbf6ea',fg:'#6d4f96',size:120,border:false,font:'italic bold 120px "Comic Sans MS", "Marker Felt", cursive'});goose.rotation.z=-.07;goose.name='goose-label';
+ const dean=sign(s,'& DEAN, A VERY SERIOUS DUCK · 1962\nadded by Facilities',1,.2,.5,.19,-.29,{bg:'#c9a04a',fg:'#3a2a1a',size:58,border:true});dean.name='dean-plaque';dean.visible=false;
  a.obstacles.push([.5,-1.5,2.4,2.4]);a.targets.push({id:'statue',label:'Look at the statue',pos:V(.5,1.8,-.8),reach:3.4});
  // Pigeons that clearly run the place.
  const pigeons=[[2.6,1.4],[3.2,2.1],[-1.8,1.9]].map(([x,z],i)=>{const g=new T.Group(),pb=new Builder(g);pb.sphere(.13,'#8a8f95',0,.14,0,{scale:[1,.85,1.4]});pb.sphere(.05,'#5d6a73',0,.14,-.17,{scale:[1,1,1.3]});const head=new T.Group();head.position.set(0,.26,.13);g.add(head);const hb=new Builder(head);hb.sphere(.07,'#6f7a85',0,0,0);hb.cone(.025,.07,'#c9a46a',0,-.01,.08,{rx:Math.PI/2});hb.sphere(.012,mat('#c65a2e',{outline:false}),.04,.02,.04);hb.flush();pb.flush();g.position.set(x,0,z);g.rotation.y=i*2.1;s.add(g);return {g,head,phase:i*1.3};});
@@ -143,6 +145,8 @@ export function buildQuad(shared:Shared):Area{
  for(let i=0;i<22;i++){const ang=i/22*Math.PI*2,r=70+(i*13%20),h=8+(i*29%14);if(Math.abs(Math.sin(ang))<.25&&Math.cos(ang)>0)continue;b.box(8+(i%3)*3,h,6,mat('#b9b6c6',{outline:false}),Math.sin(ang)*r,h/2-1,Math.cos(ang)*r,{ry:ang,cast:false,receive:false});}
  for(let i=0;i<7;i++){const ang=i/7*Math.PI*2+.3;b.sphere(30,mat('#a3b48d',{outline:false}),Math.sin(ang)*105,-14,Math.cos(ang)*105,{scale:[1.6,.7,1],cast:false,receive:false},[12,8]);}
  b.flush();
+ const bus=nightBus(false);bus.position.set(9,0,16);s.add(bus);
+ const birds=[0,1,2].map(i=>{const g=new T.Group(),bb=new Builder(g);for(const side of [-1,1])bb.box(.9,.05,.25,'#3a3f4a',side*.42,0,0,{rz:side*.35,cast:false});bb.flush();g.position.set(0,22+i*1.5,0);s.add(g);return g;});
  // Falling leaves near the trees.
  const leafCount=40,leaves=new T.InstancedMesh(new T.PlaneGeometry(.14,.1),mat('#e2a43a',{side:T.DoubleSide,outline:false}),leafCount);leaves.castShadow=false;s.add(leaves);
  const trees=[[-12.3,10.2],[13.2,8.4],[-3,13.2]];const leafState=Array.from({length:leafCount},(_,i)=>({x:0,y:-1,z:0,vx:0,phase:i,rest:0,tree:trees[i%3]}));
@@ -165,9 +169,11 @@ export function buildQuad(shared:Shared):Area{
   const key=save.displayed??'';if(key!==shelfKey){shelfKey=key;disposeModel(shelfSlot);if(key){const m=findableModel(key);m.scale.setScalar(key==='quad-rubber-duck'?1:2.2);shelfSlot.add(m);}changed=true;}
   const g=!save.case.includes('sample');if(goose.visible!==g){goose.visible=g;changed=true;}
   const fl=save.case.includes('solved');if(fixedLabel.visible!==fl){fixedLabel.visible=fl;changed=true;}
+  const dv=save.case2.includes('solved');if(dean.visible!==dv){dean.visible=dv;changed=true;}
   return changed;};
  a.update=(dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);
   for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;f.glint.scale.setScalar(reduced?.3:.22+.12*k);}
+  if(!reduced){clouds.forEach((c,i)=>{c.position.x=((c.position.x+120+dt*(.6+i*.15))%240+240)%240-120;});const loop=(t*.025)%1;birds.forEach((g,i)=>{const q=loop*Math.PI*2+i*.18;g.position.set(Math.cos(q)*55,22+i*1.5+Math.sin(t+i)*.3,Math.sin(q)*45-10);g.rotation.y=-q;g.children.forEach(m=>m.scale.y=1+Math.sin(t*9+i)*.6);});}
   if(!reduced)for(const p of pigeons){const c=(t+p.phase)%3;p.head.rotation.x=c<.6?Math.sin(c/.6*Math.PI)*.9:0;}
   if(reduced)return;
   for(let i=0;i<leafCount;i++){const l=leafState[i];if(l.y<=.02){l.y=.02;l.rest+=dt;if(l.rest>6)respawn(l);}else{l.y-=dt*.45;l.x+=Math.sin(t*1.3+l.phase)*dt*.4+l.vx*dt;l.z+=Math.cos(t*.9+l.phase)*dt*.25;}

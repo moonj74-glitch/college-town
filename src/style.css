@@ -30,3 +30,4 @@ h2{font:normal 1.6rem/1.15 Georgia,serif;margin:18px 0 8px;letter-spacing:-.02em
 .scope{display:block;width:100%;max-width:420px;margin:12px auto;border-radius:50%}
 body[data-area=hill] .location,body[data-area=hill] .key-hints{background:#1f2a26e0;color:#f6e7c4}body[data-area=hill] .key-hints span{color:#c9d6c8}body[data-area=hill] .wordmark{color:#f6e7c4;text-shadow:0 1px #000}body[data-area=hill] .seal{background:#1f2a26aa;border-color:#f6e7c4}
 body[data-area=hill] #save-status{color:#f6e7c4;text-shadow:0 1px 2px #000}
+.letter.note p,.letter.note p:last-child{text-align:left;font-style:normal}

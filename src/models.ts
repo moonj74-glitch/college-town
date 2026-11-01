@@ -69,6 +69,17 @@ export function decorModel(id:string){
  if(id==='lantern'){b.box(.34,.05,.34,'#2f3d36',0,.025,0);for(const [dx,dz] of [[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])b.box(.03,.6,.03,'#2f3d36',dx,.33,dz);b.box(.27,.5,.27,mat('#ffe2a1',{emissive:'#ffc46a',emissiveIntensity:1.1,transparent:true,opacity:.85}),0,.33,0,{cast:false});b.cone(.26,.18,'#2f3d36',0,.72,0,{ry:Math.PI/4},4);b.add(new T.TorusGeometry(.07,.015,6,14),mat('#2f3d36'),0,.86,0);b.box(.2,.06,.005,mat('#c6683f',{outline:false}),0,.2,.137,{cast:false});}
  b.flush();return g;
 }
+// The Night Bus, parked at the curb. Windows glow at night.
+export function nightBus(night:boolean){
+ const g=new T.Group(),b=new Builder(g);
+ b.box(10,2.6,2.5,'#31564d',0,1.75,0);b.box(10.05,.35,2.55,'#efe1be',0,.95,0);b.box(10,.12,2.4,'#24463f',0,3.1,0);
+ const win=mat('#ffffff',night?{map:tex.interior('#ffd08a','room'),emissive:'#ffb85a',emissiveIntensity:.5}:{map:tex.glass()});
+ for(let i=0;i<6;i++)for(const side of [-1,1])b.box(1.2,.9,.04,win,-3.6+i*1.45,2.2,side*1.27,{cast:false});
+ b.box(.04,1.1,2,win,5.02,2.1,0,{cast:false});b.box(.05,.4,1.6,mat('#1f2a26',{emissive:'#f6d58a',emissiveIntensity:night?.6:.1}),5.03,2.95,0,{cast:false});
+ for(const side of [-.8,.8])b.sphere(.13,mat('#fff6dc',{emissive:'#fff2c4',emissiveIntensity:night?1.4:.3,outline:false}),5.02,1.05,side,{cast:false});
+ for(const x of [-3.2,3.4])for(const side of [-1,1])b.cyl(.48,.35,'#1f2422',x,.48,side*1.15,{rx:Math.PI/2},.48,14);
+ b.flush();return g;
+}
 // The brass duck from the Hollis time capsule.
 export function brassDuck(){return duck('#c9a04a',true,1,'#a8802f','#3a2a1a');}
 export function tree(b:Builder,x:number,z:number,kind:'ginkgo'|'maple'|'green',s=1){

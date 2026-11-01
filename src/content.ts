@@ -131,3 +131,8 @@ Notice first. Then ask. Then check.
 
 — M. Hollis, the Make Lab, 1962`;
 export const ZINE='From “Stone Faces, Soft Hearts,” issue 3, by the Art Club: “Every campus has a legend. Ours: in 1962, Prof. Hollis buried a time capsule under the Hollis statue, to be opened at the hundredth birthday. Who told us? Everybody. Literally everybody.”';
+export const STUDENT_LETTERS=[
+ 'To whoever is a student in 2026: Do you still have to walk uphill to the library both ways? We do. Also, does the third-floor radiator in Halvard still clank like a marching band? Ours does. — Ruth, class of ’64',
+ 'Dear Future, I hope you have flying cars. If not, I hope you at least have a better cafeteria. Signed, a hungry engineering student, spring 1962.',
+ 'I built my first radio in the Make Lab this year. It only picks up one station, and the station is the weather. I love it anyway. Keep building things. — J.T.',
+];

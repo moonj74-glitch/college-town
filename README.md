@@ -1,8 +1,8 @@
-# College Town v0.3 — Levels 1 and 2
+# College Town v0.4 — Levels 1 and 2
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon; Level 2 is Library Hill at dusk. Each level has neighbors to meet, six keepsakes to find and an optional mystery. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 adds Level 2.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, and v0.4 adds story threads between the levels and more life in both.
 
 ## What's in Level 1
 
@@ -53,7 +53,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.3-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.4-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
