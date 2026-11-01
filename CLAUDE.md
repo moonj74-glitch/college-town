@@ -98,7 +98,19 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
-V03_RESULTS
+Linux cloud container (4 CPUs; restarted since the v0.2 runs and measurably slower), Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader software rendering. Evidence files are in `verification/v0.3/`.
+
+- **Type check and production build:** PASS. `assets/index-Nhii8kee.js` 743.13 kB (gzip 206.95 kB), `assets/index-ldctXvVW.css` 13.43 kB. The >500 kB advisory remains.
+- **Automated tests (`npm test`):** 27/27 PASS. They add the v2→v3 migration (and rejection of Level 2 data inside a v2 save), Level 2 areas, finds and people, case2 consistency rules, the lantern reward rule, hint branches (including the reveal and zine-skipped paths) and the 20 ft = 6.096 m conversion.
+- **Automated browser suite (`node tests/browser.mjs`):** 22/22 PASS, no page errors. All 19 Level 1 checks still pass, plus three for Level 2:
+  - the Night Bus both ways, with level labels;
+  - all six Level 2 finds from walkable spots;
+  - the full capsule case: kiosk, zine, Ines on dates, microfilm, Sam, Rosa's log, Dev's conversion, the tape readout at 6.1 m, the stone dialog, the work order, the opening, Hollis's letter, the exhibit, the journal, the lantern in the planner, and Theo's and Gus's reactions;
+  - persistence after a reload into Library Hill, plus a confirmed backup restore round trip with the exhibit state checked.
+- **Independent code review of Level 2:** a separate review agent found no way to corrupt a save. Every confirmed finding was fixed: hint order, the "coming soon" card after a reload, the stone distance text, the tape readout and screen readers, unearned reward placement, title styling after a mid-ride menu, the restore preview, collision gaps, and three story slips (autumn fireflies became moths at the lamps, Dean arrived "this spring", Rosa shows the 1988 log rather than having written it).
+- **Performance (`node tests/performance.mjs`, the quad route):** 303.6 s, 56 rounds, average 10.99 fps, median frame 83.3 ms, p95 166.7 ms, 669 frames above 100 ms, settled at 704×396. 0 page errors. On this same restarted machine v0.2 (commit 1d26fc1) measured 11.38 fps with 606 frames above 100 ms, so v0.3 matches v0.2 within normal variation. The 16.41 fps recorded below came from the earlier, faster container. At a fixed 70% render scale on the dev server, the quad ran at 7.1 fps, Library Hill at 6.8 fps and the library at 8.3 fps. Software rendering only; real GPUs are unmeasured. See `verification/v0.3/performance.json`.
+- **Packaged built site:** `College-Town-v0.3-built-site.zip` (SHA-256 `d6765a91a05f37c77da4f74807655b4f4addce9353400061af41edcf9cb9b03e`) was extracted and served with `python3 -m http.server`. It loaded with tab title "College Town", the quad rendered and walking worked. All requests returned 200, with no page errors and no test hooks.
+- **Firefox, Safari, physical devices, human playtest:** NOT TESTED.
 
 ## Verification — v0.2 Level 1, executed by Claude Code (2026-10-31)
 

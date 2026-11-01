@@ -53,7 +53,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.2-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.3-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -77,8 +77,8 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 23 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
-- `node tests/browser.mjs`: 19 browser checks using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
+- `npm test`: 27 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
+- `node tests/browser.mjs`: 22 browser checks using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 
@@ -88,6 +88,7 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 
 - `src/main.ts`: game flow, HUD, every dialog, lab SVGs, room planner, mirror, travel between areas.
 - `src/areas.ts`: the quad, Make Lab and Room 2B: geometry, lights, collision, interaction targets, dynamic props.
+- `src/areas2.ts`: Library Hill and the Hollis Library (Level 2).
 - `src/world.ts`: renderer, outline effect, area switching, collision checks, interaction picking, adaptive resolution.
 - `src/gfx.ts`: cel-shading gradient, material cache, canvas textures, geometry batching, signs, sky.
 - `src/models.ts`: people, ducks, findables, decorations, trees, benches, lamps, planters.
