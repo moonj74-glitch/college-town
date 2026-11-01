@@ -1,0 +1,9 @@
+College Town v0.5 (Levels 1 to 3)
+Command: npm run build
+Node: 22.22.0
+TypeScript noEmit: PASS
+Vite 7.3.7 production build: PASS
+dist/assets/index-Du3tgJNw.js   771.20 kB │ gzip: 216.69 kB
+dist/assets/index-BA4MgxjV.css   14.26 kB │ gzip:   4.26 kB
+Advisory: JS chunk exceeds 500 kB (three.js is most of it).
+No deploy or publish performed.

@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 college-town
+
+ ✓ tests/state.test.ts (33 tests) 44ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  09:50:55
+   Duration  608ms (transform 213ms, setup 0ms, collect 261ms, tests 44ms, environment 0ms, prepare 89ms)
+

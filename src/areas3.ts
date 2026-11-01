@@ -20,16 +20,17 @@ function mallard(){const g=new T.Group(),b=new Builder(g);b.sphere(.22,'#8a7f72'
 export function buildParty(shared:Shared):Area{
  const a=buildQuad(shared,nightSetup),s=a.scene,b=new Builder(s);
  a.targets=a.targets.filter(t=>!t.id.startsWith('find:'));
- for(const [x,y,z,c,i] of [[.5,3.6,8.2,'#ffcf8a',9],[.5,4,-1.5,'#ffd59a',6]] as [number,number,number,string,number][]){const l=new T.PointLight(c,i,12,1.6);l.position.set(x,y,z);s.add(l);}
+ // One real light on the stage; elsewhere warmth comes from cheap glow sprites and pools.
+ for(const [x,y,z,c,i] of [[.5,3.6,8.2,'#ffcf8a',9]] as [number,number,number,string,number][]){const l=new T.PointLight(c,i,12,1.6);l.position.set(x,y,z);s.add(l);}
  for(const [x,z] of [[-6,6],[7,6],[-5,-5.6],[6,-5.6]]){s.add(sprite(tex.glow('#ffe2a8cc','#ffd08a00'),x,4.1,z,1.8,1.8,{fog:true}));glowPool(s,x,z,3.2);}
  // Bunting and string lights criss-crossing the square.
  bunting(b,[-6,3.9,6],[7,3.9,6]);bunting(b,[-5,3.9,-5.6],[6,3.9,-5.6]);bunting(b,[-6,3.9,6],[6,3.9,-5.6],22);bunting(b,[7,3.9,6],[-5,3.9,-5.6],22);
  stringLights(b,[-6,3.7,6],[-5,3.7,-5.6],18);stringLights(b,[7,3.7,6],[6,3.7,-5.6],18);
  const lanternCols=['#ffb86b','#ffd27a','#f08a6a','#ffe2a8'];[[-2.5,3.2,.3],[3.4,3.1,.2],[.5,3.0,4.2],[.5,3.1,-4.4],[-3.6,3,-2.6],[4.6,3,-2.8]].forEach(([x,y,z],i)=>{b.cyl(.005,.5,'#2f2f2f',x,y+.45,z);b.sphere(.24,mat(lanternCols[i%4],{emissive:lanternCols[i%4],emissiveIntensity:.9,outline:false}),x,y,z,{scale:[1,1.15,1],cast:false},[10,8]);});
  // The stage.
- b.box(4.6,.45,2.6,'#6b4a33',.5,.22,9.4,{tile:2});b.box(4.8,.06,2.8,'#8a5f40',.5,.47,9.4);for(let i=0;i<2;i++)b.box(1.4,.15,.35,'#6b4a33',.5,.075+i*.15,8.0-i*.3+.3);
+ b.box(4.6,.45,2.6,'#6b4a33',.5,.22,9.4,{tile:2});b.box(4.8,.06,2.8,'#8a5f40',.5,.47,9.4);for(let i=0;i<2;i++)b.box(1.4,.15+i*.15,.35,'#6b4a33',.5,.075+i*.075,7.65+i*.3);
  b.box(4.8,2.6,.12,'#24315c',.5,1.75,10.65);sign(s,'100 YEARS · COLLEGE TOWN\n1926 – 2026',4.2,1,.5,2.2,10.58,{bg:'#7a2f2f',fg:'#f6e7c4',size:96,ry:Math.PI});
- sign(s,'100 YEARS · COLLEGE TOWN\n1926 – 2026',4.2,1,.5,2.2,10.58,{bg:'#7a2f2f',fg:'#f6e7c4',size:96});stringLights(b,[-1.8,3.1,10.6],[2.8,3.1,10.6],14);
+ sign(s,'100 YEARS · COLLEGE TOWN\n1926 – 2026',4.2,1,.5,2.2,10.73,{bg:'#7a2f2f',fg:'#f6e7c4',size:96});stringLights(b,[-1.8,3.1,10.6],[2.8,3.1,10.6],14);
  b.cyl(.015,1.3,'#2f2f2f',.5,1.1,9.2);b.sphere(.05,'#2f2f2f',.5,1.78,9.2);for(const x of [-1.4,2.4])b.box(.5,.8,.4,'#1f2422',x,.85,9.9);
  a.obstacles.push([.5,9.4,4.6,2.6]);a.targets.push({id:'stage',label:'The New Capsule',pos:V(.5,1.2,8.2),reach:3.2});
  b.box(.7,.75,.5,'#7a5236',4.7,.37,7.9);b.cyl(.09,.42,'#b87333',4.7,.96,7.9,{rz:Math.PI/2},.09,16);b.box(.25,.02,.32,'#efe2c2',4.95,.76,7.75,{ry:.3});a.obstacles.push([4.7,7.9,.7,.5]);

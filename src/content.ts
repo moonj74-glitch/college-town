@@ -147,14 +147,18 @@ export const STUDENT_LETTERS=[
 
 // Level 3: "The New Capsule" — optional. Everyone adds something for 2126; you add one thing of your own.
 export const CASE3_PEOPLE=['gus','theo','rosa','ines','sam','dev'] as const;
-export const CONTRIBUTIONS:Record<string,string>={
+const CONTRIB:Record<string,string>={
  gus:'Gus: the cardboard robot’s arm (it waves now) and a notebook page headed “What happens if…?”',
- theo:'Theo: issue 4 of the zine, with the correction on page one. Future people should know we fixed things.',
- rosa:'Rosa: her corrected bird-walk map, and a blank work order, so whoever opens this asks first.',
  ines:'Ines: a catalog card for the capsule itself. Archivists label everything.',
  sam:'Sam: a blank page, folded. Every draft starts as one.',
  dev:'Dev: tonight’s noodle spreadsheet, cost per bowl in 2026. They’ll laugh, or cry.',
 };
+// Theo and Rosa only mention corrections you have actually helped them make.
+export function contributionText(id:string,case1:readonly string[],case2:readonly string[]){
+ if(id==='theo')return case2.includes('dates')?'Theo: issue 4 of the zine, with the correction on page one. Future people should know we fixed things.':'Theo: issue 4 of the zine, the one about campus legends. Future people should know what we believed.';
+ if(id==='rosa')return (case1.includes('note')?'Rosa: her corrected bird-walk map':'Rosa: her bird-walk map, with notes in three colors of ink')+', and a blank work order, so whoever opens this asks first.';
+ return CONTRIB[id];
+}
 export const contributionCount=(flags:readonly string[])=>CASE3_PEOPLE.filter(p=>flags.includes(p)).length;
 export const chosenItem=(flags:readonly string[])=>flags.find(f=>f.startsWith('item:'))?.slice(5)??null;
 export const canSeal=(flags:readonly string[])=>flags.includes('started')&&contributionCount(flags)>=3&&!!chosenItem(flags);
@@ -167,8 +171,9 @@ export function nextHint3(flags:readonly string[]){
 }
 export const CREDITS=[
  ['Idea, planning and direction','Jason Moon'],
+ ['Level 1 plan, Gus, Theo, Rosa and the goose mystery','Jason Moon’s College Town planning, with ChatGPT'],
  ['Stage 1 prototype (v0.1)','ChatGPT / Codex'],
- ['Levels 1–3, characters and code (v0.2–v0.5)','Claude Code'],
+ ['Building Levels 1–3; Level 2–3 story, Ines, Sam and Dev (v0.2–v0.5)','Claude Code'],
  ['Made with','three.js and a great deal of procedural paint'],
  ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Prof. Hollis and Dean'],
 ];

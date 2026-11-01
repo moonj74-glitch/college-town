@@ -1,4 +1,4 @@
-import {AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLE_IDS,NPCS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type AreaId,type HairStyle,type GlassesStyle} from './content';
+import {AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLES,FINDABLE_IDS,LEVEL_OF,NPCS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type AreaId,type HairStyle,type GlassesStyle} from './content';
 export const DUCK_ID='quad-rubber-duck';
 export const PRINT_ID='blue-duck-print';
 export interface Settings {fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number;volume:number}
@@ -31,9 +31,9 @@ export function validate(v:unknown):Save {
  if(!obj(v)||![1,2,3,4].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 4.');
  if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
  // Version 2 (v0.2) is version 3 without Level 2 case notes.
- if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLE_IDS.slice(0,6))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
+ if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLES.filter(f=>LEVEL_OF[f.area]===1).map(f=>f.id))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
  // Version 3 (v0.3–v0.4) is version 4 without Level 3 notes.
- if(obj(v)&&v.schemaVersion===3){if(!keys(v,[...V2_KEYS,'case2'])||(v.player as {area?:string})?.area==='party'||(Array.isArray(v.items)&&v.items.some((i:unknown)=>!FINDABLE_IDS.slice(0,12).includes(i as string))))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:4,case3:[]};}
+ if(obj(v)&&v.schemaVersion===3){if(!keys(v,[...V2_KEYS,'case2'])||(v.player as {area?:string})?.area==='party'||(Array.isArray(v.items)&&v.items.some((i:unknown)=>!FINDABLES.some(f=>f.id===i&&LEVEL_OF[f.area]<=2))))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:4,case3:[]};}
  if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3']))throw Error('Unsupported or malformed backup.');
  const p=v.player;
  if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!Object.hasOwn(AREAS,p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
@@ -65,7 +65,7 @@ export function display(s:Save,on:boolean,id=DUCK_ID):Save{return {...s,displaye
 export function flag(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case.includes(x));return add.length?{...s,case:[...s.case,...add]}:s;}
 export function flag2(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case2.includes(x));return add.length?{...s,case2:[...s.case2,...add]}:s;}
 export function flag3(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case3.includes(x));return add.length?{...s,case3:[...s.case3,...add]}:s;}
-export function chooseItem(s:Save,id:string):Save{if(s.case3.includes('sealed')||(id!=='note'&&!s.items.includes(id)))return s;return {...s,case3:[...s.case3.filter(f=>!f.startsWith('item:')),'item:'+id]};}
+export function chooseItem(s:Save,id:string):Save{if(!s.case3.includes('started')||s.case3.includes('sealed')||(id!=='note'&&!s.items.includes(id)))return s;return {...s,case3:[...s.case3.filter(f=>!f.startsWith('item:')),'item:'+id]};}
 export { chosenItem };
 export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
 // Moving a decoration onto an occupied slot of the same layer swaps it out to storage.

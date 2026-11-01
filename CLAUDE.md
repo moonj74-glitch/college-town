@@ -21,8 +21,31 @@ Jason asked to "continue until complete". Both mysteries build toward the colleg
 - **All six neighbors** are on the quad in party hats, each with new party dialogue. Dev explains firework colors.
 - **Six party keepsakes, two rare:** centennial button, foil confetti star, kazoo, paper party hat, rare 1926 opening-day ticket (behind the notice board), rare curled drake feather (near the mallard). There are eighteen in all.
 - **"The New Capsule"** (optional): Ines starts a capsule for 2126. Ask at least three neighbors what they'd add; each answer is a small character beat. Then choose one of your keepsakes to write a note about (the keepsake stays on your shelf), or a note about the night, and seal it at the stage. Sealing shows a group photo of everyone (two rows, your avatar included) and the credits; the photo then hangs above the bed in Room 2B.
-- **Credits:** idea, planning and direction by Jason Moon; Stage 1 prototype by ChatGPT/Codex; Levels 1–3 by Claude Code.
+- **Credits:** idea, planning and direction by Jason Moon. The Level 1 plan, Gus, Theo, Rosa and the goose mystery come from Jason's College Town planning, with ChatGPT. The Stage 1 prototype is by ChatGPT/Codex. Claude Code built Levels 1–3 and wrote the Level 2–3 story, Ines, Sam and Dev.
 - **Save schema v4:** adds `case3` (contributions, your chosen item and "sealed"). Version 3 saves migrate with an empty `case3`; versions 2 and 1 still migrate.
+
+**Independent review of Level 3.** A separate review agent found no way to corrupt a save. Its confirmed findings were fixed:
+- the six party keepsakes had no 3D models;
+- Room 2B's shelves held only 12 of the 18 finds (now three shelves of six);
+- "Somewhere in undefined" in the journal;
+- Level 3 talk notices not showing;
+- every window lit despite the "closed for the party" notes (the Make Lab is now dark; Halvard has a few lamps on);
+- indoor walking speed at the party;
+- a hidden back banner and reversed stage steps;
+- firework pops during menus;
+- Theo and Rosa mentioning corrections the player hadn't helped make.
+
+It also flagged that the credits overstated Claude Code's part. They now credit Jason's planning, with ChatGPT, for the Level 1 plan, Gus, Theo, Rosa and the goose mystery. Jason should confirm he wants his full name, "Jason Moon", in the credits; it comes from his own writing preferences.
+
+Verification (v0.5, same container as v0.3–v0.4):
+- **Type check and production build:** PASS. `assets/index-Du3tgJNw.js` 771.20 kB (gzip 216.69 kB).
+- **`npm test`:** 33/33 PASS. These add the v3→v4 migration (with a realistic v0.4 save), case3 consistency, item choice rules, contribution text and Level 3 hints.
+- **`node tests/browser.mjs`:** 23/23 PASS with no page errors. The new Level 3 check rides the bus there and picks up all six party keepsakes, confirming each has a visible model and the journal shows no "undefined". It then starts the capsule with Ines, gathers four contributions, confirms the seal button is disabled until a keepsake note is chosen, seals, and opens the photo, credits and journal. Finally it rides back and checks that the group photo hangs in Room 2B and every keepsake has a shelf spot. The backup check now also restores a version 3 backup.
+- **Frame rate:** at a fixed 70% render scale on the dev server, Centennial Night ran about 17% slower than the daytime quad (5.1 vs 6.2 fps) because of extra decorations, particles and point lights. One of its two point lights was then removed.
+- **Packaged built site:** `College-Town-v0.5-built-site.zip` (SHA-256 `724a0db70645bc9dbbc8e53d029bf7b52869d11703bf88bf1f4a6acce442efb2`) loaded from a static server with all requests 200 and no errors.
+- **Not tested:** Firefox, Safari, physical devices and human playtest.
+
+Evidence is in `verification/v0.5/`.
 
 Details invented in v0.5 (Jason should review): the party itself; what each neighbor contributes; Sam's toast; Dev's firework chemistry line (red from strontium, green from barium, blue from copper compounds, yellow from sodium: standard pyrotechnics facts); the mallard; the 1926 ticket; the credits wording.
 

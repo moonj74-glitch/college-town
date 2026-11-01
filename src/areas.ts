@@ -58,7 +58,7 @@ export function buildQuad(shared:Shared,night?:(s:T.Scene)=>void):Area{
  s.add(sprite(tex.glow('#fff4d6ff','#ffd28a00'),-55,31,70,24,24));s.add(sprite(tex.glow('#ffffffff','#fff2c800'),-55,31,70,8,8));
 clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y,z,w])=>{const c=sprite(cloud,x,y,z,w,w/2,{opacity:.85});s.add(c);return c;});
  }
- const nightLit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.45});
+ const nightLit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.45}),nightGlass=mat('#ffffff',{map:tex.nightWindow()});
  // Ground: grass beyond, warm paving inside the square, two lawn beds.
  const paving=mat('#ffffff',{map:tex.paving('#d6c8ad','#b4a58b'),outline:false}),light=mat('#ffffff',{map:tex.paving('#e2d6bf','#c4b597'),outline:false}),grass=mat('#ffffff',{map:tex.grass('#8fa66f'),outline:false});
  for(const [x,z,w,d] of [[0,-55.5,200,93],[0,64.5,200,101],[-58.25,2.3,83.5,23.4],[58.25,2.3,83.5,23.4]])b.box(w,.1,d,grass,x,-.08,z,{tile:4,cast:false});b.box(33,.1,23.4,paving,0,-.03,2.3,{tile:2,cast:false});
@@ -73,7 +73,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  // Make Lab.
  const brick=mat('#ffffff',{map:tex.brick('#b8704f','#d7b394')}),cream='#efe1be',green='#315b50',glass=mat('#ffffff',{map:tex.glass()});
  b.box(14,6.4,6,brick,-8,3.2,-11,{tile:2.4});b.box(14.25,.55,6.25,'#d7c7a3',-8,.27,-11);b.box(14.4,.35,6.4,cream,-8,6.35,-11);b.box(14.1,.5,.3,'#b26d4f',-8,6.75,-8.2);b.box(13.9,.12,5.8,'#5d6b60',-8,6.55,-11);
- for(const [x,y] of [[-13,1.95],[-10.6,1.95],[-5.4,1.95],[-3,1.95],[-13,4.65],[-10.6,4.65],[-5.4,4.65],[-3,4.65]]){b.box(1.9,2.1,.2,cream,x,y,-7.92);b.box(1.6,1.8,.08,night?nightLit:glass,x,y,-7.8,{cast:false});b.box(.07,1.8,.06,green,x,y,-7.74);b.box(1.6,.07,.06,green,x,y+.1,-7.74);b.box(2.1,.12,.35,cream,x,y-1.07,-7.75);}
+ for(const [x,y] of [[-13,1.95],[-10.6,1.95],[-5.4,1.95],[-3,1.95],[-13,4.65],[-10.6,4.65],[-5.4,4.65],[-3,4.65]]){b.box(1.9,2.1,.2,cream,x,y,-7.92);b.box(1.6,1.8,.08,night?nightGlass:glass,x,y,-7.8,{cast:false});b.box(.07,1.8,.06,green,x,y,-7.74);b.box(1.6,.07,.06,green,x,y+.1,-7.74);b.box(2.1,.12,.35,cream,x,y-1.07,-7.75);}
  b.box(2.9,3.6,.3,'#ecd8b1',-8,1.8,-7.9);b.box(2.3,3.1,.12,green,-8,1.6,-7.72);b.box(1.7,1.3,.06,glass,-8,2.3,-7.64,{cast:false});b.box(.06,3,.08,'#24463f',-8,1.6,-7.64);b.sphere(.07,'#e2b44c',-7.55,1.25,-7.6);b.box(3.4,.18,1,'#d7c7a3',-8,.09,-7.4);
  sign(s,'THE MAKE LAB',5,.7,-8,4.15,-7.84,{size:72});sign(s,'Curiosity welcome.\nPerfect answers optional.',2.1,.75,-10,.95,-7.77,{bg:'#315b50',fg:'#f5e7c3',size:70});
  sign(s,'CHESS CLUB\nWe are losing.\nCome help.',1.1,1.3,-14.1,1.9,-7.8,{bg:'#e9c967',fg:'#3f5445',size:92});
@@ -87,7 +87,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  b.box(13,10.5,7,brick2,8.5,5.25,-11.5,{tile:2.4});b.box(13.25,.55,7.25,'#d7c7a3',8.5,.27,-11.5);for(const y of [3.5,7])b.box(13.2,.18,7.2,cream,8.5,y,-11.5);b.box(13.5,.4,7.5,cream,8.5,10.6,-11.5);b.box(13.2,.12,7,'#5d6b60',8.5,10.85,-11.5);
  const lit=mat('#ffffff',{map:tex.interior('#f6dca6','room'),emissive:'#ffb85a',emissiveIntensity:.12}),cafeGlass=mat('#ffffff',{map:tex.interior('#ffd08a','cafe'),emissive:'#ffb85a',emissiveIntensity:.3});
  const hw:[number,number][]=[[3.8,1.9],[6,1.9],[11,1.9],[13.2,1.9]];for(const y of [5.2,8.6])for(const x of [3.8,6,8.5,11,13.2])hw.push([x,y]);
- hw.forEach(([x,y],i)=>{b.box(1.45,1.85,.16,cream,x,y,-7.92);b.box(1.2,1.6,.08,night||i%5===2||i%7===3?(night?nightLit:lit):glass,x,y,-7.82,{cast:false});b.box(.06,1.6,.06,'#3d5249',x,y,-7.76);b.box(1.6,.1,.3,cream,x,y-.95,-7.78);});
+ hw.forEach(([x,y],i)=>{b.box(1.45,1.85,.16,cream,x,y,-7.92);b.box(1.2,1.6,.08,i%5===2||i%7===3||(night&&i===9)?(night?nightLit:lit):(night?nightGlass:glass),x,y,-7.82,{cast:false});b.box(.06,1.6,.06,'#3d5249',x,y,-7.76);b.box(1.6,.1,.3,cream,x,y-.95,-7.78);});
  b.box(2.6,3.3,.3,cream,8.5,1.65,-7.9);b.box(.95,2.5,.1,'#6b4a33',8.02,1.4,-7.74);b.box(.95,2.5,.1,'#6b4a33',8.98,1.4,-7.74);b.box(1.9,.5,.06,glass,8.5,2.95,-7.7,{cast:false});for(const x of [7.9,9.1])b.sphere(.05,'#e2b44c',x+(x<8.5?.45:-.45),1.35,-7.66);
  b.box(3.4,.16,1.2,'#d7c7a3',8.5,.08,-7.35);b.box(3,.16,.8,'#d7c7a3',8.5,.24,-7.55);
  sign(s,'HALVARD HALL',3.2,.55,8.5,3.85,-7.73,{size:76});sign(s,'Residents & guests',1.2,.25,10.4,1.6,-7.73,{bg:'#efe1be',fg:'#315549',size:70});
@@ -275,7 +275,7 @@ export function buildRoom(_shared:Shared):Area{
  a.targets.push({id:'mirror',label:'Change your look',pos:V(2.85,1.5,.7),reach:2.4});
  // Collection shelves and the print wall.
  for(const y of [1.15,1.55,1.95])b.box(1.3,.05,.3,'#8a5f40',-1.75,y,-2.33);a.targets.push({id:'collection',label:'Look at your collection',pos:V(-1.75,1.45,-2.2),reach:2.2});
- const shelfGroup=new T.Group();s.add(shelfGroup);
+ const shelfGroup=new T.Group();shelfGroup.name='collection-shelf';s.add(shelfGroup);
  const print=new T.Group();print.position.set(1.6,1.85,-2.46);s.add(print);{const pb=new Builder(print);pb.box(.78,.62,.04,'#2f453d',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.66,.5),mat('#ffffff',{map:printTexture(),basic:true}));pm.position.z=.025;print.add(pm);}
  b.box(1,.06,1,'#f4eee0',0,2.92,0,{cast:false});b.cyl(.35,.06,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:.9,outline:false}),0,2.88,0,{cast:false},.35,20);
  b.box(.95,2.15,.08,'#9a6b47',1.5,1.08,2.48);b.sphere(.04,'#e2b44c',1.1,1.05,2.42);sign(s,'2B',.25,.18,1.5,1.85,2.43,{bg:'#efe1be',fg:'#315549',size:110,ry:Math.PI});
@@ -287,7 +287,7 @@ export function buildRoom(_shared:Shared):Area{
  const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='',photoKey='';
  a.sync=(save)=>{let changed=false;
   const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
-  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.45:1.7;m.scale.setScalar(big);m.position.set(-2.22+(i%4)*.31,[1.18,1.58,1.98][Math.floor(i/4)],-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
+  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.36:id==='party-hat'?.9:1.4;m.scale.setScalar(big);m.position.set(-2.27+(i%6)*.21,[1.18,1.58,1.98][Math.floor(i/6)]??1.98,-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip','centennial-button','confetti-star','ticket-1926'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
   const sealed=save.case3.includes('sealed'),pk=sealed?JSON.stringify(save.avatar):'';if(pk!==photoKey){photoKey=pk;if(photo.visible!==sealed){photo.visible=sealed;changed=true;}if(sealed){const tk=++photoToken;drawSVG(photoCanvas,groupFn(save),()=>tk===photoToken).then(()=>{photoTex.needsUpdate=true;});}}
   const mk=JSON.stringify(save.avatar);if(mk!==mirrorKey){mirrorKey=mk;drawMirror(mirrorCanvas,save).then(()=>{mirrorTex.needsUpdate=true;});}

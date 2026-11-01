@@ -55,6 +55,12 @@ export function findableModel(id:string){
  if(id==='clover-bookmark'){b.box(.05,.004,.13,mat('#fff8e8',{transparent:true,opacity:.75}),0,.003,0,{cast:false});for(let i=0;i<4;i++){const a=i/4*Math.PI*2;b.sphere(.009,mat('#4f8a4a',{outline:false}),Math.cos(a)*.01,.006,.02+Math.sin(a)*.01,{scale:[1,.3,1],cast:false});}}
  if(id==='library-card-1962'){b.box(.13,.06,.18,'#6b2f2f',0,.03,0);b.box(.09,.004,.12,'#efe2c2',0,.07,.02,{rx:-.2,cast:false});for(let i=0;i<3;i++)b.box(.07,.005,.004,mat('#7a5a3a',{outline:false}),0,.073,-.01+i*.025,{rx:-.2,cast:false});}
  if(id==='star-chart'){b.cyl(.075,.006,'#22305f',0,.003,0,{},.075,20);b.cyl(.06,.007,mat('#f0d27a',{outline:false}),.008,.004,0,{},.06,20);for(let i=0;i<6;i++)b.sphere(.005,mat('#22305f',{outline:false}),Math.cos(i)*.035,.009,Math.sin(i*1.7)*.03,{cast:false},[4,3]);}
+ if(id==='centennial-button'){b.cyl(.06,.012,'#b8473a',0,.006,0,{},.06,18);b.cyl(.045,.014,'#f3ead3',0,.008,0,{},.045,18);b.box(.05,.004,.012,mat('#b8473a',{outline:false}),0,.016,0,{cast:false});}
+ if(id==='confetti-star'){const st=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.03:.07,q=i/10*Math.PI*2;i?st.lineTo(Math.cos(q)*r,Math.sin(q)*r):st.moveTo(r,0);}st.closePath();b.add(new T.ExtrudeGeometry(st,{depth:.006,bevelEnabled:false}),mat('#e9c46a',{emissive:'#8a6a2a',emissiveIntensity:.4}),0,.01,0,{rx:-Math.PI/2,cast:false});}
+ if(id==='kazoo'){b.cyl(.025,.16,'#c6683f',0,.025,0,{rz:Math.PI/2},.02,10);b.cone(.03,.05,'#c6683f',.1,.025,0,{rz:-Math.PI/2},10);b.cyl(.014,.02,'#f0c75e',0,.05,0,{},.014,8);}
+ if(id==='party-hat'){b.cone(.09,.22,mat('#ffffff',{map:tex.stripes('#3f5b8f','#f0c75e',6)}),0,.11,0,{},16);b.sphere(.025,'#c6683f',0,.23,0,{cast:false},[6,4]);}
+ if(id==='ticket-1926'){b.box(.14,.004,.07,'#e9d9b0',0,.003,0,{cast:false});b.box(.12,.005,.01,mat('#7a2f2f',{outline:false}),0,.004,-.018,{cast:false});b.box(.08,.005,.006,mat('#5a4a3a',{outline:false}),0,.004,.012,{cast:false});}
+ if(id==='drake-feather'){b.add(new T.TorusGeometry(.035,.009,6,14,Math.PI*1.6),mat('#2f3d36'),0,.04,0,{ry:Math.PI/2});b.box(.006,.07,.006,'#d9d2c4',0,.005,.035,{rx:Math.PI/2,cast:false});}
  if(id==='galaxy-marble')b.sphere(.04,marbleMat??=mat('#ffffff',{map:tex.marble(),emissive:'#3b2a6a',emissiveIntensity:.6}),0,.04,0,{},[16,12]);
  b.flush();return g;
 }
