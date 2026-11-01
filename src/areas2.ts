@@ -62,7 +62,7 @@ export function buildHill(shared:Shared):Area{
  for(const z of [1,2.6]){b.cyl(.2,.05,'#c6683f',7.2,.72,z,{},.2,12);b.cyl(.03,.7,'#2f3d36',7.2,.36,z);}
  a.obstacles.push([9.5,1.2,2.6,7]);a.circles.push([7.2,1,.25],[7.2,2.6,.25]);
  // Telescope terrace.
- b.box(4,.2,3,'#7a5a40',8.6,.1,-5.4,{tile:2});for(const x of [6.65,10.55])b.box(.08,.9,3,'#5a4030',x,.65,-5.4);b.box(4,.08,.08,'#5a4030',8.6,1.1,-6.85);
+ b.box(4,.2,3,'#7a5a40',8.6,.1,-5.4,{tile:2});a.obstacles.push([6.65,-5.4,.1,3],[10.55,-5.4,.1,3],[8.6,-6.85,4,.1]);for(const x of [6.65,10.55])b.box(.08,.9,3,'#5a4030',x,.65,-5.4);b.box(4,.08,.08,'#5a4030',8.6,1.1,-6.85);
  for(let i=0;i<3;i++){const q=i/3*Math.PI*2;b.cyl(.025,1.4,'#2f3d36',8.6+Math.cos(q)*.28,.85,-5.6+Math.sin(q)*.28,{rx:Math.sin(q)*.2,rz:-Math.cos(q)*.2},.025,6);}
  b.cyl(.13,1.5,'#c9a04a',8.75,1.85,-5.8,{rx:-.7,rz:-.3},.1,16);b.cyl(.15,.12,'#2f3d36',8.6,1.55,-5.6,{rx:-.7});b.box(.7,.42,.45,'#6b4a33',9.9,.41,-4.6);
  a.circles.push([8.6,-5.6,.5]);a.obstacles.push([9.9,-4.6,.75,.5]);a.targets.push({id:'telescope',label:'Look through the telescope',pos:V(8.6,1.6,-5.6),reach:2.6});
@@ -71,7 +71,7 @@ export function buildHill(shared:Shared):Area{
  a.circles.push([-6,-4.5,.78]);a.targets.push({id:'kiosk',label:'Read the kiosk',pos:V(-6,1.5,-3.8),reach:2.8});
  // Bus stop, lamps, trees, benches, hedges, string lights.
  b.box(3.4,.1,1.3,'#2f453d',-8.5,2.55,12.3);for(const x of [-10,-7])b.box(.08,2.5,.08,'#2f453d',x,1.27,12.75);b.box(3,1.6,.04,mat('#9fb4c8',{transparent:true,opacity:.4}),-8.5,1.6,12.8);b.box(2.2,.06,.4,'#9a6b47',-8.5,.5,12.55);
- b.cyl(.05,3.3,'#31564d',-6.4,1.65,12.1);sign(s,'NIGHT BUS\nOLD QUAD · HOME',1.6,.75,-6.4,2.9,12.03,{bg:'#31564d',fg:'#f8e8bf',size:78});
+ a.circles.push([-6.4,12.1,.1]);b.cyl(.05,3.3,'#31564d',-6.4,1.65,12.1);sign(s,'NIGHT BUS\nOLD QUAD · HOME',1.6,.75,-6.4,2.9,12.03,{bg:'#31564d',fg:'#f8e8bf',size:78});
  a.targets.push({id:'bus',label:'Wait for the Night Bus',pos:V(-8.5,1.4,12),reach:2.8});
  for(const [x,z] of [[-3.5,-6],[3.5,-6],[-11,1],[4,6.5],[-4,7],[11.5,-1.5]]){nightLamp(b,s,x,z);a.circles.push([x,z,.25]);}
  for(const [x,z,k] of [[-12.4,-4.4,'green'],[12.5,8.6,'green'],[-12.5,9,'green'],[4.6,11.2,'green']] as [number,number,'green'][]){tree(b,x,z,k,.95);a.circles.push([x,z,.42]);}
@@ -81,10 +81,10 @@ export function buildHill(shared:Shared):Area{
  stringLights(b,[-3.5,3.9,-6],[3.5,3.9,-6],16);stringLights(b,[-4,3.9,7],[4,3.9,6.5],16);
  for(let i=0;i<20;i++){const ang=i/20*Math.PI*2,r=62+(i*17%14),h=6+(i*31%12);if(Math.cos(ang)<-.2&&Math.abs(Math.sin(ang))<.5)continue;b.box(7,h,5,mat('#2b3150',{outline:false}),Math.sin(ang)*r,h/2-1,Math.cos(ang)*r,{ry:ang,cast:false,receive:false});for(let k=0;k<3;k++)b.box(.8,.9,.1,mat('#ffd08a',{emissive:'#ffb85a',emissiveIntensity:.8,outline:false}),Math.sin(ang)*(r-2.6)+Math.cos(ang)*(k-1)*2,2+(k%2)*2.4,Math.cos(ang)*(r-2.6)-Math.sin(ang)*(k-1)*2,{ry:ang,cast:false,receive:false});}
  b.flush();
- // Fireflies over the lawns.
- const flyCount=36,flyGeo=new T.BufferGeometry(),flyPos=new Float32Array(flyCount*3),home:number[][]=[];
- for(let i=0;i<flyCount;i++){const lawn=i%2?[-11.5,-4]:[11.5,8.5];home.push([lawn[0]+(Math.random()-.5)*5,.5+Math.random()*1.4,lawn[1]+(Math.random()-.5)*5,Math.random()*6]);flyPos.set(home[i].slice(0,3),i*3);}
- flyGeo.setAttribute('position',new T.BufferAttribute(flyPos,3));const flies=new T.Points(flyGeo,new T.PointsMaterial({color:'#e8ff9a',size:.09,map:tex.glow('#ffffffff','#ffffff00'),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.add(flies);
+ // Autumn moths circling the lamp heads.
+ const lampHeads=[[-3.5,-6],[3.5,-6],[-11,1],[4,6.5],[-4,7],[11.5,-1.5]],flyCount=30,flyGeo=new T.BufferGeometry(),flyPos=new Float32Array(flyCount*3),home:number[][]=[];
+ for(let i=0;i<flyCount;i++){const [lx,lz]=lampHeads[i%lampHeads.length];home.push([lx,4.05+(Math.random()-.5)*.5,lz,Math.random()*6,.35+Math.random()*.35]);flyPos.set([lx,4.05,lz],i*3);}
+ flyGeo.setAttribute('position',new T.BufferAttribute(flyPos,3));const flies=new T.Points(flyGeo,new T.PointsMaterial({color:'#f3ead3',size:.05,map:tex.glow('#ffffffff','#ffffff00'),transparent:true,depthWrite:false}));s.add(flies);
  // Findables and people.
  const finds=[placeFindable(a,shared,'paper-crane',-5.62,.55,3.5,.6,2.2),placeFindable(a,shared,'fortune-slip',8.05,1.38,2.75,.2,2),placeFindable(a,shared,'lens-cap',7.2,.2,-4.3,0,2),placeFindable(a,shared,'star-chart',9.9,.62,-4.6,.3,2)];
  const dev=addNpc(a,'dev',person(LOOKS.dev),7.3,.0,-Math.PI/2+.3);a.targets.push({id:'npc:dev',label:'Talk with Dev',pos:V(7.3,1.5,0),reach:3});
@@ -96,7 +96,7 @@ export function buildHill(shared:Shared):Area{
  a.sync=()=>{let changed=false;for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}return changed;};
  a.update=(dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;}
   if(reduced)return;waterTex.offset.set(Math.sin(t*.3)*.05,t*.03);spout.scale.y=1+Math.sin(t*6)*.04;
-  for(let i=0;i<flyCount;i++){const h=home[i];flyPos[i*3]=h[0]+Math.sin(t*.5+h[3])*.6;flyPos[i*3+1]=h[1]+Math.sin(t*.9+h[3]*2)*.25;flyPos[i*3+2]=h[2]+Math.cos(t*.4+h[3])*.6;}flyGeo.attributes.position.needsUpdate=true;(flies.material as T.PointsMaterial).opacity=.6+.4*Math.sin(t*2);};
+  for(let i=0;i<flyCount;i++){const h=home[i],q=t*(2.4+h[3]*.3)+h[3];flyPos[i*3]=h[0]+Math.cos(q)*h[4];flyPos[i*3+1]=h[1]+Math.sin(q*2.3)*.18;flyPos[i*3+2]=h[2]+Math.sin(q)*h[4];}flyGeo.attributes.position.needsUpdate=true;};
  return a;
 }
 function posterTexture(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d')!;x.fillStyle='#e9dec4';x.fillRect(0,0,512,256);const posters:[string,string,string][]=[['#7a2f2f','#f6e7c4','100 YEARS\n1926–2026\nWhat did\nHollis leave?'],['#f6d58a','#3a2a1f','STAR NIGHT\nterrace\nscope open'],['#3f5b8f','#f6e7c4','ZINES\n“Stone Faces”\nby Art Club'],['#2f6e5c','#f6e7c4','WRITING\nCENTER\ndrop in']];
@@ -132,7 +132,7 @@ export function buildLibrary(shared:Shared):Area{
  // Writing Center corner.
  b.cyl(.6,.05,'#7a5236',5,.76,-3.6,{},.6,20);b.cyl(.06,.74,'#4a3022',5,.37,-3.6);for(const [dx,dz] of [[-.9,.2],[.8,.5]]){b.box(.42,.05,.42,'#2f6e5c',5+dx,.46,-3.6+dz);b.box(.42,.5,.05,'#2f6e5c',5+dx,.72,-3.6+dz+.22);}
  b.box(.3,.04,.22,'#f3ead3',5.1,.8,-3.7,{ry:.4});b.box(.02,.02,.16,'#c6683f',4.9,.81,-3.5,{ry:.4});
- sign(s,'WRITING CENTER · DROP IN',2.2,.3,5,2.4,-6.03,{bg:'#2f6e5c',fg:'#f6e7c4',size:80});a.circles.push([5,-3.6,.7]);
+ sign(s,'WRITING CENTER · DROP IN',2.2,.3,5,2.4,-6.03,{bg:'#2f6e5c',fg:'#f6e7c4',size:80});a.circles.push([5,-3.6,.7],[4.1,-3.4,.25],[5.8,-3.1,.25]);
  const sam=addNpc(a,'sam',person(LOOKS.sam),6.1,-4.4,-.7);a.targets.push({id:'npc:sam',label:'Talk with Sam',pos:V(6.1,1.5,-4.4),reach:3.2});
  // Returns cart and the exhibit case.
  b.box(1.2,.06,.55,'#6b4a33',-4.8,.75,3.2);b.box(1.2,.06,.55,'#6b4a33',-4.8,.35,3.2);for(const [dx,dz] of [[-.55,-.22],[.55,-.22],[-.55,.22],[.55,.22]]){b.box(.04,.75,.04,'#3a2a1f',-4.8+dx,.42,3.2+dz);b.sphere(.05,'#2f2f2f',-4.8+dx,.05,3.2+dz);}
@@ -140,7 +140,7 @@ export function buildLibrary(shared:Shared):Area{
  a.obstacles.push([-4.8,3.2,1.3,.7]);
  b.box(1.1,.9,1.1,wood,0,.45,3.2);b.box(1.2,.08,1.2,'#7a5236',0,.94,3.2);const glassCase=new T.Mesh(new T.BoxGeometry(1,.7,1),mat('#d8eef0',{transparent:true,opacity:.22,outline:false}));glassCase.position.set(0,1.33,3.2);s.add(glassCase);
  const comingSoon=sign(s,'CENTENNIAL EXHIBIT\ncoming soon',.6,.3,0,1.2,3.71,{bg:'#efe2c2',fg:'#5a3a2a',size:90});
- const exhibit=new T.Group();exhibit.position.set(0,.98,3.2);s.add(exhibit);
+ const exhibit=new T.Group();exhibit.position.set(0,.98,3.2);exhibit.visible=false;exhibit.name='exhibit-items';comingSoon.name='coming-soon';s.add(exhibit);
  {const eb=new Builder(exhibit);eb.cyl(.09,.38,'#b87333',-.25,.19,-.1,{rz:Math.PI/2},.09,16);eb.box(.32,.01,.06,'#e9e1cf',.18,.01,.25,{ry:.3});eb.box(.18,.005,.24,'#efe2c2',.25,.01,-.18,{ry:-.3});eb.flush();const d=brassDuck();d.scale.setScalar(.35);d.position.set(.05,0,.05);exhibit.add(d);}
  a.obstacles.push([0,3.2,1.2,1.2]);a.targets.push({id:'exhibit',label:'Look at the exhibit case',pos:V(0,1.3,3.2),reach:2.6});
  b.box(2.2,3,.12,'#5a3a2a',0,1.5,6.05);b.box(1.8,1.2,.06,mat('#ffffff',{map:tex.nightWindow(),basic:true}),0,2.2,5.99,{cast:false});sign(s,'EXIT · LIBRARY HILL',1.6,.22,0,3.25,5.98,{bg:'#5a3a2a',fg:'#f6e7c4',size:64,ry:Math.PI});
@@ -149,7 +149,7 @@ export function buildLibrary(shared:Shared):Area{
  const finds=[placeFindable(a,shared,'clover-bookmark',2.85,.86,.95,.4,2.2),placeFindable(a,shared,'library-card-1962',-4.75,.98,3.2,0,2)];
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
  a.sync=(save:Save)=>{let changed=false;for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
-  const done=save.case2.includes('solved');if(exhibit.visible!==done){exhibit.visible=done;comingSoon.visible=!done;changed=true;}return changed;};
+  const done=save.case2.includes('solved');if(exhibit.visible!==done||comingSoon.visible===done){exhibit.visible=done;comingSoon.visible=!done;changed=true;}return changed;};
  a.update=(_dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);for(const f of finds)if(f.glint.visible)f.glint.material.opacity=reduced?.7:.7+.3*Math.sin(t*3+f.g.position.x);};
  return a;
 }

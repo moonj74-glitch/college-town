@@ -31,7 +31,7 @@ export function validate(v:unknown):Save {
  if(!obj(v)||![1,2,3].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1, 2 and 3.');
  if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
  // Version 2 (v0.2) is version 3 without Level 2 case notes.
- if(v.schemaVersion===2){if(!keys(v,V2_KEYS)||['hill','library'].includes((v.player as {area?:string})?.area??''))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
+ if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLE_IDS.slice(0,6))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
  if(!obj(v)||!keys(v,[...V2_KEYS,'case2']))throw Error('Unsupported or malformed backup.');
  const p=v.player;
  if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!Object.hasOwn(AREAS,p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
@@ -63,7 +63,7 @@ export function flag2(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case2.
 export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
 // Moving a decoration onto an occupied slot of the same layer swaps it out to storage.
 export function place(s:Save,id:string,cell:number,rot=0):Save{
- const layer=DECOR.find(d=>d.id===id)?.layer;if(!layer)return s;const r=((rot%4)+4)%4,cur=s.room.placed.find(p=>p.id===id);
+ const d=DECOR.find(d=>d.id===id),layer=d?.layer;if(!layer||(d!.reward&&!s.case2.includes('solved')))return s;const r=((rot%4)+4)%4,cur=s.room.placed.find(p=>p.id===id);
  if(cur&&cur.cell===cell&&cur.rot===r)return s;
  const placed=s.room.placed.filter(p=>p.id===id||!(p.cell===cell&&DECOR.find(d=>d.id===p.id)!.layer===layer)).map(p=>p.id===id?{id,cell,rot:r}:p);
  return {...s,room:{...s.room,placed:cur?placed:[...placed,{id,cell,rot:r}]}};

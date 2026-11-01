@@ -96,7 +96,7 @@ export const CLUES2:Record<string,string>={
  zine:'Theo’s zine (a secondary source, written this year) says the capsule is “under the Hollis statue.” It doesn’t say how anyone knows.',
  dates:'Dates check: the statue was dedicated in 1971. The capsule was sealed in 1962, nine years earlier. It can’t have been buried under a statue that didn’t exist yet.',
  paper:'The Quad Courier, 1962 (a primary source, written that week): the capsule was sealed “beneath the new sundial in front of the library.”',
- log:'Facilities log, 1988 (Rosa): during the steps renovation the sundial was moved 20 feet north, toward the library. Its old base was left in place and paved over.',
+ log:'Facilities log, 1988, from Rosa’s binder: during the steps renovation the sundial was moved 20 feet north, toward the library. Its old base was left in place and paved over.',
  feet:'Dev’s conversion: one foot is exactly 0.3048 meters, so 20 feet is 6.096 meters. Dev lent you a tape measure.',
  spot:'About 6.1 meters south of the sundial, a paving stone shows a faint ring where a base once sat.',
  found:'Rosa wrote a work order, lifted the stone and found a small copper capsule. It’s waiting for Ines at the library.',
@@ -105,17 +105,18 @@ export const CLUES2:Record<string,string>={
 };
 export const canLift=(flags:readonly string[])=>flags.includes('spot');
 export function nextHint2(flags:readonly string[]){
- if(flags.includes('revealed')&&!flags.includes('found'))return flags.includes('spot')?'Rosa can lift the ringed paving stone south of the sundial.':'Look at the paving stone about six meters south of the sundial, then ask Rosa to lift it.';
- if(!flags.includes('started'))return 'Read the centennial poster on the round kiosk on Library Hill.';
- if(!flags.includes('zine'))return 'Theo’s zines are in the kiosk rack. What does the legend say?';
- if(!flags.includes('dates'))return 'Ask Ines in the library whether the legend’s dates add up.';
- if(!flags.includes('paper'))return 'Old newspapers live on the microfilm reader in the library’s archive corner.';
- if(!flags.includes('log'))return 'Things get moved over the years. Rosa keeps the facilities log; she’s on Library Hill tonight.';
- if(!flags.includes('feet'))return 'The log is in feet. Dev at the noodle truck is good with numbers.';
- if(!flags.includes('spot'))return 'Walk about 6.1 meters south of the sundial and look closely at the paving.';
- if(!flags.includes('found'))return 'Don’t pry up campus yourself. Ask Rosa; she can write a work order.';
- if(!flags.includes('solved'))return 'Bring the capsule to Ines. Archivists open old things carefully.';
- return 'Case closed. Your Centennial lantern is ready to place in Room 2B.';
+ const has=(f:string)=>flags.includes(f);
+ if(has('solved'))return 'Case closed. Your Centennial lantern is ready to place in Room 2B.';
+ if(has('found'))return 'Bring the capsule to Ines in the library. Archivists open old things carefully.';
+ if(has('spot'))return 'Don’t pry up campus yourself. Ask Rosa; she can write a work order.';
+ if(has('revealed'))return 'Look at the paving stone about six meters south of the sundial, then ask Rosa to lift it.';
+ if(has('feet'))return 'Walk about 6.1 meters south of the sundial and look closely at the paving.';
+ if(has('log'))return 'The log is in feet. Dev at the noodle truck is good with numbers.';
+ if(has('paper'))return 'Things get moved over the years. Rosa keeps the facilities log; she’s on Library Hill tonight.';
+ if(!has('started'))return 'Read the centennial poster on the round kiosk on Library Hill.';
+ if(!has('zine'))return 'Theo’s zines are in the kiosk rack. What does the legend say?';
+ if(!has('dates'))return 'Ask Ines in the library whether the legend’s dates add up.';
+ return 'Old newspapers live on the microfilm reader in the library’s archive corner.';
 }
 export const REVEAL2='The legend in the zine can’t be right: the statue (1971) is younger than the capsule (1962). The 1962 newspaper puts the capsule under the sundial, and Rosa’s 1988 log says the sundial later moved 20 feet north. Twenty feet is about 6.1 meters, so the capsule is under the ringed paving stone about 6.1 meters south of today’s sundial. Rosa can lift it; Ines can open it.';
 export const HOLLIS_LETTER=`To whoever opens this in 2026,
@@ -124,7 +125,7 @@ By now the Make Lab is either famous or a parking lot. Either way, I hope someon
 
 In this capsule: a class photograph, a slide rule, twelve letters from students, and a small brass duck we cast in the lab.
 
-About the duck. A mallard drake wandered in through our loading door last spring and would not leave. The students named him Dean. He attended every lecture and approved of none of them. If anyone ever makes a statue of me, I hope they put Dean in it. He was the most serious member of the department.
+About the duck. A mallard drake wandered in through our loading door this spring and would not leave. The students named him Dean. He attended every lecture and approved of none of them. If anyone ever makes a statue of me, I hope they put Dean in it. He was the most serious member of the department.
 
 Notice first. Then ask. Then check.
 

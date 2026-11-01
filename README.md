@@ -19,11 +19,11 @@ v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unc
 
 Take the Night Bus from the quad. College Town keeps its own hours, so you can ride back and forth any time; nothing is locked.
 
-- **Library Hill at dusk:** the columned Hollis Library, a sundial, a fountain, the Night Owl noodle truck, a telescope terrace, a poster kiosk, lamps with warm light pools, string lights, stars, the Moon and fireflies.
+- **Library Hill at dusk:** the columned Hollis Library, a sundial, a fountain, the Night Owl noodle truck, a telescope terrace, a poster kiosk, lamps with warm light pools and moths, string lights, stars and the Moon.
 - **The Hollis Library:** a reading room with tall book-lined walls, green banker's lamps, the archive corner with a microfilm reader, the Writing Center and an exhibit case.
 - **New neighbors:** Ines Okoro (archivist), Sam Whitfield (Writing Center tutor) and Dev Raman (noodle truck owner and stargazer). Rosa is on her evening shift. Gus, Theo and Rosa react when you solve the Level 2 case.
 - **Six more findables, two rare:** a paper crane, a fortune slip, a brass lens cap, a four-leaf clover bookmark, a rare 1962 library card and a rare pocket star chart.
-- **"The Hollis Time Capsule"** (optional): the college turns 100, and legend says Prof. Hollis left something behind. Check the legend in Theo's zine against the dates, read the 1962 newspaper on microfilm, find out from Rosa's facilities log that the sundial moved 20 feet in 1988, have Dev convert that to meters and lend you a tape measure, then find the old spot. Rosa writes a work order to lift the stone, and Ines opens the capsule with gloves on. Hollis's letter explains the statue's very serious bird. Hints and a reveal are in the journal. Solving it earns a Centennial lantern for your room.
+- **"The Hollis Time Capsule"** (optional): the college turns 100, and legend says Prof. Hollis left something behind. Check the legend in Theo's zine against the dates, read the 1962 newspaper on microfilm, find out from an old facilities log in Rosa's binder that the sundial moved 20 feet in 1988, have Dev convert that to meters and lend you a tape measure, then find the old spot. Rosa writes a work order to lift the stone, and Ines opens the capsule with gloves on. Hollis's letter explains the statue's very serious bird. Hints and a reveal are in the journal. Solving it earns a Centennial lantern for your room.
 - **Telescope:** a simplified view of the Moon and Jupiter's four largest moons.
 
 ## Controls

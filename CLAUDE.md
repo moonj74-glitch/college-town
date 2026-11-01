@@ -1,6 +1,6 @@
-# College Town v0.2 — Level 1
+# College Town v0.3 — Levels 1 and 2
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 builds Level 1 on top of it in Claude Code. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1 and v0.3 built Level 2 on top of it in Claude Code. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -11,6 +11,38 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - The `v0.1` tag must point to that commit. Claude Code created it but could not push it: the cloud session's git proxy allows branch pushes only. Until someone creates `v0.1` on GitHub against `8db1870`, the commit hash is the baseline reference.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
+- v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.3 Level 2 (Claude Code, 2026-11-01)
+
+- **Getting there:** the Night Bus. Its dialog offers Library Hill (Level 2, evening), the Old Quad (Level 1, afternoon) or home. Nothing is locked, and a caption covers the ride ("Later that evening…").
+- **Library Hill, one lighting condition (dusk):** deep blue sky with a sunset band, about 420 stars, a glowing Moon, moonlight shadows, two warm point lights, and additive light pools under six lamps. Also the Hollis Library's columned limestone portico with glowing arched windows and centennial banners, a bronze sundial ("Moved here 1988"), a fountain with moving water, the Night Owl noodle truck (string lights, stools), a telescope terrace, a poster kiosk, benches, hedges, string lights, moths circling the lamps and a lit-window skyline.
+- **The Hollis Library interior:** book-spine shelves, green banker's lamps, chandeliers, a coffered ceiling, starry arched windows, the archive desk, a microfilm reader, the Writing Center, a returns cart and an exhibit case that fills when the case is solved.
+- **Characters:** Ines Okoro (archivist), Sam Whitfield (Writing Center tutor, history grad student) and Dev Raman (runs the noodle truck; former engineering student; stargazer). Rosa Delgado appears on her evening shift with her own topics. Each new character has background topics, one politely declined personal question and case topics. Gus, Theo and Rosa (Level 1) gain topics that react to Level 2.
+- **Six findables, two rare:** paper crane, fortune slip, brass lens cap, four-leaf clover bookmark, rare 1962 library card, rare pocket star chart. Room 2B's collection shelves now hold all twelve. Finding all six on a level is celebrated.
+- **Reward decoration:** the Centennial lantern appears in the room planner once the Level 2 case is solved.
+- **Telescope view:** a simplified Moon and Jupiter with its four largest moons.
+- **Save schema v3:** adds `case2` (Level 2 case notes) and allows the new areas, finds and people. Version 2 saves migrate (adding an empty `case2`); version 1 still migrates. The same IndexedDB database is used.
+- **Engine:** Level 2 areas are built the first time you travel there. The HUD shows the level number, switches to a night style on Library Hill, and shows a tape-measure readout once Dev lends the tape.
+
+### "The Hollis Time Capsule" as built
+
+The kiosk's centennial poster (1926–2026) starts the case. Theo's zine, a secondary source, repeats the legend that the capsule is under the Hollis statue. Ines checks the dates: the statue was dedicated in 1971 (the Level 1 plaque now says so) and the capsule was sealed in 1962, so the legend can't be right. The microfilm reader shows the 1962 Quad Courier, a primary source: the capsule went "beneath the new sundial in front of the library." Sam explains how to weigh sources and suggests asking what changed since. The 1988 facilities log in Rosa's binder (written long before her time) says the sundial moved 20 feet north and its old base was paved over. Dev converts 20 feet to 6.096 meters (one foot is exactly 0.3048 m) and lends a tape measure. A ringed paving stone sits about 6.1 meters south of today's sundial. Rosa writes a work order and lifts it (no one digs without permission), and Ines opens the copper capsule with gloves. Inside are a class photo, a slide rule, twelve letters and a brass duck. Hollis's letter explains that a mallard drake named Dean wandered into the lab in 1962, and asks that he be included if anyone ever makes a statue. Nobody is blamed for the legend. Hints and a two-step reveal are in the journal; the reveal still leaves the lifting and opening to Rosa and Ines.
+
+### Details invented in v0.3 (Jason should review)
+
+- Ines Okoro, Sam Whitfield and Dev Raman, and everything about them: Ines started as a student shelving books; Sam is a history grad student who avoids "the d-word"; Dev studied two years of mechanical engineering and wired his own truck.
+- The college was founded in 1926, so 2026 is its centennial. The library is the "Hollis Library".
+- Prof. Hollis signs the letter "M. Hollis". Dean the duck, the slide rule, the twelve letters and the brass duck are new.
+- The Quad Courier (the 1962 student paper) and its wording; the 1988 steps renovation and sundial move.
+- Rosa works an evening shift moving lamp timers; she likes bats. She shows the 1988 log from the facilities binder; she did not write it.
+- The noodle truck is called the Night Owl; Dev's fortune cookie says "Notice first."
+
+### Facts used in Level 2
+
+- One international foot is exactly 0.3048 m, so 20 ft = 6.096 m. This was fixed by the 1959 international yard and pound agreement (checked: Wikipedia, "Foot (unit)").
+- Aging wood-pulp paper gives off vanillin and benzaldehyde, part of the "old book smell" (checked: Science History Institute, *Distillations*, "What's That Smell You're Reading?").
+- Galileo observed Jupiter's four largest moons in January 1610. Bats are mammals and many eat insects. Moths gather at lamps on autumn evenings; fireflies were removed because they are a summer insect. Slide rules were common before pocket calculators. These are standard facts; the web-search limit was reached before they could be re-checked in this session.
 
 ## Built — v0.2 Level 1 (Claude Code, 2026-10-31)
 
@@ -62,6 +94,12 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-10-31 (Claude Code):** v0.2 is committed on `stage1-prototype`. `netlify.toml` makes a Git-connected Netlify build possible, but no site has been created or deployed.
 
+**Update 2026-11-01 (Claude Code):** v0.3 (Level 2) is committed on `stage1-prototype`. Still no deployment.
+
+## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
+
+V03_RESULTS
+
 ## Verification — v0.2 Level 1, executed by Claude Code (2026-10-31)
 
 Linux cloud container (4 CPUs), Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader software rendering. Evidence files are in `verification/v0.2/`.
@@ -105,7 +143,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 ## Known limits
 
 - Procedural art (primitives and canvas textures) is not a final illustrated art pass. The reference image was absent; only its written description was available.
-- Only Level 1 exists. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
+- Levels 1 and 2 exist. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
 - The JS bundle is about 660 kB (three.js is most of it); Vite's >500 kB advisory remains.
 - In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
 - Only one active tab per save is supported. Cross-tab conflict resolution is deferred.
@@ -115,7 +153,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 
 ## Later — do not implement without a scoped next task
 
-The original first-level plan below is kept for reference; v0.2 implements it (see "Built — v0.2").
+The original first-level plan below is kept for reference; v0.2 implements it (see "Built — v0.2"). Level 2 (v0.3) was designed by Claude Code at Jason's request and uses only the sources, numeracy and help-seeking topics below. Any Level 3 should get its own scoped plan, and sensitive topics still need qualified review.
 
 First level (built in v0.2): compact square, personal room and Make Lab interiors, three speaking NPCs, six findables including two rare items, six immediate starter decorations, one optional mystery, one lighting condition, simple placement/rotation, modest avatar customization.
 
