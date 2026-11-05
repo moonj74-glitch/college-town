@@ -2,7 +2,8 @@ import {describe,it,expect} from 'vitest';
 import 'fake-indexeddb/auto';
 import {Progress,IndexedStore,fresh,validate,collect,display,flag,flag2,flag3,chooseItem,met,place,rotate,unplace,DUCK_ID,type Save,type StorageBackend} from '../src/state';
 import {Lab,lanes} from '../src/lab';
-import {FINDABLES,canMakeLabel,canSeal,contributionText,nextHint,nextHint2,nextHint3,FEET_TO_M} from '../src/content';
+import {FINDABLES,canMakeLabel,canSeal,contributionText,nextHint,nextHint2,nextHint3,FEET_TO_M,nextStep,wayTo,capsuleNote,FOUND_IN,LEVEL_OF} from '../src/content';
+import {npcFor} from '../src/dialogue';
 const clone=<T>(v:T):T=>structuredClone(v);
 class Memory implements StorageBackend{data:unknown;fail=false;async read(){return clone(this.data)}async write(s:Save){if(this.fail)throw Error('Injected quota error');this.data=clone(s);}}
 const v1=(over:Record<string,unknown>={})=>({schemaVersion:1,player:{x:2,z:3,yaw:.5,pitch:.1},settings:{fov:70,sensitivity:1.2,invertY:true,snapTurn:false,reducedMotion:true,textSize:110},items:[DUCK_ID],displayed:DUCK_ID,...over});
@@ -61,3 +62,37 @@ describe('lab interactions',()=>{
  it('rejects unsupported samples without altering the active experiment',()=>{const l=new Lab();l.spot();expect(()=>l.select('cleaner')).toThrow();expect(l.phase).toBe('spotted');expect(l.sample).toBe('ink');});
  it('switching experiments resets the bench',()=>{const l=new Lab();l.spot();l.setExperiment('case');expect(l.phase).toBe('choose');expect(l.experiment).toBe('case');});
 });
+
+describe('v0.6: one tab at a time, next steps and callbacks',()=>{
+ it('a blocked visit finishes the write already queued, then writes nothing more and refuses restores',async()=>{let release!:()=>void;const m=new Memory();const real=m.write.bind(m);m.write=s=>new Promise<void>(r=>release=()=>{void real(s).then(r);});const p=new Progress(m);await p.init();
+  p.update(collect);const saving=p.save();const blocking=p.block('Open in another tab');await new Promise(r=>setTimeout(r,0));expect(p.blocked).toBe('Open in another tab');expect(p.status).toBe('Open in another tab');release();await saving;await blocking;
+  expect((m.data as Save).items).toEqual([DUCK_ID]);expect(p.status).toBe('Open in another tab');
+  m.write=async()=>{throw Error('must not write');};p.update(s=>flag(s,'started'));await p.save();expect((m.data as Save).case).toEqual([]);expect(p.status).toBe('Open in another tab');
+  await expect(p.restore(fresh())).rejects.toThrow('Open in another tab');});
+ it('points to the next step only for started, unfinished cases, in the right place',()=>{
+  expect(nextStep(1,[],[],[])).toBeNull();expect(nextStep(2,[],[],[])).toBeNull();expect(nextStep(3,[],[],[])).toBeNull();
+  const c1=['started','bill','neck','refs','sample'];expect(nextStep(1,c1,[],[])).toMatchObject({area:'lab',text:nextHint(c1)});
+  expect(nextStep(1,[...c1,'tested'],[],[])).toMatchObject({area:'quad',text:nextHint([...c1,'tested'])});
+  expect(nextStep(1,['started','revealed'],[],[])).toMatchObject({area:'quad'});expect(nextStep(1,['started','solved'],[],[])).toBeNull();
+  const steps:[string[],string][]=[[['started'],'hill'],[['started','zine'],'library'],[['started','zine','dates'],'library'],[['started','zine','dates','paper'],'hill'],[['started','zine','dates','paper','log'],'hill'],[['started','zine','dates','paper','log','feet'],'hill'],[['started','revealed'],'hill'],[['started','revealed','spot'],'hill'],[['started','revealed','spot','found'],'library']];
+  for(const [f,area] of steps)expect(nextStep(2,[],f,[]),f.join()).toMatchObject({area,text:nextHint2(f)});
+  expect(nextStep(2,[],['started','solved'],[])).toBeNull();
+  expect(nextStep(3,[],[],['started','gus'])).toMatchObject({area:'party',text:nextHint3(['started','gus'])});expect(nextStep(3,[],[],['started','sealed'])).toBeNull();});
+ it('every Level 1 and 2 hint names a place on the level it points to',()=>{
+  const lab=nextStep(1,['started','bill','neck','refs','sample'],[],[])!;expect(lab.text).toMatch(/Make Lab/);
+  const lib=nextStep(2,[],['started','zine'],[])!;expect(lib.text).toMatch(/library/);});
+ it('says how to get there: a door within a level, the Night Bus between levels',()=>{
+  expect(wayTo('quad','quad')).toBe('');expect(wayTo('quad','lab')).toMatch(/Make Lab/);expect(wayTo('lab','quad')).toMatch(/quad/);
+  expect(wayTo('quad','hill')).toMatch(/Night Bus to Library Hill/);expect(wayTo('party','library')).toMatch(/Night Bus to Library Hill/);expect(wayTo('hill','party')).toMatch(/Night Bus to Centennial Night/);
+  expect(wayTo('hill','library')).toMatch(/Hollis Library/);
+  expect(wayTo('lab','hill')).toBe('Head back out to the quad, then take the Night Bus to Library Hill.');expect(wayTo('library','party')).toBe('Head back out to Library Hill, then take the Night Bus to Centennial Night.');});
+ it('Ines only mentions her catalog card when it went into the capsule',()=>{const t=npcFor('ines','party').topics.find(x=>x.id==='yours')!;const s=fresh();
+  const withCard={...s,case3:['started','ines','gus','sam','item:galaxy-marble','sealed']},without={...s,case3:['started','gus','sam','dev','item:note','sealed']};
+  expect(t.when!(withCard)).toBe(true);expect(t.reply(withCard)).toContain('catalog card: ‘A visitor’s note about a galaxy marble, found in the Make Lab.’');
+  expect(t.reply(without)).toContain('outside of the tube: ‘A visitor’s note about tonight, handwritten.’');expect(t.when!({...s,case3:['started']})).toBe(false);});
+ it('names the capsule keepsake and where it was found, everywhere it is mentioned',()=>{
+  expect(capsuleNote(['started'])).toBeNull();expect(capsuleNote(['started','item:note'])).toBe('tonight, in your own handwriting');
+  expect(capsuleNote(['started','item:galaxy-marble'])).toBe('your galaxy marble, found in the Make Lab');expect(capsuleNote(['started','item:hollis-pin'])).toBe('your 1962 Hollis Society pin, found on the Old Quad');
+  for(const f of FINDABLES){expect(FOUND_IN[f.area]).toBeTruthy();expect(LEVEL_OF[f.area]).toBeGreaterThan(0);}});
+});
+

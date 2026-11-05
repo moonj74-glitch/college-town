@@ -283,7 +283,7 @@ export function buildRoom(_shared:Shared):Area{
  a.targets.push({id:'window',label:'Look out the window',pos:V(0,1.65,-2.4),reach:2.4});
  b.flush();walls.flush();
  const photoCanvas=document.createElement('canvas');photoCanvas.width=640;photoCanvas.height=360;const photoTex=new T.CanvasTexture(photoCanvas);photoTex.colorSpace=T.SRGBColorSpace;
- const photo=new T.Group();photo.name='group-photo';photo.position.set(-2.97,1.95,.1);photo.rotation.y=Math.PI/2;photo.visible=false;s.add(photo);{const pb=new Builder(photo);pb.box(1.06,.62,.04,'#3a2a1f',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.96,.54),mat('#ffffff',{map:photoTex,basic:true}));pm.position.z=.025;photo.add(pm);}
+ const photo=new T.Group();photo.name='group-photo';photo.position.set(-2.97,1.95,.1);photo.rotation.y=Math.PI/2;photo.visible=false;s.add(photo);a.targets.push({id:'photo',label:'Look at the group photo',pos:V(-2.95,1.95,.1),reach:2.6,enabled:()=>photo.visible});{const pb=new Builder(photo);pb.box(1.06,.62,.04,'#3a2a1f',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.96,.54),mat('#ffffff',{map:photoTex,basic:true}));pm.position.z=.025;photo.add(pm);}
  const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='',photoKey='';
  a.sync=(save)=>{let changed=false;
   const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}

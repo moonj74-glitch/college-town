@@ -169,6 +169,35 @@ export function nextHint3(flags:readonly string[]){
  if(!chosenItem(flags))return 'Pick something of your own to add at the stage. A keepsake, or just a note.';
  return 'Everything’s ready. Seal the capsule at the stage.';
 }
+// Where a keepsake was found, for callbacks in the room, the capsule and the credits.
+export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party'};
+// What your note in the 2126 capsule is about, or null before you choose.
+// A keepsake's name inside a sentence: only the first letter drops, so “Hollis Society” keeps its capitals.
+export const inSentence=(name:string)=>name.charAt(0).toLowerCase()+name.slice(1);
+export function capsuleNote(flags:readonly string[]){const id=chosenItem(flags);if(!id)return null;if(id==='note')return 'tonight, in your own handwriting';const f=findable(id);return f?`your ${inSentence(f.name)}, found ${FOUND_IN[f.area]}`:null;}
+
+// The next step of an optional case you have started, and where it happens, so the HUD and the
+// journal can point the way. Only for started, unfinished cases: nobody is nudged into a mystery.
+export interface Step {level:1|2|3;case:string;text:string;area:AreaId}
+const STEP1:Record<string,AreaId>={features:'quad',refs:'quad',sample:'quad',tested:'lab',note:'quad',solved:'quad'};
+const STEP2:Record<string,AreaId>={zine:'hill',dates:'library',paper:'library',log:'hill',feet:'hill',spot:'hill',found:'hill',solved:'library'};
+export function nextStep(level:1|2|3,c1:readonly string[],c2:readonly string[],c3:readonly string[]):Step|null{
+ if(level===1){if(!c1.includes('started')||c1.includes('solved'))return null;
+  const need=c1.includes('revealed')?'solved':featureCount(c1)<2?'features':['refs','sample','tested','note','solved'].find(f=>!c1.includes(f))!;
+  return {level,case:'The Goose That Wasn’t',text:nextHint(c1),area:STEP1[need]};}
+ if(level===2){if(!c2.includes('started')||c2.includes('solved'))return null;const has=(f:string)=>c2.includes(f);
+  const need=has('found')?'solved':has('spot')?'found':has('revealed')?'spot':has('feet')?'spot':has('log')?'feet':has('paper')?'log':!has('zine')?'zine':!has('dates')?'dates':'paper';
+  return {level,case:'The Hollis Time Capsule',text:nextHint2(c2),area:STEP2[need]};}
+ if(!c3.includes('started')||c3.includes('sealed'))return null;
+ return {level,case:'The New Capsule',text:nextHint3(c3),area:'party'};
+}
+// How to get somewhere from where you are: the Night Bus between levels (from outside: the stop is
+// outdoors), a door within one.
+const OUTSIDE:Partial<Record<AreaId,string>>={lab:'the quad',room:'the quad',library:'Library Hill'};
+export function wayTo(from:AreaId,to:AreaId){if(from===to)return '';
+ if(LEVEL_OF[from]!==LEVEL_OF[to]){const bus=`take the Night Bus to ${({1:'the Old Quad',2:'Library Hill',3:'Centennial Night'} as const)[LEVEL_OF[to]]}.`;return OUTSIDE[from]?`Head back out to ${OUTSIDE[from]}, then ${bus}`:bus.charAt(0).toUpperCase()+bus.slice(1);}
+ return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:''} as Record<AreaId,string>)[to];}
+
 export const CREDITS=[
  ['Idea, planning and direction','Jason Moon'],
  ['Level 1 plan, Gus, Theo, Rosa and the goose mystery','Jason Moon’s College Town planning, with ChatGPT'],

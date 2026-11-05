@@ -1,8 +1,8 @@
-# College Town v0.5 — Levels 1 to 3
+# College Town v0.6 — Levels 1 to 3
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, and v0.5 adds the finale, Level 3.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, and v0.6 polishes all three (clearer next steps, stronger callbacks, one tab at a time).
 
 ## What's in Level 1
 
@@ -32,6 +32,12 @@ Take the Night Bus from the quad. College Town keeps its own hours, so you can r
 - **Six party keepsakes, two rare,** for eighteen in all.
 - **"The New Capsule"** (optional): Ines is sealing a capsule for 2126. Ask your neighbors what they'd add, write a note about one of your keepsakes (or about the night), and seal it at the stage. You get a group photo for your room and the credits.
 
+## Finding your way
+
+- Once you start an optional case, a short line under the location says what to try next, where, and which door or Night Bus ride gets you there. Nothing appears before you start a case.
+- The journal (J) opens on **Where next**: each level's story, its next step, how to get there, keepsakes found, and rewards waiting in Room 2B.
+- The group photo from the finale hangs above your bed; look at it to see the photo and the credits again.
+
 ## Controls
 
 Desktop: WASD walk, drag to look, E interact, J journal, Escape menu. Arrow keys look; Q/R turn 30°. Mouse lock is optional in the menu.
@@ -59,7 +65,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.5-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.6-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -77,14 +83,14 @@ Saves belong to a browser and origin. Changing the hostname, port, browser or de
 
 Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept.
 
-Writes are serialized; "Saved" means a write transaction completed. Failed saves keep the live visit available for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing unreadable stored data stays untouched; a temporary session is clearly labeled. Run one active tab per save.
+Writes are serialized; "Saved" means a write transaction completed. Failed saves keep the live visit available for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing unreadable stored data stays untouched; a temporary session is clearly labeled. One tab plays at a time: a second tab offers “Play here instead”, and the first tab saves and steps aside.
 
 Browser data can be removed, and home-screen installation is not a permanent-save guarantee. Export backups now and then.
 
 ## Tests and evidence
 
-- `npm test`: 33 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
-- `node tests/browser.mjs`: 23 browser checks covering all three levels, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
+- `npm test`: 39 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
+- `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 

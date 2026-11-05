@@ -1,4 +1,4 @@
-import { canMakeLabel, featureCount, type AreaId, type NpcId } from './content';
+import { canMakeLabel, chosenItem, featureCount, findable, FOUND_IN, inSentence, type AreaId, type NpcId } from './content';
 import { flag, flag2, flag3, PRINT_ID, type Save } from './state';
 // A topic can change the visit (case notes, a gift). Personal questions may be politely declined; nothing is lost.
 export interface Topic {id:string;ask:string;reply:(s:Save)=>string;when?:(s:Save)=>boolean;effect?:(s:Save)=>Save;notice?:string;personal?:boolean;caseTopic?:boolean}
@@ -109,7 +109,8 @@ const PARTY:Record<NpcId,Npc>={
   {id:'newcap',ask:'What’s the copper tube?',when:s=>!has3(s,'started'),caseTopic:true,effect:s=>flag3(s,'started'),notice:'New in your journal: “The New Capsule.” Entirely optional.',reply:()=>'“A new time capsule, for 2126. I’m asking everyone what to put in it. Will you help? Ask around, at least three of us, then choose something of your own and bring it to the stage.”'},
   give('ines','What would you put in it?','“A catalog card for the capsule itself. Future archivists will thank me. Probably.”'),
   {id:'future',ask:'What will people make of us in 2126?',reply:()=>'“They’ll find our handwriting messy and our questions familiar. That’s how it always goes with archives.”'},
-  {id:'dean',ask:'Dean would have loved this.',when:s=>has2(s,'solved'),reply:()=>'“Dean would have glared at it very seriously, which was how he showed love.”'}]},
+  {id:'dean',ask:'Dean would have loved this.',when:s=>has2(s,'solved'),reply:()=>'“Dean would have glared at it very seriously, which was how he showed love.”'},
+  {id:'yours',ask:'Will anyone in 2126 understand my note?',when:s=>has3(s,'sealed'),reply:s=>{const id=chosenItem(s.case3),f=id&&id!=='note'?findable(id):undefined,label=f?`A visitor’s note about a ${inSentence(f.name)}, found ${FOUND_IN[f.area]}.`:'A visitor’s note about tonight, handwritten.';return `“${has3(s,'ines')?'I clipped it to my catalog card':'I wrote it on the outside of the tube'}: ‘${label}’ Somebody in 2126 will read that and wonder who you were. That’s the whole point.”`;}}]},
  sam:{id:'sam',name:'Sam Whitfield',role:'Writing Center tutor · toastmaster',greet:()=>'“I wrote a toast. Then I edited it. Then I asked the Writing Center for help. I am the Writing Center.”',topics:[what,
   give('sam','What would you put in a new capsule?','“A blank page, folded in thirds. Every draft starts as one. Whoever finds it can write whatever they want.”'),
   {id:'toast',ask:'Will you read your toast?',reply:()=>'“‘To a hundred years of people noticing things, checking them and changing their minds when they should.’ …Too much? It’s too much.”'}]},

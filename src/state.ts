@@ -86,19 +86,22 @@ export class IndexedStore implements StorageBackend {
  async write(s:Save){const db=await this.db();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(s,'save');tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
 }
 export class Progress {
- state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false;
+ state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false; blocked='';
  private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1;
  onChange=()=>{};
  constructor(public backend:StorageBackend){}
  async init(){try{const raw=await this.backend.read();if(raw!==undefined){this.state=validate(raw);this.migrated=obj(raw)&&raw.schemaVersion===1;}this.status=raw===undefined?'New visit':'Saved';}catch(e){this.protectedSave=true;this.error=`Existing storage could not be read; it has been left untouched. Temporary session. ${String(e)}`;this.status='Temporary session';}this.onChange();}
  update(fn:(s:Save)=>Save){const next=validate(fn(structuredClone(this.state)));if(JSON.stringify(next)===JSON.stringify(this.state))return;this.state=next;this.revision++;this.status='Unsaved changes';this.onChange();}
  save():Promise<void>{
+  if(this.blocked){this.status=this.blocked;this.onChange();return this.tail.then(()=>{});}
   if(this.protectedSave){this.status='Temporary session';this.onChange();return Promise.resolve();}
   if(this.revision===this.committed||this.scheduled===this.revision)return this.tail.then(()=>{});
   const snapshot=structuredClone(this.state),rev=this.revision;this.scheduled=rev;this.status='Saving…';this.onChange();
-  const task=this.tail.then(async()=>{try{await this.backend.write(snapshot);this.committed=rev;this.error='';this.status=this.revision===rev?'Saved':'Unsaved changes';}catch(e){this.error=`Couldn't save — your current progress can still be backed up. ${String(e)}`;this.status='Couldn’t save';}finally{if(this.scheduled===rev)this.scheduled=-1;this.onChange();}});
+  const task=this.tail.then(async()=>{try{await this.backend.write(snapshot);this.committed=rev;this.error='';this.status=this.blocked||(this.revision===rev?'Saved':'Unsaved changes');}catch(e){this.error=`Couldn't save — your current progress can still be backed up. ${String(e)}`;this.status='Couldn’t save';}finally{if(this.scheduled===rev)this.scheduled=-1;this.onChange();}});
   this.tail=task.catch(()=>{});return task;
  }
+ // Stop writing at once (another tab has the visit now). Writes already queued still finish; the promise settles when they have.
+ block(reason:string){this.blocked=reason;this.status=reason;this.onChange();return this.tail.then(()=>{});}
  export(){return JSON.stringify(this.state,null,2);}
- async restore(raw:unknown){const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
+ async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
 }

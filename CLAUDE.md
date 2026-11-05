@@ -1,6 +1,6 @@
-# College Town v0.5 — Levels 1 to 3
+# College Town v0.6 — Levels 1 to 3, polished
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polishes those three levels and adds no new level. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -9,11 +9,78 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Source: `College-Town-v0.1-source.zip` (25 files), SHA-256 `51404b3ae05f2c0664a918e311b9b5493989d4f578f38de98f3c68c72ce7ad2d`.
 - Imported by Claude Code on 2026-10-29 as commit `8db187040a954fe0ac2b8b4e2ccc7106e98d1800` on branch `stage1-prototype`. The imported tree is byte-identical to the ZIP contents. That commit is the v0.1 baseline.
 - The `v0.1` tag must point to that commit. Claude Code created it but could not push it: the cloud session's git proxy allows branch pushes only. Until someone creates `v0.1` on GitHub against `8db1870`, the commit hash is the baseline reference.
+  - **Update 2026-11-05:** the `v0.1` tag now exists on GitHub and points to `8db1870`, as required.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
-## Built — v0.5 Level 3, Centennial Night (Claude Code, 2026-11-01)
+## Built — v0.6 polish of Levels 1–3 (Claude Code, 2026-11-05)
+
+Jason's "VG PORTFOLIOv1" queue (project 11) asked for polish of the existing three levels before any new level:
+- correct the version metadata;
+- make navigation clear while following the optional cases;
+- strengthen the callbacks between keepsakes, the room, the capsule and the credits;
+- explain what the player can do next;
+- make saves dependable across tabs and interrupted sessions;
+- check performance and comfort on a real iPhone or mobile GPU.
+
+No new level, area, character, keepsake or save field was added.
+
+- **Version metadata:** `package.json` said 0.1.0 while the game was v0.5. It is now 0.6.0, and the game shows v0.6.
+- **Next step:** once you start an optional case, a small line under the location says what to try next, where it happens, and which door or Night Bus ride gets you there. It only covers the case on the level you're on, and nothing shows before a case is started.
+- **Journal "Where next" tab:** the journal now opens here. It shows each level's story state, its next step and how to get there, plus keepsakes found per level. It also lists rewards waiting in Room 2B: the Blue Duck print to hang, the lantern to place, and the group photo.
+- **Callbacks:**
+  - The group photo above the bed in Room 2B can be looked at; it leads to the credits.
+  - The credits, the photo and the journal name the keepsake you wrote about for 2126 and where you found it.
+  - The stage lists where each keepsake was found.
+  - In your collection, keepsakes are tagged "IN YOUR 2126 NOTE" and "ON THE DISCOVERY SHELF".
+  - After sealing, Ines has a new line about your note.
+- **One tab at a time:** before, two open tabs each wrote their own copy of the visit, so the tab that wrote last could erase a keepsake found in the other. Now the playing tab holds a browser lock (Web Locks).
+  - A second tab shows "College Town is open in another tab" with "Play here instead".
+  - Choosing it asks the first tab to save and step aside. The first tab then stops writing and offers to take the visit back, reloading with everything the other tab found.
+  - If the first tab doesn't answer within 3 seconds, the lock is taken anyway.
+  - Browsers without Web Locks (older than Safari 15.4, Chrome 69 or Firefox 96) keep the old one-tab advice.
+- **Interrupted sessions:** your position is saved the moment the page is hidden or closed, not just every second, because phones can end a background tab without warning.
+- **Save schema:** unchanged (version 4). Saves and backups from every earlier version still load.
+
+Details invented in v0.6 (Jason should review): Ines's line about your note ("A visitor's note about…"); the wording of the next-step and "Where next" text.
+
+**Independent review of v0.6.** A separate review agent found no high-severity defects. Every finding was fixed:
+- **Medium:** pressing Escape on the "open in another tab" panel could close it and leave a blank page. The panel now cannot be closed, and the browser check presses Escape to confirm it.
+- A tab whose lock had been taken could still write once. It now stops writing first, and a stolen-lock tab never writes.
+- Stepping aside took effect only after pending writes finished. It now takes effect at once. The unit test for this also caught a late write that flipped the status back to "Saved", which is fixed.
+- A browser that refuses Web Locks (for example, with site data blocked) showed a false "open in another tab". It now plays on as browsers without locks do.
+- If the last save had failed, the stepped-aside tab still said "saved". It now says so honestly and offers a backup.
+- Ines mentioned her catalog card even when it wasn't in the capsule.
+- "1962 Hollis Society pin" was lowercased in sentences.
+- Bus directions were given from indoors. They now say to head back out first.
+- There was no feedback while taking over.
+- In the HUD, the direction came before the hint. It now follows it, as directions ("The Make Lab door is on the quad.").
+
+Verification (v0.6, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):
+- **Type check and production build:** PASS. `assets/index-fySy2I7u.js` 779.42 kB (gzip 219.63 kB), `assets/index-CM62CnJB.css` 15.23 kB. The >500 kB advisory remains.
+- **`npm test`:** 39/39 PASS. New tests cover:
+  - stepping aside: a queued write still lands, later writes and restores are refused, and the status stays "Open in another tab";
+  - next steps for every Level 1–3 stage and its place;
+  - directions within and between levels, including from indoors;
+  - the capsule-note wording, with capitals kept;
+  - Ines's line with and without her catalog card.
+- **`node tests/browser.mjs`:** 26/26 PASS with no page errors. The 23 earlier checks still pass; two were updated because the journal now opens on "Where next". Three checks are new:
+  - The next-step line is hidden before a case starts, names the Make Lab step, follows you into the lab and is not shown on another level. The journal's Where next tab lists all three levels.
+  - Two tabs in one browser: the second waits, and Escape doesn't close its panel. An unsaved find in the first tab reaches the second. The first tab stops writing and can't open menus. A find made in the second tab isn't overwritten, and taking the visit back reloads the first tab with everything.
+  - Hiding the page saves your position at once, and a reload starts there.
+  - The Level 3 check now also covers the room photo (looked at, leading to the credits), the credits and Ines naming your capsule keepsake, and the collection tag.
+- **Packaged built site:** `College-Town-v0.6-built-site.zip` (SHA-256 `1ab05e3485f4fb07fdd397a81fd351d61e9272a38278d0c38c966e800fb0d9c3`) was served with `python3 -m http.server`. Results:
+  - title "College Town", "LEVEL 1 · v0.6", walking saved ("Saved");
+  - a second tab showed the takeover panel and took over, and the first tab stepped aside;
+  - all requests 200, no page errors, no test hooks.
+- **Screenshots** (desktop 1280×800 and phone 390×844) of the next-step line and the Where next tab were checked by eye. On a landscape phone shorter than 500 px, the bottom HUD (and so the next-step line) is hidden, as before. The journal is the way there.
+- **Performance:** the performance route was not re-run. v0.6 adds text and no 3D content.
+- **NOT TESTED:** a real iPhone or Android GPU (no device is available to this cloud session), Safari, Firefox and a human playtest. Two tabs were tested only in Chromium.
+
+Evidence is in `verification/v0.6/`.
+
+
 
 Jason asked to "continue until complete". Both mysteries build toward the college's hundredth birthday, so v0.5 adds a finale that pays that off and closes the story.
 - **Getting there:** the Night Bus now offers three destinations from wherever you are: the Old Quad (Level 1), Library Hill (Level 2) and Centennial Night (Level 3). Nothing is locked; the party works whether or not the earlier cases are solved, and dialogue adapts if they are.
@@ -144,6 +211,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-11-01 (Claude Code):** v0.3 (Level 2), v0.4 and v0.5 (Level 3) are committed on `stage1-prototype`. Still no deployment.
 
+**Update 2026-11-05 (Claude Code):** v0.6 is committed on `stage1-prototype`. Still no deployment.
+
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
 Linux cloud container (4 CPUs; restarted since the v0.2 runs and measurably slower), Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader software rendering. Evidence files are in `verification/v0.3/`.
@@ -206,7 +275,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 - Levels 1 to 3 exist; the story is complete through the centennial. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
 - The JS bundle is about 660 kB (three.js is most of it); Vite's >500 kB advisory remains.
 - In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
-- Only one active tab per save is supported. Cross-tab conflict resolution is deferred.
+- One tab plays at a time (v0.6). Browsers without Web Locks fall back to the old advice: run one active tab per save.
 - Browser data can be evicted. Export backups. Home-screen install is not a permanence guarantee.
 - No phone-accessible hosted preview was created. The built-site ZIP requires serving over HTTP; see README for local desktop/LAN instructions.
 - No target-device performance or comfort claim is established by headless automation.
