@@ -1,0 +1,15 @@
+
+> college-town@0.7.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/user/college-town
+
+ ✓ tests/state.test.ts (39 tests) 43ms
+ ✓ tests/campus.test.ts (16 tests) 14ms
+
+ Test Files  2 passed (2)
+      Tests  55 passed (55)
+   Start at  01:20:17
+   Duration  713ms (transform 324ms, setup 0ms, collect 586ms, tests 57ms, environment 0ms, prepare 188ms)
+

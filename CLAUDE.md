@@ -1,6 +1,6 @@
-# College Town v0.6 — Levels 1 to 3, polished
+# College Town v0.7 — Levels 1 to 3 and Campus Life
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polishes those three levels and adds no new level. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 adds Campus Life: ten activities around the campus, inside the same game. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,116 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.7 Campus Life (Claude Code, 2026-11-06)
+
+Jason authorized "CT EXPANDv1": ten educational activities inside College Town, as one integrated expansion and not ten separate games. Everything uses the existing engine, navigation, save system, art style and controls. No new level was added: the activities sit in Level 1 and Level 2 places.
+
+**New places**
+- **Student Commons** (new interior): through the gate between the Make Lab and Halvard Hall, behind the statue. It holds the counseling desk with Ms. Adeyemi, the bursar's window, the Wellness Center, the Common Kitchen, the events office and a Campus Life board.
+- **Apartment 3B, Maple Street** (new interior): reached by the crosswalk on the south side of the quad.
+- **New spots in existing places:**
+  - the Beanery chess table and café counter on the quad;
+  - the ecology field kit by the ginkgo;
+  - Ines's Time Machine box on the Hollis Library archive desk;
+  - the room planner in Room 2B.
+- Centennial Night shows the Commons as closed for the party.
+
+**The ten activities.** Each has a complete scenario with feedback, a result screen, replay, saved progress (plays, best score 0–100, done at 60+, milestones), a badge and an earned decoration for Room 2B.
+1. **Counselor's Files** (Commons): three student files per round, from a pool of six. Ask three of four interview questions, recommend one of six pathways and a first step, then see "a few years later". Several pathways fit each student; a four-year degree is never the only right answer.
+2. **Real-World Apartment** (Apt 3B): pick one of three places, then plan three months of food, transportation, savings and renter's insurance against a take-home income.
+   - Each month brings three events from a nine-event deck: a cracked phone, roommate dishes, a cold snap, an extra shift, a birthday, transport trouble, price rises, a leak, a late paycheck.
+   - Going below zero charges a fee and offers four recovery options.
+3. **Bursar's Aid Lab** (Commons): sort every line of three award letters into free money, loans or work-study, reading the fine print (including a first-year-only award and a Parent PLUS loan).
+   - A table compares net prices; the player chooses a school and gives true reasons.
+   - A loan explorer uses the standard amortization formula at an illustrative 6.5%. A disclaimer says this is not financial advice.
+4. **Common Kitchen** (Commons): three recipes. Shop on a $12 budget with a MyPlate balance meter, then order the prep steps (unsafe orders are explained).
+   - Cooking is turn-based: heat, stirring, scorch, and a thermometer target of 165°F for poultry and reheating, 160°F for egg dishes. Then store the leftovers.
+5. **Wellness Center** (Commons): a Monday–Friday week. Each day has a moment to handle; each evening, pick two activities and a bedtime, which change energy, stress, mood, readiness and connection.
+   - The week includes a friend who needs support and an overwhelmed night with a choice to seek help.
+   - A disclaimer gives the 988 Suicide & Crisis Lifeline and emergency services. No diagnoses.
+6. **Campus Time Machine** (library archive): place 18 objects in six decades (1926, 1946, 1962, 1972, 1990, 2026) using the clues they carry, then spot the out-of-place object in three scenes.
+   - Each decade unlocks "Documented history" with a named source, kept separate from "College Town story (fiction)".
+7. **Oddities Trail** (quad), extending the mystery system: "The Morning Chess Game".
+   - Collect five clues from the board, the sugar jar, the café counter, and new interview topics with Rosa and Theo, kept in a notebook that is saved between visits.
+   - Pin a hypothesis plus two supporting clues; wrong hypotheses are ruled out by evidence. Then name the players: Kit, and Priya from the Make Lab.
+8. **Your Corner** (Room 2B), extending the room planner, which keeps all existing arrangements:
+   - planner tabs for furniture, a three-keepsake display shelf by the door, and six wall paints;
+   - nine earnable decorations;
+   - five room goals (reading nook, plant by the window, clear path from the door to the desk, display, paint) and Theo's room tour.
+9. **Courtyard Pop-Ups** (Commons events office): pick one of three events and lay out stations on a 4×3 courtyard grid.
+   - The walkway must stay clear; food and sound need the power outlets; trash goes next to food; there is a budget and three volunteers.
+   - Then three twists drawn from rain, a power trip, a food line and a slow start. Success leaves a pop-up stand on the quad.
+10. **Campus Ecology** (quad field kit): sample two plots with eight quadrat throws each and compare them by your own data.
+    - Choose one of three changes, predict, and run three seasons against a control plot.
+    - Pick the conclusion the data supports; the claims that overreach, ignore the control or cite something unmeasured never pass.
+    - Recommending a no-mow strip makes a pollinator strip appear on the quad.
+
+**Shared progress**
+- The journal has a Campus Life tab listing each activity, where it is and how to get there. Where next suggests the next activity.
+- Badges show in the journal. Earned decorations appear in the planner; locked ones say how to earn them.
+- The credits gain a Campus Life line.
+
+**Save schema v5** adds `acts` (per activity: plays, best, done and milestone flags from a fixed list) and `corner` (wall paint and up to three displayed keepsakes the player owns).
+- Version 4 saves migrate with empty progress. Versions 1–3 still migrate through version 4.
+- Validation rejects unknown activities, out-of-range scores, "done" without a play, unknown flags, keepsakes you don't own on the shelf, and earned decorations placed before they are earned.
+
+**Facts used** (Jason should review, and the history topics should get the qualified review this file asks for):
+- **Food safety:** poultry 165°F, egg dishes 160°F, reheated leftovers 165°F, refrigerate within 2 hours, the 40–140°F danger zone, don't wash raw poultry (USDA FSIS); 20 seconds of handwashing (CDC); MyPlate proportions (USDA).
+- **Health:** adults need at least 7 hours of sleep (CDC); 150 minutes of moderate activity a week (U.S. Physical Activity Guidelines, 2018); 988 Suicide & Crisis Lifeline (launched 2022).
+- **Financial aid:** Pell Grants are need-based and not repaid; on subsidized loans, interest is covered while enrolled at least half-time; unsubsidized interest accrues; Parent PLUS loans are in the parent's name; work-study is earned. All school names and amounts are invented and labeled illustrative.
+- **History:** radio broadcasting began in 1920; ballpoint pens went on sale in the U.S. in late 1945; the GI Bill was passed in 1944; slide rules and punched cards were in use in 1962; Title IX was passed in 1972; the Basic Educational Opportunity Grant was created in 1972 and renamed the Pell Grant in 1980; scientific pocket calculators arrived in 1972; the ADA was signed July 26, 1990; 1.44 MB floppy disks; online catalogs replaced card catalogs.
+- **Nursing:** an associate degree in nursing leads to RN licensing.
+- **Ecology:** the directions of effect (less mowing helps bees, night lighting harms moths, leaf litter shelters insects) follow published field studies. The model and its numbers are made up and labeled.
+
+These facts are from general knowledge; this session did not re-check them online.
+
+**Details invented in v0.7** (Jason should review):
+- Ms. Adeyemi; Kit; Jordan the roommate; Mr. Pruitt the landlord; Kai.
+- The six student files; the award letters and Northgate State; the events and twists.
+- The Student Commons and Maple Street; every amount of money; all activity wording.
+- Priya (already mentioned by Gus) as a chess player.
+
+**Independent review of v0.7.** A separate review agent found no way to write an invalid save, and no high-severity defects. Every finding was fixed:
+- **Medium:**
+  - Oddities could strand you on the "who" step without the café clue; that screen now has a Back button.
+  - Keyboard focus jumped to the top after every redraw. It now stays on the same control, and the aid sliders stay usable from the keyboard.
+  - Aid sorting was shown by color only; each line now also says "✓ Correct" or "✗ Not quite".
+  - Ecology rewarded recommending a change the data didn't support.
+  - Apartment recovery options could be repeated forever. Each is now usable once, and a fifth option was added.
+  - The yoga mat blocked walking.
+- **Small:**
+  - The apartment door sat in the wrong place, with its sign above the ceiling.
+  - A power-trip twist could come up with nothing plugged in.
+  - Wellness's "planned" milestone was given even without planning, and the supportive choice for Kai now also mentions 988.
+  - The bean bowl mentioned an onion it doesn't use.
+  - "Smartphones in the 2000s" is now worded more carefully.
+  - A certificate no longer counts as a good fit for Luis's RN goal.
+- The browser tests themselves found one more bug: the first visit to the chess board didn't show the sugar-jar clue until you reopened it.
+
+Verification (v0.7, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):
+- **Type check and production build:** PASS. `assets/index-DhJ3O6D4.js` 891.65 kB (gzip 259.42 kB), `assets/index-R1_ZBm3e.css` 20.77 kB. The >500 kB advisory remains.
+- **`npm test`:** 55/55 PASS. That is the 39 earlier tests (updated for schema v5) plus 16 new Campus Life tests:
+  - schema v5 migration and rejection rules;
+  - best score, plays and the pass mark;
+  - decorations unlocked only when earned;
+  - display and paint limits;
+  - each activity's rules: budget math and overdraft fixes; net price, parent loans and the loan formula; the safe prep order, 165°F and scorching; sleep effects; pathway fit; decades and fiction labels; ecology claims against the data; the deduction rules; the pop-up layout rules; room goals and the clear path.
+- **`node tests/campus.mjs`:** 18/18 PASS with no page errors.
+  - Every new spot was reached on foot.
+  - All ten activities were played to the end through the real buttons, each earning its badge; mistakes were caught along the way (an unsafe prep order, raw chicken refused, a blocked walkway, a wrong hypothesis, a wrong decade).
+  - The pop-up stand and pollinator strip appear in 3D, and the room shows its paint and display shelf.
+  - The journal shows 10 of 10.
+  - Progress survives a reload and a backup round trip; a v0.6 save upgrades, and a v0.6 save holding an unearned decoration is rejected.
+  - Clues persist after leaving mid-round.
+  - At 390-pixel phone width there is no sideways scrolling and no tiny buttons.
+  - Keyboard focus starts on a button and stays put after a redraw.
+- **`node tests/browser.mjs`:** 26/26 PASS with no page errors. The Level 1–3 regression checks now expect save version 5, and the fake v0.4 backup in one check no longer carries v0.7 fields.
+- **Packaged built site:** `College-Town-v0.7-built-site.zip` (SHA-256 `a1385c155557481030ed9df7804da0898df4e437e44e4362f78d32b91ead76be`) served with `python3 -m http.server`: "LEVEL 1 · v0.7", all ten Campus Life entries in the journal, all requests 200, no page errors, no test hooks.
+- **Performance:** not re-measured. v0.7 adds two small interiors and panel-based activities; the quad gains a few small props.
+- **NOT TESTED:** a real iPhone or Android phone, Safari, Firefox, and a human playtest of the activities' difficulty and fun.
+
+Evidence is in `verification/v0.7/`.
 
 ## Built — v0.6 polish of Levels 1–3 (Claude Code, 2026-11-05)
 
@@ -212,6 +322,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-01 (Claude Code):** v0.3 (Level 2), v0.4 and v0.5 (Level 3) are committed on `stage1-prototype`. Still no deployment.
 
 **Update 2026-11-05 (Claude Code):** v0.6 is committed on `stage1-prototype`. Still no deployment.
+
+**Update 2026-11-06 (Claude Code):** v0.7 (Campus Life) is committed on `stage1-prototype`. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 

@@ -1,5 +1,5 @@
 import { canMakeLabel, chosenItem, featureCount, findable, FOUND_IN, inSentence, type AreaId, type NpcId } from './content';
-import { flag, flag2, flag3, PRINT_ID, type Save } from './state';
+import { flag, flag2, flag3, flagAct, PRINT_ID, type Save } from './state';
 // A topic can change the visit (case notes, a gift). Personal questions may be politely declined; nothing is lost.
 export interface Topic {id:string;ask:string;reply:(s:Save)=>string;when?:(s:Save)=>boolean;effect?:(s:Save)=>Save;notice?:string;personal?:boolean;caseTopic?:boolean}
 export interface Npc {id:NpcId;name:string;role:string;greet:(s:Save,first:boolean)=>string;topics:Topic[]}
@@ -23,6 +23,7 @@ export const PEOPLE:Record<'gus'|'theo'|'rosa',Npc>={
  theo:{id:'theo',name:'Theo Park',role:'Art club president · zine maker',
   greet:(s,first)=>first?'“Hey! I’m Theo: art club president, zine maker, occasional espresso artist. Want a zine? They’re free and only slightly smudged.”':has(s,'solved')?'“The label’s up on the board. People keep stopping to read it, which is honestly the whole dream.”':'“Back for more smudges? Welcome.”',
   topics:[
+   {id:'chess',ask:'Does the chess board outside the Beanery ever move?',when:s=>s.acts.oddities.flags.includes('board')&&!s.acts.oddities.flags.includes('theo'),caseTopic:true,effect:s=>flagAct(s,'oddities','theo'),notice:'Added to your Oddities notebook: Theo’s mornings.',reply:()=>'“All the time! I open three mornings a week. The board changes once after we open and again around lunch. We never touch it. Chess club rules are sacred, apparently.”'},
    {id:'zine',ask:'What are you working on?',reply:()=>'“A zine about campus statues: who they are, what they’re holding and which ones the pigeons prefer. Hollis wins the pigeon vote by a mile.”'},
    {id:'path',ask:'How did you end up here?',reply:()=>'“Two years at Lakeshore Community College first. Smaller classes, a great printmaking teacher and way less debt. Then I transferred. I still pull espresso at the Beanery three mornings a week.”'},
    {id:'legend',ask:'Heard any good campus legends?',when:s=>!has2(s,'dates'),reply:()=>'“The best one: Prof. Hollis supposedly buried a time capsule for the college’s hundredth birthday, and that’s this year! Everybody says it’s under the statue. It’s in my zine; there are copies in the kiosk on Library Hill. The Night Bus goes up there every evening.”'},
@@ -37,6 +38,7 @@ export const PEOPLE:Record<'gus'|'theo'|'rosa',Npc>={
  rosa:{id:'rosa',name:'Rosa Delgado',role:'Facilities electrician · birdwatcher',
   greet:(s,first)=>first?'“Hi there. Rosa, facilities. If a light flickers, a door sticks or a sign goes up where it shouldn’t, that’s me.”':has(s,'note')?'“My bird-walk map is getting a correction, thanks to you.”':'“Hey again. This lamp and I are still negotiating.”',
   topics:[
+   {id:'chesslog',ask:'Could anyone get to the Beanery patio overnight?',when:s=>s.acts.oddities.flags.includes('board')&&!s.acts.oddities.flags.includes('log'),caseTopic:true,effect:s=>flagAct(s,'oddities','log'),notice:'Added to your Oddities notebook: Rosa’s facilities log.',reply:()=>'“Not a chance. I lock the café and its patio at nine and unlock at seven. The log’s clean all month: nobody in overnight.”'},
    {id:'lamp',ask:'What are you fixing?',reply:()=>'“This lamp flickers. Could be the bulb, the photocell or a loose connection. You test one thing, rule it out, test the next. It isn’t glamorous. It’s patient.”'},
    {id:'path',ask:'How did you get into electrical work?',reply:()=>'“An apprenticeship. Four years: paid hours on the job, classes two nights a week. Nobody at my high school mentioned it as an option. My cousin did, and I haven’t looked back.”'},
    {id:'birds',ask:'Seen any good birds today?',reply:()=>'“Cedar waxwings in the ginkgo this morning, little bandits in masks. And the pigeons, of course, who believe they run this quad. They’re not wrong.”'},

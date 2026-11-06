@@ -129,6 +129,9 @@ export function buildLibrary(shared:Shared):Area{
  b.box(2.2,.85,.8,wood,-5.2,.43,-4.1);b.box(2.3,.06,.9,'#7a5236',-5.2,.88,-4.1);b.box(.5,.35,.4,'#efe2c2',-4.6,1.08,-4.15);b.box(.6,.04,.4,'#f3ead3',-5.6,.92,-4.0,{ry:.2});
  sign(s,'ARCHIVE · PLEASE ASK',2,.3,-5.2,2.4,-6.03,{bg:'#5a3a2a',fg:'#f6e7c4',size:80});
  b.box(.9,.8,.7,'#3a3f4a',-7.1,.4,-1.9);b.box(.8,.7,.6,'#5f6b66',-7.15,1.15,-1.9);b.box(.04,.5,.5,mat('#cfe8d0',{emissive:'#9fd8b0',emissiveIntensity:.9}),-6.74,1.2,-1.9,{cast:false});b.box(.3,.3,.08,'#2f2f2f',-6.9,1.6,-1.9);
+ // Campus Time Machine (v0.7): a box of mixed-up objects on the archive desk.
+ b.box(.5,.26,.36,'#9a6b47',-5.95,1.04,-3.95);b.box(.52,.03,.38,'#6b4a33',-5.95,1.18,-3.95);b.box(.08,.12,.08,'#c9a04a',-5.75,1.25,-3.9);b.cyl(.04,.14,'#d9d2bf',-6.1,1.26,-3.95,{rz:1.2});sign(s,'TIME MACHINE · 1926–2026',.5,.08,-5.95,1.05,-3.76,{bg:'#5a3a2a',fg:'#f6e7c4',size:50,border:false});
+ a.targets.push({id:'act:timemachine',label:'Open Ines’s Campus Time Machine box',pos:V(-5.95,1.1,-3.85),reach:2.6});
  a.obstacles.push([-5.2,-4.1,2.3,.9],[-7.1,-1.9,1,.8]);a.targets.push({id:'microfilm',label:'Use the microfilm reader',pos:V(-6.9,1.2,-1.9),reach:2.6});
  const ines=addNpc(a,'ines',person(LOOKS.ines),-5.2,-5,.05);a.targets.push({id:'npc:ines',label:'Talk with Ines',pos:V(-5.2,1.5,-5),reach:3.4});
  {const ib=new Builder(ines.body);ib.box(.02,.3,.02,'#c9a04a',0,1.22,.17);ib.box(.08,.1,.01,'#efe2c2',0,1.06,.18);ib.flush();}

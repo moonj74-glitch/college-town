@@ -1,8 +1,8 @@
-# College Town v0.6 — Levels 1 to 3
+# College Town v0.7 — Levels 1 to 3 and Campus Life
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, and v0.6 polishes all three (clearer next steps, stronger callbacks, one tab at a time).
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), and v0.7 adds Campus Life: ten activities around campus.
 
 ## What's in Level 1
 
@@ -31,6 +31,23 @@ Take the Night Bus from the quad. College Town keeps its own hours, so you can r
 - **Centennial Night:** the Old Quad at night with bunting, string lights, paper lanterns, a stage, fireworks, Dev's pop-up stall, a very serious mallard and all six neighbors in party hats.
 - **Six party keepsakes, two rare,** for eighteen in all.
 - **"The New Capsule"** (optional): Ines is sealing a capsule for 2126. Ask your neighbors what they'd add, write a note about one of your keepsakes (or about the night), and seal it at the stage. You get a group photo for your room and the credits.
+
+## Campus Life (v0.7)
+
+Ten things to try, inside the same town. Each has a full scenario, a result screen and a badge (score 60+); you can replay any of them, and your best result is kept. Each badge unlocks a decoration for Room 2B. The journal's Campus Life tab shows where each one is.
+
+- **Student Commons** (through the gate behind the statue):
+  - **Counselor's Files:** interview students and recommend a pathway: apprenticeship, certificate, transfer, four-year, work first or a planned gap year.
+  - **Bursar's Aid Lab:** sort award letters, read the fine print, compare net prices and explore loan payments. Educational simulation, not financial advice.
+  - **Common Kitchen:** shop on a budget, order the prep safely, cook to a safe temperature and store the leftovers.
+  - **Wellness Center:** plan a week of sleep, study, friends and a midterm, and practice asking for help.
+  - **Courtyard Pop-Ups:** lay out an event on the quad and handle the afternoon's surprises.
+- **Apartment 3B, across the street:** **Real-World Apartment**, three months of rent, bills and surprises.
+- **Hollis Library archive:** **Campus Time Machine**, putting objects in their decades, with documented history labeled apart from College Town's own story.
+- **The quad:**
+  - **Oddities Trail:** a new evidence-board mystery at the Beanery chess table.
+  - **Campus Ecology:** sample plots, run a controlled experiment and draw only the conclusion the data supports.
+- **Room 2B:** **Your Corner**, with a keepsake display shelf, wall paint, earned decorations, room goals and Theo's room tour.
 
 ## Finding your way
 
@@ -65,7 +82,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.6-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.7-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -89,8 +106,9 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 39 state, room, case and lab tests, including fake IndexedDB round trips, v1 migration and injected failures.
+- `npm test`: 55 tests (39 state, room, case and lab tests and 16 Campus Life rule tests), including fake IndexedDB round trips, v1 migration and injected failures.
 - `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
+- `node tests/campus.mjs`: browser checks that play all ten Campus Life activities through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 
@@ -113,5 +131,7 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 - `src/audio.ts`: procedural sound.
 - `src/input.ts`: pointer lock, drag look, keyboard and independent touch pointers.
 - `src/style.css`: responsive interface and touch controls.
+- `src/areas4.ts`: the Student Commons, Apartment 3B, Your Corner's room pieces and the new quad spots (v0.7).
+- `src/acts/`: the ten Campus Life activities (`host.ts` is the shared framework).
 - `ASSET_LEDGER.md`: origin and rights records.
 - `CLAUDE.md`: authoritative current status and deferred scope.

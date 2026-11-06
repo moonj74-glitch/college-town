@@ -1,5 +1,5 @@
 // Level content: areas, findables, decorations, avatar choices and the optional cases.
-export type AreaId='quad'|'lab'|'room'|'hill'|'library'|'party';
+export type AreaId='quad'|'lab'|'room'|'hill'|'library'|'party'|'commons'|'apartment';
 export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  quad:{number:'01',name:'THE OLD QUAD',line:'A little room for curiosity.'},
  lab:{number:'02',name:'THE MAKE LAB',line:'What happens if…?'},
@@ -7,8 +7,10 @@ export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  hill:{number:'04',name:'LIBRARY HILL',line:'Lamps on. Stars out.'},
  library:{number:'05',name:'HOLLIS LIBRARY',line:'Quiet, mostly.'},
  party:{number:'06',name:'CENTENNIAL NIGHT',line:'A hundred years, one evening.'},
+ commons:{number:'07',name:'STUDENT COMMONS',line:'Help, snacks and big decisions.'},
+ apartment:{number:'08',name:'MAPLE ST. · APT 3B',line:'Rent is due on the first.'},
 };
-export const LEVEL_OF:Record<AreaId,1|2|3>={quad:1,lab:1,room:1,hill:2,library:2,party:3};
+export const LEVEL_OF:Record<AreaId,1|2|3>={quad:1,lab:1,room:1,hill:2,library:2,party:3,commons:1,apartment:1};
 
 export interface Findable {id:string;name:string;rare:boolean;area:AreaId;where:string;blurb:string}
 export const FINDABLES:Findable[]=[
@@ -34,7 +36,8 @@ export const FINDABLES:Findable[]=[
 export const FINDABLE_IDS=FINDABLES.map(f=>f.id);
 export const findable=(id:string)=>FINDABLES.find(f=>f.id===id);
 
-export interface Decor {id:string;name:string;layer:'floor'|'object';reward?:boolean}
+// reward: earned by opening the Hollis capsule. unlock: earned by finishing that Campus Life activity.
+export interface Decor {id:string;name:string;layer:'floor'|'object';reward?:boolean;unlock?:ActId}
 export const DECOR:Decor[]=[
  {id:'rug',name:'Striped rug',layer:'floor'},
  {id:'fern',name:'Potted fern',layer:'object'},
@@ -43,9 +46,39 @@ export const DECOR:Decor[]=[
  {id:'beanbag',name:'Beanbag',layer:'object'},
  {id:'side-table',name:'Side table and mug',layer:'object'},
  {id:'lantern',name:'Centennial lantern',layer:'object',reward:true},
+ {id:'career-board',name:'Pathways corkboard',layer:'object',unlock:'counselor'},
+ {id:'piggy-bank',name:'Piggy bank on a stool',layer:'object',unlock:'apartment'},
+ {id:'aid-binder',name:'Shelf of labeled binders',layer:'object',unlock:'aid'},
+ {id:'herb-pot',name:'Kitchen herb pots',layer:'object',unlock:'kitchen'},
+ {id:'yoga-mat',name:'Rolled-out yoga mat',layer:'floor',unlock:'wellness'},
+ {id:'globe',name:'Old library globe',layer:'object',unlock:'timemachine'},
+ {id:'chess-set',name:'Chess table',layer:'object',unlock:'oddities'},
+ {id:'pennant',name:'Pop-up pennant stand',layer:'object',unlock:'popups'},
+ {id:'wildflowers',name:'Pollinator planter',layer:'object',unlock:'ecology'},
 ];
 export const DECOR_IDS=DECOR.map(d=>d.id);
 export const ROOM_CELLS=9;
+// Room 2B wall paints (Your Corner). Index 0 is the original sage.
+export const PAINTS:[string,string][]=[['Sage','#a9bfa8'],['Butter','#e9d39a'],['Lake','#9bb6cf'],['Terracotta','#d49a7a'],['Plum','#b79ab7'],['Chalk','#e8e2d4']];
+
+// Campus Life (v0.7): ten activities around College Town. Each saves plays, a best score (0–100),
+// whether it has been completed, and a few named milestones (flags).
+export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology'] as const;
+export type ActId=typeof ACT_IDS[number];
+export interface ActDef {name:string;place:string;area:AreaId;badge:string;who:string;flags:readonly string[]}
+export const ACTS:Record<ActId,ActDef>={
+ counselor:{name:'Counselor’s Files',place:'the counseling desk in the Student Commons',area:'commons',badge:'Pathfinder',who:'Ms. Adeyemi, the counselor',flags:['f-maya','f-luis','f-jordan','f-ana','f-kwame','f-bea']},
+ apartment:{name:'Real-World Apartment',place:'Apartment 3B on Maple Street, across from the quad',area:'apartment',badge:'Rent Paid',who:'your landlord, Mr. Pruitt',flags:['u-studio','u-shared','u-house','recovered']},
+ aid:{name:'Bursar’s Aid Lab',place:'the bursar’s window in the Student Commons',area:'commons',badge:'Fine Print',who:'the bursar’s office',flags:['sorted','compared','loan']},
+ kitchen:{name:'Common Kitchen',place:'the Common Kitchen in the Student Commons',area:'commons',badge:'Safe & Tasty',who:'Dev, who cooks for a living',flags:['r-stirfry','r-omelet','r-beans']},
+ wellness:{name:'Wellness Center',place:'the Wellness Center in the Student Commons',area:'commons',badge:'Steady Week',who:'the wellness peer educators',flags:['support','planned']},
+ timemachine:{name:'Campus Time Machine',place:'the archive corner of the Hollis Library',area:'library',badge:'Time Traveler',who:'Ines, the archivist',flags:['e1926','e1946','e1962','e1972','e1990','e2026']},
+ oddities:{name:'Oddities Trail',place:'the Beanery tables on the west side of the quad',area:'quad',badge:'Odd Detective',who:'Theo and the chess club',flags:['board','note','receipts','log','theo','hyp','solved']},
+ corner:{name:'Your Corner',place:'the room planner in Room 2B',area:'room',badge:'Homebody',who:'you',flags:['nook','light','path','display','paint']},
+ popups:{name:'Courtyard Pop-Ups',place:'the events office in the Student Commons',area:'commons',badge:'Crowd Pleaser',who:'Dev, Theo and Rosa',flags:['market','showcase','openhouse','stand']},
+ ecology:{name:'Campus Ecology',place:'the field kit by the lawn on the quad',area:'quad',badge:'Field Notes',who:'Rosa, the birdwatcher',flags:['survey','experiment','strip','lights','leaves']},
+};
+export const actDef=(id:ActId)=>ACTS[id];
 
 export const AVATAR={
  skin:['#f3d2b8','#e2b48f','#c98e66','#a86b47','#7d4a30','#5a3424'],
@@ -170,7 +203,7 @@ export function nextHint3(flags:readonly string[]){
  return 'Everything’s ready. Seal the capsule at the stage.';
 }
 // Where a keepsake was found, for callbacks in the room, the capsule and the credits.
-export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party'};
+export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party',commons:'in the Student Commons',apartment:'in your apartment'};
 // What your note in the 2126 capsule is about, or null before you choose.
 // A keepsake's name inside a sentence: only the first letter drops, so “Hollis Society” keeps its capitals.
 export const inSentence=(name:string)=>name.charAt(0).toLowerCase()+name.slice(1);
@@ -193,16 +226,17 @@ export function nextStep(level:1|2|3,c1:readonly string[],c2:readonly string[],c
 }
 // How to get somewhere from where you are: the Night Bus between levels (from outside: the stop is
 // outdoors), a door within one.
-const OUTSIDE:Partial<Record<AreaId,string>>={lab:'the quad',room:'the quad',library:'Library Hill'};
+const OUTSIDE:Partial<Record<AreaId,string>>={lab:'the quad',room:'the quad',library:'Library Hill',commons:'the quad',apartment:'the quad'};
 export function wayTo(from:AreaId,to:AreaId){if(from===to)return '';
  if(LEVEL_OF[from]!==LEVEL_OF[to]){const bus=`take the Night Bus to ${({1:'the Old Quad',2:'Library Hill',3:'Centennial Night'} as const)[LEVEL_OF[to]]}.`;return OUTSIDE[from]?`Head back out to ${OUTSIDE[from]}, then ${bus}`:bus.charAt(0).toUpperCase()+bus.slice(1);}
- return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:''} as Record<AreaId,string>)[to];}
+ return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',commons:'The Student Commons is through the gate behind the statue.',apartment:'Maple Street Apartments are across the street, by the crosswalk on the south side of the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:''} as Record<AreaId,string>)[to];}
 
 export const CREDITS=[
  ['Idea, planning and direction','Jason Moon'],
  ['Level 1 plan, Gus, Theo, Rosa and the goose mystery','Jason Moon’s College Town planning, with ChatGPT'],
  ['Stage 1 prototype (v0.1)','ChatGPT / Codex'],
  ['Building Levels 1–3; Level 2–3 story, Ines, Sam and Dev (v0.2–v0.5)','Claude Code'],
+ ['Campus Life: ten activities, the Student Commons and Apartment 3B (v0.7)','Claude Code, from Jason Moon’s expansion brief'],
  ['Made with','three.js and a great deal of procedural paint'],
  ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Prof. Hollis and Dean'],
 ];

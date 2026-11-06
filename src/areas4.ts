@@ -1,0 +1,140 @@
+// Campus Life (v0.7): the Student Commons, Apartment 3B on Maple Street, and the new spots on the quad
+// (the Commons gate, the crosswalk, the Beanery chess table, the ecology field kit and the pop-up stand).
+import * as T from 'three';
+import { Builder, mat, tex, sign } from './gfx';
+import { person, planter, findableModel, disposeModel } from './models';
+import { PAINTS } from './content';
+import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, type Area, type Rect, type Shared } from './areas';
+import type { Save } from './state';
+
+export const ADEYEMI={skin:'#7d4a30',hair:'#2a1d18',style:'bun',top:'#e9e1cf',coat:'#3f5b8f',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'round'} as const;
+
+function room(s:T.Scene,b:Builder,walls:Builder,w:number,d:number,h:number,floorColor:string,wallColor:string){
+ b.box(w+.4,.1,d+.4,mat('#ffffff',{map:tex.planks(floorColor),outline:false}),0,-.05,0,{tile:3,cast:false});
+ const wall=mat('#ffffff',{map:tex.plaster(wallColor)});
+ for(const [x,z,ww,dd] of [[0,-d/2-.15,w+.4,.3],[0,d/2+.15,w+.4,.3],[-w/2-.15,0,.3,d+.4],[w/2+.15,0,.3,d+.4]] as Rect[])walls.box(ww,h,dd,wall,x,h/2,z,{tile:2.4,cast:false});
+ walls.box(w+.4,.2,d+.4,mat('#ffffff',{map:tex.plaster('#f1e9d8')}),0,h,0,{cast:false});
+ return wall;
+}
+function door(s:T.Scene,b:Builder,z:number,label:string,x=0,tall=3){
+ b.box(1.9*tall/3,tall,.12,'#315b50',x,tall/2,z);b.box(1.2,1,.06,mat('#ffffff',{map:tex.glow('#fff6dc','#f5d9a6'),basic:true}),x,tall-.8,z-.07,{cast:false});b.sphere(.06,'#e2b44c',x+.6,1.1,z-.1);
+ sign(s,label,1.8,.22,x,tall+.2,z-.08,{bg:'#315b50',fg:'#f5e7c3',size:64,ry:Math.PI});
+}
+
+// One big, bright room with five stations around the walls.
+export function buildCommons(_shared:Shared):Area{
+ const a=base('commons','wood'),s=a.scene,b=new Builder(s),walls=new Builder(s);
+ a.bounds=[-7.4,7.4,-4.4,4.4];a.spawns={quad:[0,3.7,0]};interiorLights(s,[4,10,-14],'#fff3e2','#8f8270');
+ room(s,b,walls,15.2,9.2,4.2,'#c49a6c','#efe4cc');
+ for(let x=-6;x<=6;x+=3)b.box(.25,.3,9,'#6b4a33',x,3.95,0,{cast:false});
+ for(const x of [-4.2,0,4.2]){windowGlow(b,x,2.4,-4.73,2.2,2.2);b.box(2.4,.12,.3,'#efe1be',x,1.25,-4.6);lightShaft(s,x+.3,-3,2,3.2);}
+ door(s,b,4.72,'EXIT · BACK TO THE QUAD');a.targets.push({id:'door:quad',label:'Back to the quad',pos:V(0,1.4,4.4),reach:2.4});
+ sign(s,'STUDENT COMMONS · EST. 1926',3.6,.42,0,3.55,-4.72,{bg:'#315b50',fg:'#f5e7c3',size:78});
+ // Counseling desk (west).
+ b.box(2.2,.08,1,'#b98e62',-5.6,.9,-1.6);b.box(2.1,.86,.9,'#8a5f40',-5.6,.45,-1.6);b.box(.5,.35,.04,mat('#9ad1c9',{emissive:'#5fb3a3',emissiveIntensity:.5}),-6,1.15,-1.9);
+ for(let i=0;i<5;i++)b.box(.3,.04,.22,['#e9c46a','#c98bc2','#9ac6c5','#e6a07a','#9bbf8a'][i],-5.2,.96+i*.045,-1.5,{ry:i*.15});
+ b.box(.06,1.6,2.4,'#c9a46a',-7.42,2,-1.6);for(let i=0;i<8;i++)b.box(.03,.3,.24,['#fff3c8','#d9ecf2','#f6d5c8','#e8f0d4'][i%4],-7.38,1.5+(i%2)*.55,-2.5+Math.floor(i/2)*.5);
+ sign(s,'COUNSELING\nCareers & pathways',1.6,.6,-7.38,3,-1.6,{bg:'#3f5b8f',fg:'#f6e7c4',size:72,ry:Math.PI/2});
+ const ade=addNpc(a,'adeyemi',person(ADEYEMI),-6.5,-1.6,Math.PI/2);blobShadow(s,-6.5,-1.6,.4);a.obstacles.push([-5.6,-1.6,2.3,1.1],[-6.5,-1.6,.6,.6]);
+ a.targets.push({id:'act:counselor',label:'Open the Counselor’s Files',pos:V(-5.6,1.3,-1.6),reach:2.6});
+ // Bursar's window (north, left).
+ b.box(2.6,1.05,.7,'#6f8d80',-1.8,.52,-4.1);b.box(2.7,.06,.8,'#e9e1cf',-1.8,1.07,-4.1);b.box(2.4,1.2,.04,mat('#cfe6e6',{transparent:true,opacity:.5}),-1.8,1.7,-4.4,{cast:false});
+ sign(s,'BURSAR · FINANCIAL AID',2.4,.32,-1.8,2.55,-4.42,{bg:'#2f453d',fg:'#f5e7c3',size:74});sign(s,'Ask about grants first.',1.2,.16,-1.8,1.25,-3.7,{bg:'#efe1be',fg:'#315549',size:60,ry:0});
+ a.obstacles.push([-1.8,-4.1,2.8,.9]);a.targets.push({id:'act:aid',label:'Visit the Bursar’s Aid Lab',pos:V(-1.8,1.3,-3.8),reach:2.6});
+ // Wellness Center (north, right): a quiet corner.
+ b.box(3,.02,2.2,mat('#ffffff',{map:tex.stripes('#9bbf8a','#eef0e4',6),outline:false}),3.6,.01,-3.2,{cast:false});
+ for(const x of [2.7,4.5]){b.blob(.42,'#c98bc2',x,.3,-3.4,{scale:[1,.6,1]});}b.cyl(.18,.35,'#b7714a',5.6,.17,-3.9);for(let i=0;i<7;i++){const q=i/7*Math.PI*2;b.cone(.06,.5,'#5f8a4f',5.6+Math.cos(q)*.1,.6,-3.9+Math.sin(q)*.1,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}
+ sign(s,'WELLNESS CENTER\nRest · Move · Talk',2,.6,3.6,2.6,-4.72,{bg:'#6f8d80',fg:'#f6f1e2',size:72});
+ a.obstacles.push([2.7,-3.4,.9,.9],[4.5,-3.4,.9,.9]);a.targets.push({id:'act:wellness',label:'Step into the Wellness Center',pos:V(3.6,1.2,-3.3),reach:2.8});
+ // Common Kitchen (east).
+ b.box(.8,.92,3.6,'#e9e1cf',6.95,.46,-.4);b.box(.86,.06,3.7,'#6f8d80',6.95,.95,-.4);b.box(.7,.04,.5,'#2f2f2f',6.95,.99,-1.4);for(const z of [-1.55,-1.25])b.cyl(.09,.01,'#c6683f',6.95,1.02,z);
+ b.box(.4,.15,.5,'#9aa3a0',6.95,1.0,.4);b.box(.8,1.9,.8,'#dfe3e0',6.95,.95,1.9);b.box(.02,1.7,.02,'#9aa3a0',6.54,1,1.65);
+ for(let i=0;i<4;i++)b.cyl(.07,.18,['#c6683f','#e9c46a','#9bbf8a','#c98bc2'][i],7.1,1.82,-1.6+i*.35);b.box(.3,.04,3.4,'#8a5f40',7.15,1.7,-.4);
+ sign(s,'COMMON KITCHEN',2.2,.34,7.38,2.6,-.4,{bg:'#c6683f',fg:'#fff4dc',size:76,ry:-Math.PI/2});
+ a.obstacles.push([6.95,-.4,.9,3.7],[6.95,1.9,.9,.9]);a.targets.push({id:'act:kitchen',label:'Cook in the Common Kitchen',pos:V(6.8,1.2,-.4),reach:2.6});
+ // Events office board (south-east) for Courtyard Pop-Ups.
+ b.box(2.4,1.5,.06,'#c9a46a',4.8,1.8,4.55);for(let i=0;i<6;i++)b.box(.45,.55,.02,['#fff3c8','#f6d5c8','#d9ecf2','#e8f0d4','#e9c46a','#c98bc2'][i],4+(i%3)*.75,1.5+Math.floor(i/3)*.65,4.5,{rz:(i%2?.05:-.06)});
+ sign(s,'EVENTS OFFICE · COURTYARD POP-UPS',2.6,.28,4.8,2.75,4.5,{bg:'#3f5b8f',fg:'#f6e7c4',size:64,ry:Math.PI});
+ b.box(1.6,.08,.8,'#b98e62',4.8,.85,3.6);b.box(1.5,.82,.7,'#8a5f40',4.8,.42,3.6);a.obstacles.push([4.8,3.6,1.7,.9]);
+ a.targets.push({id:'act:popups',label:'Plan a Courtyard Pop-Up',pos:V(4.8,1.4,4),reach:2.6});
+ // Campus Life board by the door (south-west).
+ b.box(2,1.4,.06,'#2f453d',-4.6,1.8,4.55);sign(s,'CAMPUS LIFE\nTen things to try.\nNone of them are graded.',1.8,1.1,-4.6,1.8,4.5,{bg:'#2f453d',fg:'#eef0e4',size:70,ry:Math.PI});
+ a.targets.push({id:'campusboard',label:'Read the Campus Life board',pos:V(-4.6,1.6,4.3),reach:2.6});
+ // Middle: tables, a couch and lamps.
+ for(const [x,z] of [[-2.4,.6],[1.6,1.2]]){b.cyl(.6,.05,'#e9e1cf',x,.76,z,{},.6,18);b.cyl(.05,.74,'#2f453d',x,.37,z);for(const d of [-.85,.85]){b.box(.42,.05,.42,'#2f6e5c',x+d,.45,z);b.box(.05,.5,.42,'#2f6e5c',x+d+(d>0?.2:-.2),.72,z);}a.circles.push([x,z,.75]);}
+ b.box(2.2,.45,.9,'#c6683f',-2,.23,3.2);b.box(2.2,.5,.2,'#c6683f',-2,.6,3.6);a.obstacles.push([-2,3.3,2.3,1]);
+ for(const x of [-3,3]){b.cyl(.01,.9,'#2f2f2f',x,3.85,0);b.cone(.32,.25,'#2f453d',x,3.3,0,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.4,outline:false}),x,3.18,0,{cast:false});}
+ b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
+ void ade;a.update=(_dt,t,cam,reduced)=>npcHeads(a.npcs,cam,t,reduced);
+ return a;
+}
+
+// A small first apartment: kitchenette, couch, a table with this month's bills.
+export function buildApartment(_shared:Shared):Area{
+ const a=base('apartment','wood'),s=a.scene,b=new Builder(s),walls=new Builder(s);
+ a.bounds=[-3.15,3.15,-2.45,2.45];a.spawns={quad:[1.6,2,0]};interiorLights(s,[-2,9,-12],'#fff0dc','#8a7a66');
+ room(s,b,walls,6.6,5.2,2.9,'#a7825e','#e6dcc4');
+ windowGlow(b,-.6,1.7,-2.73,1.6,1.3);b.box(1.8,.08,.12,'#f4eee0',-.6,2.4,-2.66);lightShaft(s,-.6,-1.4,1.4,2.4);
+ door(s,b,2.72,'MAPLE ST. · TO THE QUAD',1.6,2.3);a.targets.push({id:'door:quad',label:'Back across the street to the quad',pos:V(1.6,1.3,2.5),reach:2.2});
+ // Kitchenette.
+ b.box(2.2,.9,.6,'#e9e1cf',-2.1,.45,-2.1);b.box(2.25,.05,.65,'#6f8d80',-2.1,.92,-2.1);b.box(.5,.03,.4,'#2f2f2f',-2.6,.96,-2.1);b.box(.6,1.6,.6,'#dfe3e0',-2.85,.8,-1.2);a.obstacles.push([-2.1,-2.1,2.3,.7],[-2.85,-1.2,.7,.7]);
+ // Couch and bed.
+ b.box(1.8,.42,.8,'#3f5b8f',2.3,.21,-1.9);b.box(1.8,.45,.2,'#3f5b8f',2.3,.6,-2.25);a.obstacles.push([2.3,-1.9,1.9,.9]);
+ b.box(1.1,.35,2,'#9a6b47',-2.5,.18,1.3);b.box(1,.15,1.9,'#f3ecdc',-2.5,.42,1.3);b.box(1,.1,1.2,'#c6683f',-2.5,.52,1.6);a.obstacles.push([-2.5,1.3,1.2,2.1]);
+ // Table with bills.
+ b.cyl(.5,.05,'#b98e62',.3,.74,-.2,{},.5,16);b.cyl(.05,.72,'#6b4a33',.3,.36,-.2);for(let i=0;i<4;i++)b.box(.22,.005,.3,['#fff8e3','#f6d5c8','#e8f0d4','#fff3c8'][i],.15+i*.1,.78+i*.003,-.2,{ry:i*.4-.6});
+ for(const d of [-.75,.75]){b.box(.4,.05,.4,'#2f6e5c',.3+d,.45,-.2);}a.circles.push([.3,-.2,.65]);
+ sign(s,'RENT DUE ON THE 1ST\n— Mgmt.',.9,.4,-2.9,1.6,.2,{bg:'#fff8e3',fg:'#7a3a2a',size:70,ry:Math.PI/2,border:false});
+ a.targets.push({id:'act:apartment',label:'Sit down with this month’s bills',pos:V(.3,1,-.2),reach:2.4});
+ b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
+ return a;
+}
+
+// Additions to the quad. Returns a sync function for the pieces that appear as you play.
+export function campusQuad(a:Area,s:T.Scene,b:Builder,night:boolean){
+ // The gate between the Make Lab and Halvard Hall leads to the Student Commons.
+ sign(s,night?'STUDENT COMMONS · closed for the party':'STUDENT COMMONS →',2.8,.32,.5,2.25,-8.06,{bg:'#315b50',fg:'#f5e7c3',size:70});
+ a.targets.push(night?{id:'closed-commons',label:'The Student Commons',pos:V(.5,1.2,-7.8),reach:2.6}:{id:'door:commons',label:'Go through to the Student Commons',pos:V(.5,1.2,-7.8),reach:2.6});
+ if(!night){a.spawns.commons=[.5,-6.4,Math.PI];a.spawns.apartment=[-6,12,0];}
+ // Crosswalk to Maple Street Apartments.
+ b.cyl(.05,2.6,'#31564d',-6,1.3,13.45);sign(s,'MAPLE ST. APARTMENTS\nacross the street',1.4,.5,-6,2.35,13.4,{bg:'#efe1be',fg:'#315549',size:66,ry:Math.PI});
+ for(let i=0;i<6;i++)b.box(.5,.02,3.2,'#f3efe2',-7.5+i*.6,.01,16.2,{cast:false});
+ if(!night)a.targets.push({id:'door:apartment',label:'Cross to your apartment on Maple Street',pos:V(-6,1.2,13.2),reach:2.4});
+ // The Beanery chess table (Oddities Trail).
+ b.box(.4,.02,.4,mat('#ffffff',{map:tex.stripes('#2f2f2f','#f3ead3',8),outline:false}),-13.2,.8,1.3,{cast:false});
+ for(const [dx,dz,c] of [[-.1,-.12,'#f3ead3'],[.06,-.05,'#f3ead3'],[-.04,.1,'#2f2f2f'],[.12,.12,'#2f2f2f'],[.1,-.14,'#f3ead3']] as [number,number,string][])b.cyl(.018,.06,c,-13.2+dx,.84,1.3+dz);
+ b.box(.06,.004,.08,'#fff8e3',-12.85,.785,1.55,{ry:.4,cast:false});
+ if(!night){a.targets.push({id:'act:oddities',label:'Look at the chess game',pos:V(-13.2,.9,1.3),reach:2.4});
+  a.targets.push({id:'odd:receipts',label:'Ask at the Beanery counter',pos:V(-15.5,1.4,2.8),reach:2.6});}
+ // Ecology field kit by the ginkgo.
+ b.box(.8,.06,.5,'#b98e62',-10.6,.7,9.2);for(const [dx,dz] of [[-.35,-.2],[.35,-.2],[-.35,.2],[.35,.2]])b.box(.04,.68,.04,'#6b4a33',-10.6+dx,.34,9.2+dz);
+ b.box(.3,.02,.4,'#fff8e3',-10.75,.74,9.2,{ry:.2});b.box(.25,.25,.25,mat('#ffffff',{map:tex.stripes('#e9e1cf','#c9c4b6',4),outline:false}),-10.35,.86,9.2);b.cyl(.01,.8,'#6b4a33',-10.2,.9,9.45,{rz:.6});
+ sign(s,'FIELD KIT · CAMPUS ECOLOGY',1,.16,-10.6,.62,8.94,{bg:'#5f8a4f',fg:'#f6f1e2',size:54});a.obstacles.push([-10.6,9.2,.9,.6]);
+ if(!night)a.targets.push({id:'act:ecology',label:'Open the ecology field kit',pos:V(-10.6,.9,9.2),reach:2.4});
+ // Things that appear: a pollinator strip and a pop-up stand.
+ const strip=new T.Group();strip.name='pollinator-strip';strip.visible=false;s.add(strip);{const sb=new Builder(strip);sb.box(3.4,.06,.9,mat('#ffffff',{map:tex.grass('#7f9a5c'),outline:false}),-8.6,.02,11.6,{cast:false});
+  for(let i=0;i<26;i++){const x=-10.1+(i*.13)%3,z=11.25+(i*.37)%.7;sb.cyl(.008,.25,'#5f8a4f',x,.15,z,{cast:false});sb.sphere(.04,['#f0c75e','#c98bc2','#f6f1e2','#e6a07a'][i%4],x,.28,z,{cast:false},[6,4]);}
+  sign(strip,'NO-MOW POLLINATOR STRIP',1.1,.15,-8.6,.4,11.1,{bg:'#5f8a4f',fg:'#f6f1e2',size:50});sb.flush();}
+ const stand=new T.Group();stand.name='popup-stand';stand.visible=false;s.add(stand);{const pb=new Builder(stand);pb.box(1.8,.9,.7,'#3f5b8f',5.2,.45,9.2);pb.box(1.9,.06,.8,'#e9e1cf',5.2,.92,9.2);for(const dx of [-.85,.85])pb.cyl(.03,2.1,'#2f453d',5.2+dx,1.05,8.9);
+  pb.cone(1.3,.45,mat('#ffffff',{map:tex.stripes('#e9c46a','#f3ead3',8)}),5.2,2.3,9.1,{},4);for(let i=0;i<5;i++)pb.box(.2,.25,.02,['#c6683f','#e9c46a','#2f6e5c','#c98bc2','#3f5b8f'][i],4.5+i*.35,1.75,8.88,{rz:Math.PI});
+  sign(stand,'POP-UP TODAY · all welcome',1.6,.22,5.2,.6,8.84,{bg:'#e9c46a',fg:'#315549',size:56,ry:Math.PI});pb.flush();}
+ const standRect:Rect=[5.2,9.2,1.9,.8];
+ planter(b,-8.6,12.6,1.2);
+ let k='';
+ return (save:Save)=>{const sk=String(!night&&save.acts.ecology.flags.includes('strip'))+String(!night&&save.acts.popups.flags.includes('stand'));if(sk===k)return false;k=sk;
+  strip.visible=!night&&save.acts.ecology.flags.includes('strip');const on=!night&&save.acts.popups.flags.includes('stand');stand.visible=on;
+  const i=a.obstacles.indexOf(standRect);if(on&&i<0)a.obstacles.push(standRect);if(!on&&i>=0)a.obstacles.splice(i,1);return true;};
+}
+
+// Room 2B (Your Corner): a paint panel over the window wall and a keepsake display shelf by the door.
+export function roomCorner(a:Area,s:T.Scene,b:Builder){
+ const paint=new T.Mesh(new T.PlaneGeometry(6,3),mat('#ffffff'));paint.position.set(0,1.5,-2.497);paint.visible=false;paint.name='paint-wall';s.add(paint);
+ b.box(1.3,.05,.26,'#8a5f40',-1.2,1.3,2.37);for(const x of [-1.8,-.6])b.box(.04,.2,.2,'#6b4a33',x,1.2,2.42);
+ sign(s,'ON DISPLAY',.5,.08,-1.2,1.23,2.245,{bg:'#efe1be',fg:'#315549',size:46,border:false,ry:Math.PI});
+ const shelf=new T.Group();shelf.name='display-shelf';s.add(shelf);
+ let key='';
+ return (save:Save)=>{const k=JSON.stringify(save.corner);if(k===key)return false;key=k;
+  const w=save.corner.wall;paint.visible=w>0;if(w>0)paint.material=mat('#ffffff',{map:tex.plaster(PAINTS[w][1]),outline:false});
+  disposeModel(shelf);save.corner.display.forEach((id,i)=>{const m=findableModel(id);m.scale.setScalar(id==='quad-rubber-duck'?.45:id==='party-hat'?1.1:1.7);m.position.set(-1.6+i*.4,1.34,2.36);m.rotation.y=Math.PI;shelf.add(m);});
+  return true;};
+}

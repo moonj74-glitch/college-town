@@ -1,8 +1,9 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
 import { person, duck, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
-import { FINDABLES, type AreaId } from './content';
+import { DECOR, FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
+import { campusQuad, roomCorner } from './areas4';
 
 export type Rect=[number,number,number,number];
 export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean;object?:T.Object3D}
@@ -149,7 +150,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  // Distant hills and town haze, beyond walking range.
  for(let i=0;i<22;i++){const ang=i/22*Math.PI*2,r=70+(i*13%20),h=8+(i*29%14);if(Math.abs(Math.sin(ang))<.25&&Math.cos(ang)>0)continue;b.box(8+(i%3)*3,h,6,mat('#b9b6c6',{outline:false}),Math.sin(ang)*r,h/2-1,Math.cos(ang)*r,{ry:ang,cast:false,receive:false});}
  for(let i=0;i<7;i++){const ang=i/7*Math.PI*2+.3;b.sphere(30,mat('#a3b48d',{outline:false}),Math.sin(ang)*105,-14,Math.cos(ang)*105,{scale:[1.6,.7,1],cast:false,receive:false},[12,8]);}
- b.flush();
+ const campusSync=campusQuad(a,s,b,!!night);b.flush();
  const bus=nightBus(!!night);bus.position.set(9,0,16);s.add(bus);
  const birds=(night?[]:[0,1,2]).map(i=>{const g=new T.Group(),bb=new Builder(g);for(const side of [-1,1])bb.box(.9,.05,.25,'#3a3f4a',side*.42,0,0,{rz:side*.35,cast:false});bb.flush();g.position.set(0,22+i*1.5,0);s.add(g);return g;});
  // Falling leaves near the trees.
@@ -169,7 +170,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  const ladder=new Builder(s);for(const dx of [-.25,.25])ladder.box(.05,1.6,.06,'#c9c4b6',-6.8+dx,.8,6.6,{rx:.12});for(let y=.35;y<1.6;y+=.4)ladder.box(.55,.04,.12,'#c9c4b6',-6.8,y,6.6-y*.1);ladder.box(.5,.25,.3,'#c6683f',-5.6,.12,5.7);ladder.flush();a.obstacles.push([-6.8,6.6,.8,.5],[-5.6,5.7,.6,.4]);
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);}
  let shelfKey='?';
- a.sync=(save)=>{let changed=false;
+ a.sync=(save)=>{let changed=campusSync(save);
   for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
   const key=save.displayed??'';if(key!==shelfKey){shelfKey=key;disposeModel(shelfSlot);if(key){const m=findableModel(key);m.scale.setScalar(key==='quad-rubber-duck'?1:2.2);shelfSlot.add(m);}changed=true;}
   const g=!save.case.includes('sample');if(goose.visible!==g){goose.visible=g;changed=true;}
@@ -281,15 +282,17 @@ export function buildRoom(_shared:Shared):Area{
  b.box(.95,2.15,.08,'#9a6b47',1.5,1.08,2.48);b.sphere(.04,'#e2b44c',1.1,1.05,2.42);sign(s,'2B',.25,.18,1.5,1.85,2.43,{bg:'#efe1be',fg:'#315549',size:110,ry:Math.PI});
  a.targets.push({id:'door:quad',label:'Back to the quad',pos:V(1.5,1.3,2.35),reach:2.2});
  a.targets.push({id:'window',label:'Look out the window',pos:V(0,1.65,-2.4),reach:2.4});
+ const cornerSync=roomCorner(a,s,b);
  b.flush();walls.flush();
  const photoCanvas=document.createElement('canvas');photoCanvas.width=640;photoCanvas.height=360;const photoTex=new T.CanvasTexture(photoCanvas);photoTex.colorSpace=T.SRGBColorSpace;
  const photo=new T.Group();photo.name='group-photo';photo.position.set(-2.97,1.95,.1);photo.rotation.y=Math.PI/2;photo.visible=false;s.add(photo);a.targets.push({id:'photo',label:'Look at the group photo',pos:V(-2.95,1.95,.1),reach:2.6,enabled:()=>photo.visible});{const pb=new Builder(photo);pb.box(1.06,.62,.04,'#3a2a1f',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.96,.54),mat('#ffffff',{map:photoTex,basic:true}));pm.position.z=.025;photo.add(pm);}
  const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='',photoKey='';
  a.sync=(save)=>{let changed=false;
-  const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(p.id!=='rug')a.circles.push([x,z,.36]);}changed=true;}
+  const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(DECOR.find(d=>d.id===p.id)?.layer!=='floor')a.circles.push([x,z,.36]);}changed=true;}
   const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.36:id==='party-hat'?.9:1.4;m.scale.setScalar(big);m.position.set(-2.27+(i%6)*.21,[1.18,1.58,1.98][Math.floor(i/6)]??1.98,-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip','centennial-button','confetti-star','ticket-1926'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
   const sealed=save.case3.includes('sealed'),pk=sealed?JSON.stringify(save.avatar):'';if(pk!==photoKey){photoKey=pk;if(photo.visible!==sealed){photo.visible=sealed;changed=true;}if(sealed){const tk=++photoToken;drawSVG(photoCanvas,groupFn(save),()=>tk===photoToken).then(()=>{photoTex.needsUpdate=true;});}}
+  if(cornerSync(save))changed=true;
   const mk=JSON.stringify(save.avatar);if(mk!==mirrorKey){mirrorKey=mk;drawMirror(mirrorCanvas,save).then(()=>{mirrorTex.needsUpdate=true;});}
   return changed;};
  a.update=()=>{};

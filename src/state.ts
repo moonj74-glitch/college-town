@@ -1,12 +1,15 @@
-import {AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLES,FINDABLE_IDS,LEVEL_OF,NPCS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type AreaId,type HairStyle,type GlassesStyle} from './content';
+import {ACTS,ACT_IDS,AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLES,FINDABLE_IDS,LEVEL_OF,NPCS,PAINTS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type ActId,type AreaId,type HairStyle,type GlassesStyle} from './content';
 export const DUCK_ID='quad-rubber-duck';
 export const PRINT_ID='blue-duck-print';
 export interface Settings {fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number;volume:number}
 export interface Placement {id:string;cell:number;rot:number}
 export interface Avatar {skin:number;hair:HairStyle;hairColor:number;top:number;glasses:GlassesStyle}
-export interface Save {schemaVersion:4; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; case3:string[]; talked:string[]}
+// Campus Life progress for one activity: times played, best score (0–100), finished, milestones.
+export interface ActState {plays:number;best:number;done:boolean;flags:string[]}
+export interface Save {schemaVersion:5; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; case3:string[]; talked:string[]; acts:Record<ActId,ActState>; corner:{wall:number;display:string[]}}
 interface SaveV1 {schemaVersion:1; player:{x:number;z:number;yaw:number;pitch:number}; settings:Omit<Settings,'volume'>; items:string[]; displayed:string|null}
-export const fresh=():Save=>({schemaVersion:4,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],case3:[],talked:[]});
+export const freshActs=()=>Object.fromEntries(ACT_IDS.map(id=>[id,{plays:0,best:0,done:false,flags:[]}])) as unknown as Record<ActId,ActState>;
+export const fresh=():Save=>({schemaVersion:5,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],case3:[],talked:[],acts:freshActs(),corner:{wall:0,display:[]}});
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(o:Record<string,unknown>,k:string[])=>Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
 const num=(v:unknown,a:number,b:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
@@ -28,13 +31,15 @@ function validateV1(v:Record<string,unknown>):SaveV1{
 export function migrate(v:SaveV1):Save{const s=fresh();return {...s,player:{area:'quad',...v.player},settings:{...v.settings,volume:s.settings.volume},items:[...v.items],displayed:v.displayed};}
 const V2_KEYS=['schemaVersion','player','settings','items','displayed','avatar','room','case','talked'];
 export function validate(v:unknown):Save {
- if(!obj(v)||![1,2,3,4].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 4.');
+ if(!obj(v)||![1,2,3,4,5].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 5.');
  if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
  // Version 2 (v0.2) is version 3 without Level 2 case notes.
  if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLES.filter(f=>LEVEL_OF[f.area]===1).map(f=>f.id))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
  // Version 3 (v0.3–v0.4) is version 4 without Level 3 notes.
  if(obj(v)&&v.schemaVersion===3){if(!keys(v,[...V2_KEYS,'case2'])||(v.player as {area?:string})?.area==='party'||(Array.isArray(v.items)&&v.items.some((i:unknown)=>!FINDABLES.some(f=>f.id===i&&LEVEL_OF[f.area]<=2))))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:4,case3:[]};}
- if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3']))throw Error('Unsupported or malformed backup.');
+ // Version 4 (v0.5–v0.6) is version 5 without Campus Life progress or Your Corner choices.
+ if(obj(v)&&v.schemaVersion===4){if(!keys(v,[...V2_KEYS,'case2','case3'])||['commons','apartment'].includes((v.player as {area?:string})?.area??'')||(obj(v.room)&&JSON.stringify(v.room.placed).match(/"id":"(career-board|piggy-bank|aid-binder|herb-pot|yoga-mat|globe|chess-set|pennant|wildflowers)"/)))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:5,acts:freshActs(),corner:{wall:0,display:[]}};}
+ if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3','acts','corner']))throw Error('Unsupported or malformed backup.');
  const p=v.player;
  if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!Object.hasOwn(AREAS,p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
  checkSettings(v.settings,true);
@@ -50,12 +55,17 @@ export function validate(v:unknown):Save {
  if(!list(v.talked,NPCS,NPCS.length))throw Error('Backup contains invalid conversation data.');
  const r=v.room;
  if(!obj(r)||!keys(r,['placed','printHung'])||typeof r.printHung!=='boolean'||(r.printHung&&!c.includes('solved'))||!Array.isArray(r.placed)||r.placed.length>DECOR.length)throw Error('Backup contains an invalid room.');
+ const acts=v.acts as Record<string,Record<string,unknown>>;
+ if(!obj(acts)||!keys(acts,[...ACT_IDS]))throw Error('Backup contains invalid Campus Life progress.');
+ for(const id of ACT_IDS){const x=acts[id];if(!obj(x)||!keys(x,['plays','best','done','flags'])||!int(x.plays,0,1e6)||!int(x.best,0,100)||typeof x.done!=='boolean'||!list(x.flags,ACTS[id].flags,ACTS[id].flags.length)||(x.done&&(x.plays as number)<1))throw Error('Backup contains invalid Campus Life progress.');}
+ const k=v.corner;
+ if(!obj(k)||!keys(k,['wall','display'])||!int(k.wall,0,PAINTS.length-1)||!list(k.display,items,3))throw Error('Backup contains an invalid room.');
  const used=new Set<string>();
  for(const x of r.placed){
   if(!obj(x)||!keys(x,['id','cell','rot'])||typeof x.id!=='string'||!DECOR_IDS.includes(x.id)||!int(x.cell,0,ROOM_CELLS-1)||!int(x.rot,0,3))throw Error('Backup contains an invalid room.');
   const layer=DECOR.find(d=>d.id===x.id)!.layer,slot=`${layer}:${x.cell}`;
   if(used.has(x.id)||used.has(slot))throw Error('Backup contains overlapping room decorations.');
-  if(DECOR.find(d=>d.id===x.id)!.reward&&!c2.includes('solved'))throw Error('Backup contains a decoration that has not been earned.');
+  const dd=DECOR.find(d=>d.id===x.id)!;if((dd.reward&&!c2.includes('solved'))||(dd.unlock&&!(acts[dd.unlock]?.done)))throw Error('Backup contains a decoration that has not been earned.');
   used.add(x.id);used.add(slot);
  }
  return structuredClone(v) as unknown as Save;
@@ -67,10 +77,21 @@ export function flag2(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case2.
 export function flag3(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case3.includes(x));return add.length?{...s,case3:[...s.case3,...add]}:s;}
 export function chooseItem(s:Save,id:string):Save{if(!s.case3.includes('started')||s.case3.includes('sealed')||(id!=='note'&&!s.items.includes(id)))return s;return {...s,case3:[...s.case3.filter(f=>!f.startsWith('item:')),'item:'+id]};}
 export { chosenItem };
+// Campus Life: a finished round counts as a play; the best score is kept; passing marks it done.
+export function finishAct(s:Save,id:ActId,score:number,pass=60,flags:string[]=[]):Save{const a=s.acts[id],sc=Math.max(0,Math.min(100,Math.round(score)));
+ const f=[...a.flags,...flags.filter(x=>ACTS[id].flags.includes(x)&&!a.flags.includes(x))];
+ return {...s,acts:{...s.acts,[id]:{plays:Math.min(1e6,a.plays+1),best:Math.max(a.best,sc),done:a.done||sc>=pass,flags:f}}};}
+export function flagAct(s:Save,id:ActId,...flags:string[]):Save{const a=s.acts[id],add=flags.filter(x=>ACTS[id].flags.includes(x)&&!a.flags.includes(x));return add.length?{...s,acts:{...s.acts,[id]:{...a,flags:[...a.flags,...add]}}}:s;}
+export const actsDone=(s:Save)=>ACT_IDS.filter(id=>s.acts[id].done).length;
 export function met(s:Save,npc:string):Save{return s.talked.includes(npc)?s:{...s,talked:[...s.talked,npc]};}
 // Moving a decoration onto an occupied slot of the same layer swaps it out to storage.
+// A decoration you can use: starters always; the lantern after the Hollis capsule; Campus Life ones once that activity is done.
+export function earned(s:Save,id:string){const d=DECOR.find(x=>x.id===id);return !!d&&(!d.reward||s.case2.includes('solved'))&&(!d.unlock||s.acts[d.unlock].done);}
+// Your Corner: up to three keepsakes you own on the display shelf, and a wall paint.
+export function toggleDisplay(s:Save,id:string):Save{const d=s.corner.display;if(d.includes(id))return {...s,corner:{...s.corner,display:d.filter(x=>x!==id)}};if(!s.items.includes(id)||d.length>=3)return s;return {...s,corner:{...s.corner,display:[...d,id]}};}
+export function paint(s:Save,i:number):Save{return Number.isInteger(i)&&i>=0&&i<PAINTS.length?{...s,corner:{...s.corner,wall:i}}:s;}
 export function place(s:Save,id:string,cell:number,rot=0):Save{
- const d=DECOR.find(d=>d.id===id),layer=d?.layer;if(!layer||(d!.reward&&!s.case2.includes('solved')))return s;const r=((rot%4)+4)%4,cur=s.room.placed.find(p=>p.id===id);
+ const d=DECOR.find(d=>d.id===id),layer=d?.layer;if(!layer||!earned(s,id))return s;const r=((rot%4)+4)%4,cur=s.room.placed.find(p=>p.id===id);
  if(cur&&cur.cell===cell&&cur.rot===r)return s;
  const placed=s.room.placed.filter(p=>p.id===id||!(p.cell===cell&&DECOR.find(d=>d.id===p.id)!.layer===layer)).map(p=>p.id===id?{id,cell,rot:r}:p);
  return {...s,room:{...s.room,placed:cur?placed:[...placed,{id,cell,rot:r}]}};
