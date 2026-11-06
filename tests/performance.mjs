@@ -3,7 +3,7 @@ import {chromium} from '@playwright/test';
 import fs from 'node:fs';
 const server=await preview({preview:{host:'127.0.0.1',port:5175}});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:process.env.CHROMIUM_ARGS?JSON.parse(process.env.CHROMIUM_ARGS):['--no-sandbox','--enable-unsafe-swiftshader']});
-const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));await page.goto('http://127.0.0.1:5175');await page.click('#enter');await page.waitForTimeout(1000);
+const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));await page.goto('http://127.0.0.1:5175');await page.click('#enter');await page.waitForTimeout(600);if(await page.$('#start-play'))await page.click('#start-play');await page.waitForTimeout(400);
 const env=await page.evaluate(()=>{const c=document.querySelector('canvas'),gl=c.getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');return {userAgent:navigator.userAgent,viewport:[innerWidth,innerHeight],renderSize:[c.width,c.height],renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unavailable',testHooksPresent:'__CT' in window};});
 await page.evaluate(()=>{window.__perf={frames:[],last:performance.now(),start:performance.now()};function sample(t){const p=window.__perf;p.frames.push(t-p.last);p.last=t;p.id=requestAnimationFrame(sample)}window.__perf.id=requestAnimationFrame(sample)});
 const start=Date.now();let rounds=0;

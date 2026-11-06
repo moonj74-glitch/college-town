@@ -11,7 +11,7 @@ import { portraitSVG,groupPhotoSVG,type Face } from './portrait';
 import { setPortrait,setGroupPhoto,LOOKS } from './areas';
 import { Sound } from './audio';
 
-const VERSION='v0.7';
+const VERSION='v0.8';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const esc=(t:string)=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College Town"></canvas>
@@ -27,6 +27,8 @@ setPortrait(s=>portraitSVG(s.avatar,220));
 const groupPhoto=(s:Save,width=640)=>{const you:Face={skin:AVATAR.skin[s.avatar.skin],hair:AVATAR.hairColor[s.avatar.hairColor],style:s.avatar.hair,top:AVATAR.top[s.avatar.top],glasses:s.avatar.glasses};const faces:Face[]=(['gus','theo','rosa','ines','sam','dev'] as const).map(id=>{const l=LOOKS[id] as {skin:string;hair:string;style:string;top:string;glasses?:string};return {skin:l.skin,hair:l.hair,style:l.style,top:l.top,glasses:l.glasses};});faces.splice(3,0,you);return groupPhotoSVG(faces,width);};
 setGroupPhoto(s=>s.case3.includes('sealed')?groupPhoto(s,640):'');
 const input=new Input($('world'),$('stick'));const progress=new Progress(new IndexedStore());const lab=new Lab();const sound=new Sound();
+// The guide opens by itself once, on a brand-new visit (remembered in this browser only).
+let guideFirst=false;const firstTime=()=>{if(hadSave||(new URLSearchParams(location.search).has('test')&&!new URLSearchParams(location.search).has('guide')))return false;try{return !localStorage.getItem('college-town-guided');}catch{return false;}};const markGuided=()=>{try{localStorage.setItem('college-town-guided','1');}catch{}};
 let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
@@ -42,7 +44,9 @@ function applyState(){const s=progress.state,p=s.player;world.enter(p.area);worl
 // The next step of a case you have started on this level, and how to get there (journal: Where next).
 function renderNext(){const el=document.getElementById('next-step');if(!el||!world?.area)return;const s=progress.state,here=world.area.id,st=nextStep(LEVEL_OF[here],s.case,s.case2,s.case3);el.hidden=!st;el.textContent=st?`Next · ${[st.text,wayTo(here,st.area)].filter(Boolean).join(' ')}`:'';}
 function checkpoint(){if(mode!=='play'||travelling)return;progress.update(s=>({...s,player:{area:world.area.id,x:world.camera.position.x,z:world.camera.position.z,yaw,pitch}}));void progress.save();}
-function commit(fn:(s:Save)=>Save){progress.update(fn);void progress.save();}
+function commit(fn:(s:Save)=>Save){const was=allDone(progress.state);progress.update(fn);void progress.save();if(!was&&allDone(progress.state)){sound.success();note('Everything in College Town is done: every keepsake, every story, every badge. A certificate is waiting on the wall of Room 2B.',9000);}}
+// Everything: all keepsakes, all three stories and all ten Campus Life badges.
+function allDone(s:Save){return s.items.length===FINDABLES.length&&s.case.includes('solved')&&s.case2.includes('solved')&&s.case3.includes('sealed')&&actsDone(s)===ACT_IDS.length;}
 progress.onChange=()=>{renderNext();$('save-status').textContent=progress.status;$('save-error').hidden=!progress.error;$('save-error-text').textContent=progress.error;world.sync(progress.state);};
 // One tab at a time. Two tabs would each write their own copy of the visit, and whichever wrote last
 // would erase what the other had found. The tab that has the visit holds a browser lock; another tab
@@ -69,7 +73,7 @@ async function claimTab(){if(!('locks' in navigator))return;let again=false;try{
  if(again){showWaiting();await takeOver();mode='title';panel.close();return;}if(await holdTab({ifAvailable:true})!=='busy')return;
  await new Promise<void>(go=>showElsewhere(true,()=>{void takeOver().then(()=>{mode='title';panel.close();go();});}));}
 await claimTab();
-await progress.init();applyState();progress.onChange();
+await progress.init();const hadSave=progress.status!=='New visit';applyState();progress.onChange();
 function resume(lock=false){if(busy||mode==='elsewhere')return;panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();}
 const top=(right=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`)=>`<p class="eyebrow">COLLEGE TOWN <span>${right}</span></p>`;
 const BACK:Record<AreaId,string>={quad:'the quad',lab:'the lab',room:'your room',hill:'Library Hill',library:'the library',party:'the party',commons:'the Commons',apartment:'your apartment'};
@@ -77,12 +81,23 @@ const back=(primary=true)=>button('Back to '+BACK[world.area.id],'resume',primar
 
 function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mode==='play')checkpoint();input.stop();const was=mode;mode=next;document.body.dataset.mode=mode;if(was==='play')sound.open();
  const s=progress.state;
- if(next==='title'){const returning=progress.revision||s.items.length||s.talked.length||s.player.area!=='quad';backdrop=true;world.enter('quad');document.body.dataset.area='quad';
-  panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels of a work in progress. Your visit stays in this browser.</p>`;
-  bind('enter',()=>resume(false));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));}
+ if(next==='title'){const returning=hadSave||progress.revision||s.items.length||s.talked.length||s.player.area!=='quad';backdrop=true;world.enter('quad');document.body.dataset.area='quad';
+  panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('How to play','guide-btn')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels and ten Campus Life activities. Your visit stays in this browser.</p>`;
+  bind('enter',()=>{if(firstTime()){guideFirst=true;open('guide');}else resume(false);});bind('guide-btn',()=>open('guide'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));}
+ if(next==='guide'){const first=guideFirst;guideFirst=false;if(first)markGuided();
+  panel.innerHTML=top('HOW TO PLAY')+`<h1 id="panel-title">${first?'Welcome to College Town.':'How to play'}</h1><p class="intro">There’s nothing to pass and nowhere you have to be. Wander, notice things, and follow whatever looks interesting.</p>
+  <div class="guide"><div><h3>Getting around</h3><p><b>Computer:</b> W A S D to walk, drag (or arrow keys) to look, E to use what you’re facing, J for your journal, Escape for the menu.</p><p><b>Phone or tablet:</b> the stick on the left walks, drag the scene to look, and the action button uses things. Landscape gives you more room.</p></div>
+  <div><h3>Three levels</h3><p>The Old Quad on an autumn afternoon, Library Hill at dusk, and Centennial Night. Wait at the Night Bus stop to ride between them, any time. Doors lead inside.</p></div>
+  <div><h3>Stories and keepsakes</h3><p>Each level has an optional mystery and six keepsakes to find (two of them rare). Talk to people; they notice things too. The journal’s <b>Where next</b> tab always says what’s open and how to get there.</p></div>
+  <div><h3>Campus Life</h3><p>Ten activities around campus: the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room. Each earns a badge and a decoration for Room 2B.</p></div>
+  <div><h3>Your room</h3><p>Room 2B in Halvard Hall is yours: arrange furniture, show off keepsakes, repaint the wall, and change your look at the mirror.</p></div>
+  <div><h3>Saving</h3><p>Your visit saves itself in this browser. Browsers can clear saved data, so download a backup from the menu now and then. Play in one tab at a time.</p></div></div>
+  <div class="buttons">${first?button('Let’s go','start-play',true):back()}${button('Controls & comfort','settings')}</div>`;
+  bind('start-play',()=>resume(false));bind('settings',()=>open('settings'));bind('resume',()=>was==='title'?open('title'):resume());}
+ if(next==='certificate'){panel.innerHTML=top('ROOM 2B')+`<div class="certificate"><p class="eyebrow">COLLEGE TOWN <span>1926–2026</span></p><h1 id="panel-title">With honors</h1><p>This certifies that the visitor in Room 2B, Halvard Hall, found all ${FINDABLES.length} keepsakes, settled the goose question, opened the Hollis capsule, sealed a new one for 2126, and earned all ten Campus Life badges.</p><p class="fine">${ACT_IDS.map(id=>esc(ACTS[id].badge)).join(' · ')}</p><p><i>“Notice first. Then ask. Then check.”</i> — M. Hollis</p></div><div class="buttons">${button('Credits','credits-btn',true)}${back(false)}</div>`;bind('credits-btn',()=>open('credits'));bind('resume',()=>resume());}
  if(next==='pause'){const names=s.items.map(id=>findable(id)?.name).filter(Boolean) as string[];
-  panel.innerHTML=top()+`<h1 id="panel-title">Stay a while.</h1><div class="card">${portraitSVG(s.avatar,92)}<div><span class="eyebrow">CAMPUS CARD</span><strong>Visitor · Room 2B, Halvard Hall</strong><p class="fine">Change your look at the mirror in your room.</p></div></div><div class="inventory"><span>IN YOUR POCKET · ${found()} OF ${FINDABLES.length} FINDS</span><strong>${names.length?esc(names.join(' · ')):'Room for a little discovery.'}</strong><p>${s.displayed?`Your ${esc(findable(s.displayed)!.name.toLowerCase())} is on the discovery shelf.`:names.length?'Visit the discovery shelf in the quad to show something off.':'Look near the bench to the right of the statue.'}</p></div><div class="buttons">${button('Resume · drag to look','resume',true)}${button('Resume · mouse lock','lock')}${button('Journal','journal')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}${button('Take the bus home','home')}</div>`;
-  bind('resume',()=>resume());bind('lock',()=>resume(true));bind('journal',()=>open('journal'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));bind('home',()=>open('title'));}
+  panel.innerHTML=top()+`<h1 id="panel-title">Stay a while.</h1><div class="card">${portraitSVG(s.avatar,92)}<div><span class="eyebrow">CAMPUS CARD</span><strong>Visitor · Room 2B, Halvard Hall</strong><p class="fine">Change your look at the mirror in your room.</p></div></div><div class="inventory"><span>IN YOUR POCKET · ${found()} OF ${FINDABLES.length} FINDS</span><strong>${names.length?esc(names.join(' · ')):'Room for a little discovery.'}</strong><p>${s.displayed?`Your ${esc(findable(s.displayed)!.name.toLowerCase())} is on the discovery shelf.`:names.length?'Visit the discovery shelf in the quad to show something off.':'Look near the bench to the right of the statue.'}</p></div><div class="buttons">${button('Resume · drag to look','resume',true)}${button('Resume · mouse lock','lock')}${button('Journal','journal')}${button('How to play','guide')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}${button('Take the bus home','home')}</div>`;
+  bind('resume',()=>resume());bind('lock',()=>resume(true));bind('journal',()=>open('journal'));bind('guide',()=>open('guide'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));bind('home',()=>open('title'));}
  if(next==='npc'){const id=(arg??talk?.npc) as NpcId,n=npcFor(id,world.area.id);if(!talk||talk.npc!==id){const first=!s.talked.includes(id);commit(x=>met(x,id));talk={npc:id,line:n.greet(progress.state,first),asked:new Set(),declined:false};}
   const topics=available(n,progress.state);
   panel.innerHTML=top(n.role.toUpperCase())+`<h1 id="panel-title">${n.name}</h1><blockquote id="line" tabindex="-1" aria-live="polite">${esc(talk.line)}</blockquote>${talk.declined?`<p class="fine">${n.name.split(' ')[0]} kept that one private. That’s okay. Plenty of other things to talk about.</p>`:''}<div class="topics">${topics.map(t=>`<button data-topic="${t.id}" class="topic${t.caseTopic?' case':''}${talk!.asked.has(t.id)?' asked':''}">${t.caseTopic?'<i>CASE</i> ':''}${esc(t.ask)}</button>`).join('')}</div><div class="buttons">${id==='ines'&&progress.state.case2.includes('solved')?button('Read Hollis’s letter','letter-btn',true):''}${back(!(id==='ines'&&progress.state.case2.includes('solved')))}</div>`;
@@ -260,7 +275,7 @@ function interact(){if(!input.active||travelling)return;const target=world.pick(
  else if(id==='statue'){statueLine='';open('statue');}
  else if(id==='bench')open('lab');
  else if(id==='bus')open('bus');
- else if(['shelf','board','planner','mirror','collection','kiosk','microfilm','sundial','stone','telescope','fountain','exhibit','stage','photo'].includes(id))open(id);
+ else if(['shelf','board','planner','mirror','collection','kiosk','microfilm','sundial','stone','telescope','fountain','exhibit','stage','photo','certificate'].includes(id))open(id);
  else open('flavor',id);}
 world.onBurst=()=>{if(mode==='play')sound.pop();};
 input.onPause=()=>open('pause');input.onInteract=interact;input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');
@@ -289,5 +304,8 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  world.update(dt,clock,reduced());
  if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil)$('notice').textContent='';world.render();}
 requestAnimationFrame(frame);
+// Offline play once hosted: a service worker keeps the last copy of each file (production, http/https only).
+// (The game finishes starting after the page's load event, so register now if it has already fired.)
+if(!import.meta.env.DEV&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){const reg=()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});};if(document.readyState==='complete')reg();else addEventListener('load',reg);}
 // Inspection hooks exist only in the development server with an explicit test URL.
 if(import.meta.env.DEV&&new URLSearchParams(location.search).has('test'))Object.assign(window,{__CT:{models:await import('./models'),progress,lab,world,input,open,applyState,frames,travel,sound,teleport:(x:number,z:number,y=0)=>{world.camera.position.set(x,1.65,z);yaw=y;pitch=0;world.camera.rotation.set(0,y,0);},look:(p:number)=>{pitch=p;world.camera.rotation.set(p,yaw,0);}}});

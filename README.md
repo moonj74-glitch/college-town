@@ -1,8 +1,8 @@
-# College Town v0.7 — Levels 1 to 3 and Campus Life
+# College Town v0.8
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), and v0.7 adds Campus Life: ten activities around campus.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything).
 
 ## What's in Level 1
 
@@ -61,6 +61,12 @@ Desktop: WASD walk, drag to look, E interact, J journal, Escape menu. Arrow keys
 
 Touch: the left stick walks, drag the scene to look, and the action button interacts. Landscape is recommended. Settings include field of view, look sensitivity, text size, sound volume, invert-Y, snap turning and reduced motion. Head bob is always off.
 
+## Play without installing anything
+
+Open `College-Town.html` (from `College-Town-v0.8-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
+
+To put it on a phone, host the built site (`dist/` or the built-site ZIP) on any static web host, open it on the phone, and choose "Add to Home Screen". Once it has been opened, it works offline.
+
 ## Run the source
 
 Use Node.js 22.12+.
@@ -70,7 +76,7 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the address printed on **your computer**. In a remote container, its localhost address is not your phone's address.
+Open the address printed on **your computer**. `npm run build:single` makes the one-file version in `dist-single/`. In a remote container, its localhost address is not your phone's address.
 
 ```sh
 npm test
@@ -82,7 +88,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.7-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.8-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 

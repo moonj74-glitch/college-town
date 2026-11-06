@@ -1,6 +1,6 @@
-# College Town v0.7 — Levels 1 to 3 and Campus Life
+# College Town v0.8 — the complete app
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 adds Campus Life: ten activities around the campus, inside the same game. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,48 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.8 complete app (Claude Code, 2026-11-06)
+
+Jason: "Please make the full and complete app with all components and improve anything you can." Scope: College Town only, with no new level and no save-format change.
+
+- **Plays from one file, no server:** `npm run build:single` packs the whole game into `dist-single/College-Town.html` (`scripts/single-file.mjs` inlines the script, styles and icon). Double-click it to play. In Chromium it was opened straight from disk (file://), walked, saved, and the save was still there after a reload.
+- **Installable and offline when hosted:**
+  - The manifest has real 192 and 512 px PNG icons (`scripts/icons.mjs`) plus an Apple touch icon.
+  - A service worker (`public/sw.js`, production over http/https only) fetches the network first and keeps the last copy of each file, so a hosted copy opens offline.
+  - Saves stay in IndexedDB and are never touched by it.
+- **How to play:** a new guide covers getting around on a computer and a phone, the three levels, stories and keepsakes, Campus Life, your room and saving. It opens by itself once, on a brand-new visit (remembered with localStorage in that browser only), and any time from the title screen or the menu.
+- **"Return to town"** now shows for any saved visit, not just ones with finds.
+- **Finishing everything** (all 18 keepsakes, all three stories, all ten badges) gives a notice and hangs a framed "With honors" certificate in Room 2B. You can read it there, and it leads to the credits.
+- **Visual pass:**
+  - The Student Commons windows were inside the wall and invisible; they now show, with frames. The Commons also gains posters, plants, a big rug and a bookshelf.
+  - Apartment 3B's window shows, and the apartment gains a rug, a lamp, a plant, books, cushions and a picture.
+- **Version:** 0.8.0, and the game shows v0.8. The save schema is unchanged (version 5).
+
+Details invented in v0.8 (Jason should review): the guide and certificate wording; the Commons posters (Writing Center, Night Market, Wellness walk-in hours 4–7 pm).
+
+Verification (v0.8, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):
+- **Type check and production build:** PASS. `assets/index-D4DCJxUI.js` 897.30 kB (gzip 261.34 kB), `assets/index-D05qDryQ.css` 21.25 kB.
+- **Single-file build:** `dist-single/College-Town.html` (896 kB). Opened from disk (file://), it showed "LEVEL 1 · v0.8" and the first-time guide; after "Let's go" and a walk, IndexedDB held the moved position after a reload. No page errors.
+- **Installed and offline:** the production build was served over http.
+  - The service worker took control of the page, and the manifest lists the new 192/512 px icons.
+  - With the network switched off, a reload still opened the game.
+  - This check found a bug: the worker never registered, because the game starts after the page's load event. It is fixed.
+- **`npm test`:** 55/55 PASS.
+- **`node tests/campus.mjs`:** 20/20 PASS with no page errors. The 18 Campus Life checks still pass, plus two new ones:
+  - Finishing everything shows the certificate in Room 2B, it can be read, and it leads to the credits.
+  - The guide opens by itself only on a brand-new visit; a saved visit says "Return to town" and skips the guide; the menu opens the guide any time.
+- **`node tests/browser.mjs`:** 26/26 PASS with no page errors.
+- **Performance (`node tests/performance.mjs`,** the same five-minute quad route): 305.6 s, 60 rounds, average 18.84 fps, median frame 50 ms, p95 83.4 ms, p99 133.3 ms, 171 frames above 100 ms, settled at 704×396, 0 page errors, no test hooks. This is software rendering on a container that varies between runs, so it is not phone evidence. The route now clicks "Let's go" past the first-time guide.
+- **Packages:**
+  - `College-Town-v0.8-built-site.zip`, SHA-256 `b311b32f618934638606638becf399a5d764b187732785c22f8e072dd5ed1bed`;
+  - `College-Town-v0.8-single-file.zip`, SHA-256 `e912355d3d1db4824eb8d5f9e6085dfb864c07bc01b0a92eab8e1fab553359b4`.
+- **NOT TESTED:**
+  - a real iPhone or Android phone, including adding to the home screen;
+  - Safari and Firefox. Safari's handling of IndexedDB in a file opened from disk is unknown;
+  - a human playtest.
+
+Evidence is in `verification/v0.8/`.
 
 ## Built — v0.7 Campus Life (Claude Code, 2026-11-06)
 
@@ -323,7 +365,7 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-11-05 (Claude Code):** v0.6 is committed on `stage1-prototype`. Still no deployment.
 
-**Update 2026-11-06 (Claude Code):** v0.7 (Campus Life) is committed on `stage1-prototype`. Still no deployment.
+**Update 2026-11-06 (Claude Code):** v0.7 (Campus Life) and v0.8 (complete app) are committed on `stage1-prototype`. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
@@ -389,7 +431,7 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 - In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
 - One tab plays at a time (v0.6). Browsers without Web Locks fall back to the old advice: run one active tab per save.
 - Browser data can be evicted. Export backups. Home-screen install is not a permanence guarantee.
-- No phone-accessible hosted preview was created. The built-site ZIP requires serving over HTTP; see README for local desktop/LAN instructions.
+- No phone-accessible hosted preview was created. Since v0.8 the single-file build opens by double-click on a computer; a phone still needs the game hosted (or served over the local network).
 - No target-device performance or comfort claim is established by headless automation.
 
 ## Later — do not implement without a scoped next task

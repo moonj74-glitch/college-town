@@ -58,3 +58,6 @@ body[data-area=party] .location,body[data-area=party] .key-hints{background:#1f2
 .goals{list-style:none;padding:0;display:grid;gap:6px}.goals li{background:#f3ecdb;border-radius:8px;padding:8px 12px}.goals li.met{background:#e3eedd}.goals b,.goals span{display:block}.goals span{font-size:.78rem;color:#4f5f52}.topic.locked{opacity:.55}
 @media(max-width:600px){.meter{grid-template-columns:7.5em 1fr 2em}.cards{grid-template-columns:1fr}.court .cell{min-height:52px}}
 .aid-lines .mark{display:block;font-style:normal;font-size:.72rem;font-weight:bold;margin-top:3px}.aid-lines li.ok .mark{color:#2f6e46}.aid-lines li.bad .mark{color:#a3412b}
+/* v0.8: how to play, certificate. */
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.guide>div{background:#fffaf0;border:1px solid #d2ccb2;border-radius:10px;padding:10px 14px}.guide h3{margin:4px 0;font:1.05rem Georgia,serif}.guide p{font-size:.84rem;margin:6px 0}
+.certificate{border:6px double #bd863f;border-radius:6px;padding:18px 22px;background:#fffdf6;text-align:center}.certificate h1{margin:10px 0}.certificate .eyebrow{justify-content:center;gap:12px}

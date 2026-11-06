@@ -161,6 +161,22 @@ await check('Keyboard: an activity opens with focus on a button, and Escape retu
  assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'BUTTON');await page.keyboard.press('Enter');await page.waitForTimeout(100);await page.focus('[data-pick="0"]');await page.keyboard.press('Enter');await page.waitForTimeout(100);
  await page.focus('[data-ev="study"]');await page.keyboard.press('Enter');await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.ev),'study','focus stays on the chosen control after a redraw');await page.keyboard.press('Escape');await page.waitForTimeout(200);assert.match(await page.textContent('#panel-title'),/Stay a while|A little town/);});
 
+await check('v0.8: everything done shows a notice and a certificate in Room 2B that can be read',async()=>{
+ if(await page.isVisible('#resume'))await resume(page);
+ await page.evaluate(()=>{const P=window.__CT.progress;const ids=window.__CT.models?null:null;return import('/src/content.ts').then(c=>{P.update(s=>({...s,items:c.FINDABLE_IDS.slice(),case:['started','bill','neck','tail','size','refs','sample','tested','note','solved'],case2:['started','zine','dates','paper','log','feet','spot','found','solved'],case3:['started','gus','ines','sam','item:note','sealed']}));return P.save();});});
+ assert.equal((await state(page)).acts.kitchen.done,true);
+ await page.evaluate(()=>window.__CT.travel('room'));await page.waitForFunction(()=>window.__CT.world.area.id==='room');await page.waitForTimeout(600);
+ assert.equal(await page.evaluate(()=>window.__CT.world.areas.room.scene.getObjectByName('certificate').visible),true);
+ await use(page,'certificate',.3,.9);assert.match(await page.textContent('.certificate'),/all 18 keepsakes/);await click(page,'#credits-btn');assert.match(await page.textContent('.credits'),/Campus Life/);await resume(page);});
+
+await check('v0.8: the guide opens by itself on a brand-new visit only, and from the menu any time',async()=>{
+ const ctx=await browser.newContext({viewport:{width:1280,height:800}});const p2=await ctx.newPage();p2.on('pageerror',e=>errors.push(e.message));
+ await p2.goto(URL+'&guide=1');await p2.waitForSelector('#enter',{timeout:120000});assert.equal(await p2.textContent('#enter'),'Step into the quad');await p2.click('#enter');await p2.waitForTimeout(300);
+ assert.match(await p2.textContent('#panel-title'),/Welcome to College Town/);await p2.click('#start-play');await p2.waitForTimeout(300);assert.equal(await p2.evaluate(()=>document.body.dataset.mode),'play');
+ await p2.keyboard.down('KeyW');await p2.waitForTimeout(900);await p2.keyboard.up('KeyW');await p2.waitForFunction(()=>window.__CT.progress.committed>0,null,{timeout:20000});
+ await p2.reload();await p2.waitForSelector('#enter',{timeout:120000});assert.equal(await p2.textContent('#enter'),'Return to town','a saved visit says Return to town');await p2.click('#enter');await p2.waitForTimeout(300);assert.equal(await p2.evaluate(()=>document.body.dataset.mode),'play','no guide the second time');
+ await p2.click('#pause');await p2.click('#guide');assert.match(await p2.textContent('#panel-title'),/How to play/);await p2.click('#resume');await p2.waitForTimeout(250);assert.equal(await p2.evaluate(()=>document.body.dataset.mode),'play');await ctx.close();});
+
 await check('No uncaught page errors',async()=>assert.deepEqual(errors,[]));
 fs.writeFileSync(out+'/campus-results.json',JSON.stringify({category:'Automated Chromium browser testing of Campus Life (v0.7); phone checks are viewport/touch emulation',browser:browser.version(),results,errors},null,2));
 await browser.close();await server.close();if(results.some(r=>r.result==='FAIL'))process.exitCode=1;

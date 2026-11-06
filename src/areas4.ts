@@ -2,8 +2,8 @@
 // (the Commons gate, the crosswalk, the Beanery chess table, the ecology field kit and the pop-up stand).
 import * as T from 'three';
 import { Builder, mat, tex, sign } from './gfx';
-import { person, planter, findableModel, disposeModel } from './models';
-import { PAINTS } from './content';
+import { person, planter, findableModel, disposeModel, decorModel } from './models';
+import { PAINTS, FINDABLES, ACT_IDS } from './content';
 import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, type Area, type Rect, type Shared } from './areas';
 import type { Save } from './state';
 
@@ -27,7 +27,7 @@ export function buildCommons(_shared:Shared):Area{
  a.bounds=[-7.4,7.4,-4.4,4.4];a.spawns={quad:[0,3.7,0]};interiorLights(s,[4,10,-14],'#fff3e2','#8f8270');
  room(s,b,walls,15.2,9.2,4.2,'#c49a6c','#efe4cc');
  for(let x=-6;x<=6;x+=3)b.box(.25,.3,9,'#6b4a33',x,3.95,0,{cast:false});
- for(const x of [-4.2,0,4.2]){windowGlow(b,x,2.4,-4.73,2.2,2.2);b.box(2.4,.12,.3,'#efe1be',x,1.25,-4.6);lightShaft(s,x+.3,-3,2,3.2);}
+ for(const x of [-4.2,0,4.2]){windowGlow(b,x,2.4,-4.58,2.2,2.2);b.box(2.4,.1,.08,'#f4eee0',x,3.55,-4.55);b.box(.08,2.3,.08,'#f4eee0',x,2.4,-4.55);b.box(2.3,.08,.08,'#f4eee0',x,2.6,-4.55);b.box(2.4,.12,.3,'#efe1be',x,1.25,-4.6);lightShaft(s,x+.3,-3,2,3.2);}
  door(s,b,4.72,'EXIT · BACK TO THE QUAD');a.targets.push({id:'door:quad',label:'Back to the quad',pos:V(0,1.4,4.4),reach:2.4});
  sign(s,'STUDENT COMMONS · EST. 1926',3.6,.42,0,3.55,-4.72,{bg:'#315b50',fg:'#f5e7c3',size:78});
  // Counseling desk (west).
@@ -60,6 +60,11 @@ export function buildCommons(_shared:Shared):Area{
  // Campus Life board by the door (south-west).
  b.box(2,1.4,.06,'#2f453d',-4.6,1.8,4.55);sign(s,'CAMPUS LIFE\nTen things to try.\nNone of them are graded.',1.8,1.1,-4.6,1.8,4.5,{bg:'#2f453d',fg:'#eef0e4',size:70,ry:Math.PI});
  a.targets.push({id:'campusboard',label:'Read the Campus Life board',pos:V(-4.6,1.6,4.3),reach:2.6});
+ // Posters, plants, a rug and a bookshelf.
+ for(const [x,t,c] of [[-6.4,'WRITING CENTER\nany draft, any stage\n— Sam','#d9ecf2'],[1.8,'NIGHT MARKET\nFriday on the quad','#f6d5c8'],[-2.2,'WALK-IN HOURS\nWellness 4–7 pm','#e8f0d4']] as [number,string,string][])sign(s,t,1,.75,x,1.75,4.44,{bg:c,fg:'#315549',size:66,ry:Math.PI});
+ for(const [x,z] of [[-7,3.9],[7,3.9],[-7,-4]] as [number,number][]){b.cyl(.22,.4,'#b7714a',x,.2,z,{},.26);for(let i=0;i<9;i++){const q=i/9*Math.PI*2;b.cone(.08,.7,i%2?'#5f8a4f':'#79a05a',x+Math.cos(q)*.14,.75,z+Math.sin(q)*.14,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}a.circles.push([x,z,.35]);}
+ b.box(5,.012,3,mat('#ffffff',{map:tex.stripes('#c6683f','#efe1c4',9),outline:false}),-.4,.006,.8,{cast:false});
+ b.box(1.6,1.9,.4,'#8a5f40',2.6,.95,-4.3);for(let r=0;r<3;r++)for(let i=0;i<7;i++)b.box(.14,.42,.28,['#8b4f7a','#3f5b8f','#d6a83a','#2f6e5c','#c6683f'][(i+r)%5],2.05+i*.18,.4+r*.6,-4.25);a.obstacles.push([2.6,-4.3,1.7,.5]);
  // Middle: tables, a couch and lamps.
  for(const [x,z] of [[-2.4,.6],[1.6,1.2]]){b.cyl(.6,.05,'#e9e1cf',x,.76,z,{},.6,18);b.cyl(.05,.74,'#2f453d',x,.37,z);for(const d of [-.85,.85]){b.box(.42,.05,.42,'#2f6e5c',x+d,.45,z);b.box(.05,.5,.42,'#2f6e5c',x+d+(d>0?.2:-.2),.72,z);}a.circles.push([x,z,.75]);}
  b.box(2.2,.45,.9,'#c6683f',-2,.23,3.2);b.box(2.2,.5,.2,'#c6683f',-2,.6,3.6);a.obstacles.push([-2,3.3,2.3,1]);
@@ -74,7 +79,7 @@ export function buildApartment(_shared:Shared):Area{
  const a=base('apartment','wood'),s=a.scene,b=new Builder(s),walls=new Builder(s);
  a.bounds=[-3.15,3.15,-2.45,2.45];a.spawns={quad:[1.6,2,0]};interiorLights(s,[-2,9,-12],'#fff0dc','#8a7a66');
  room(s,b,walls,6.6,5.2,2.9,'#a7825e','#e6dcc4');
- windowGlow(b,-.6,1.7,-2.73,1.6,1.3);b.box(1.8,.08,.12,'#f4eee0',-.6,2.4,-2.66);lightShaft(s,-.6,-1.4,1.4,2.4);
+ windowGlow(b,-.6,1.7,-2.58,1.6,1.3);b.box(.06,1.3,.06,'#f4eee0',-.6,1.7,-2.55);b.box(1.8,.08,.12,'#f4eee0',-.6,2.4,-2.66);lightShaft(s,-.6,-1.4,1.4,2.4);
  door(s,b,2.72,'MAPLE ST. · TO THE QUAD',1.6,2.3);a.targets.push({id:'door:quad',label:'Back across the street to the quad',pos:V(1.6,1.3,2.5),reach:2.2});
  // Kitchenette.
  b.box(2.2,.9,.6,'#e9e1cf',-2.1,.45,-2.1);b.box(2.25,.05,.65,'#6f8d80',-2.1,.92,-2.1);b.box(.5,.03,.4,'#2f2f2f',-2.6,.96,-2.1);b.box(.6,1.6,.6,'#dfe3e0',-2.85,.8,-1.2);a.obstacles.push([-2.1,-2.1,2.3,.7],[-2.85,-1.2,.7,.7]);
@@ -84,6 +89,11 @@ export function buildApartment(_shared:Shared):Area{
  // Table with bills.
  b.cyl(.5,.05,'#b98e62',.3,.74,-.2,{},.5,16);b.cyl(.05,.72,'#6b4a33',.3,.36,-.2);for(let i=0;i<4;i++)b.box(.22,.005,.3,['#fff8e3','#f6d5c8','#e8f0d4','#fff3c8'][i],.15+i*.1,.78+i*.003,-.2,{ry:i*.4-.6});
  for(const d of [-.75,.75]){b.box(.4,.05,.4,'#2f6e5c',.3+d,.45,-.2);}a.circles.push([.3,-.2,.65]);
+ // Making it a home: a rug, a lamp, a plant, books and a picture.
+ b.box(2.2,.012,1.4,mat('#ffffff',{map:tex.stripes('#3f5b8f','#efe1c4',8),outline:false}),.4,.006,-.3,{cast:false});
+ for(const [id,x,z,ry] of [['lamp',2.9,-.9,Math.PI],['fern',-1.1,-2.15,0],['books',2.9,.6,.4]] as [string,number,number,number][]){const m=decorModel(id);m.position.set(x,0,z);m.rotation.y=ry;s.add(m);a.circles.push([x,z,.3]);}
+ b.box(.9,.65,.04,'#6b4a33',2.3,1.65,-2.57);b.box(.8,.55,.02,mat('#ffffff',{map:tex.stripes('#e9c46a','#9bbf8a',3),outline:false}),2.3,1.65,-2.55,{cast:false});
+ for(const x of [1.9,2.7])b.box(.35,.25,.15,x<2?'#e9c46a':'#c6683f',x,.55,-1.75,{rx:-.3});
  sign(s,'RENT DUE ON THE 1ST\n— Mgmt.',.9,.4,-2.9,1.6,.2,{bg:'#fff8e3',fg:'#7a3a2a',size:70,ry:Math.PI/2,border:false});
  a.targets.push({id:'act:apartment',label:'Sit down with this month’s bills',pos:V(.3,1,-.2),reach:2.4});
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
@@ -132,8 +142,11 @@ export function roomCorner(a:Area,s:T.Scene,b:Builder){
  b.box(1.3,.05,.26,'#8a5f40',-1.2,1.3,2.37);for(const x of [-1.8,-.6])b.box(.04,.2,.2,'#6b4a33',x,1.2,2.42);
  sign(s,'ON DISPLAY',.5,.08,-1.2,1.23,2.245,{bg:'#efe1be',fg:'#315549',size:46,border:false,ry:Math.PI});
  const shelf=new T.Group();shelf.name='display-shelf';s.add(shelf);
+ // With honors: a framed certificate appears once everything in College Town is done.
+ const cert=new T.Group();cert.name='certificate';cert.visible=false;s.add(cert);{const cb=new Builder(cert);cb.box(.62,.46,.04,'#c9a04a',-1.2,2.05,2.46,{cast:false});cb.flush();sign(cert,'WITH HONORS\nCollege Town · 1926–2026',.52,.36,-1.2,2.05,2.435,{bg:'#fffdf6',fg:'#315549',size:60,ry:Math.PI});}
+ a.targets.push({id:'certificate',label:'Read your certificate',pos:V(-1.2,2.05,2.4),reach:2.6,enabled:()=>cert.visible});
  let key='';
- return (save:Save)=>{const k=JSON.stringify(save.corner);if(k===key)return false;key=k;
+ return (save:Save)=>{const done=save.items.length===FINDABLES.length&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&ACT_IDS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
   const w=save.corner.wall;paint.visible=w>0;if(w>0)paint.material=mat('#ffffff',{map:tex.plaster(PAINTS[w][1]),outline:false});
   disposeModel(shelf);save.corner.display.forEach((id,i)=>{const m=findableModel(id);m.scale.setScalar(id==='quad-rubber-duck'?.45:id==='party-hat'?1.1:1.7);m.position.set(-1.6+i*.4,1.34,2.36);m.rotation.y=Math.PI;shelf.add(m);});
   return true;};
