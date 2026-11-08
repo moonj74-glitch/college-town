@@ -67,7 +67,8 @@ export class Builder {
  blob(r:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={},detail=1){return this.add(new T.IcosahedronGeometry(r,detail),typeof c==='string'?mat(c):c,x,y,z,o);}
  cyl(r:number,h:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={},top=r,seg=12){return this.add(new T.CylinderGeometry(top,r,h,seg),typeof c==='string'?mat(c):c,x,y,z,o);}
  cone(r:number,h:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={},seg=10){return this.add(new T.ConeGeometry(r,h,seg),typeof c==='string'?mat(c):c,x,y,z,o);}
- capsule(r:number,h:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={}){return this.add(new T.CapsuleGeometry(r,h,4,10),typeof c==='string'?mat(c):c,x,y,z,o);}
+ capsule(r:number,h:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={},seg=[4,10]){return this.add(new T.CapsuleGeometry(r,h,seg[0],seg[1]),typeof c==='string'?mat(c):c,x,y,z,o);}
+ lathe(pts:[number,number][],c:string|T.Material,x:number,y:number,z:number,o:Opts={},seg=20){return this.add(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),seg),typeof c==='string'?mat(c):c,x,y,z,o);}
  plane(w:number,h:number,c:string|T.Material,x:number,y:number,z:number,o:Opts={}){return this.add(new T.PlaneGeometry(w,h),typeof c==='string'?mat(c):c,x,y,z,{cast:false,...o});}
  flush(){
   for(const b of this.batches.values()){

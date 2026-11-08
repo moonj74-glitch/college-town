@@ -3,32 +3,52 @@ import { Builder, mat, tex, type Opts } from './gfx';
 
 export interface Look {skin:string;hair:string;style:'short'|'curly'|'long'|'bun'|'buzz'|'wrap'|'beanie'|'ponytail';top:string;bottom:string;shoes:string;coat?:string;glasses?:'none'|'round'|'square';stone?:boolean;mustache?:boolean;accent?:string}
 export interface Figure {root:T.Group;body:T.Group;head:T.Group}
-const eye=()=>mat('#1f2a26',{outline:false});
-// Stylized figure. The head pivots at the neck so it can turn toward the player.
+// Rounded cartoon figure: smooth head and body, a friendly face, rounded shoes and hands.
+// The head pivots at the neck so it can turn toward the player. Statues keep a plain stone face.
+const tone=(hex:string,f:number)=>{const c=new T.Color(hex);c.offsetHSL(0,0,f);return '#'+c.getHexString();};
+const blush=(skin:string)=>'#'+new T.Color(skin).lerp(new T.Color('#ff7f7f'),.42).getHexString();
+const SMOOTH:[number,number]=[28,20],ROUND:[number,number]=[16,12];
 export function person(l:Look):Figure{
  const root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);head.position.y=1.47;
- const c=(k:string)=>l.stone?'#8f9f92':k,b=new Builder(body),h=new Builder(head);
- for(const a of [-1,1]){b.capsule(.085,.5,c(l.bottom),a*.11,.47,0);b.box(.15,.09,.27,c(l.shoes),a*.11,.05,.05);}
- b.capsule(.2,.36,c(l.top),0,1.07,0,{scale:[1,1,.72]});
- if(l.coat){b.capsule(.215,.62,c(l.coat),0,.93,-.005,{scale:[1.04,1,.76]});b.box(.13,.5,.03,c(l.top),0,1.02,.162);}
- if(l.accent)b.box(.42,.08,.05,c(l.accent),0,.86,.15);
- for(const a of [-1,1]){b.capsule(.068,.44,c(l.coat??l.top),a*.27,1.04,0,{rz:a*.12});b.sphere(.07,c(l.skin),a*.31,.75,.01);}
- b.cyl(.07,.12,c(l.skin),0,1.4,0);
- h.sphere(.2,c(l.skin),0,.17,0,{scale:[.9,1.06,.94]});h.sphere(.028,mat(c(l.skin),{outline:false}),0,.14,.19,{scale:[1,1.2,1]});
- if(!l.stone){for(const a of [-1,1]){h.sphere(.03,eye(),a*.075,.2,.168,{cast:false,scale:[1,1.15,.7]});h.box(.07,.014,.02,mat(l.hair,{outline:false}),a*.078,.262,.172,{rz:a*-.12,cast:false});}h.box(.065,.014,.02,mat('#7a3b2e',{outline:false}),0,.075,.178,{cast:false});}
- for(const a of [-1,1])h.sphere(.045,c(l.skin),a*.18,.16,0,{scale:[.5,1,.8]});
+ const c=(k:string)=>l.stone?'#8f9f92':k,b=new Builder(body),h=new Builder(head),cap=[6,16];
+ const flat=(k:string)=>mat(k,{outline:false});
+ // legs and rounded shoes
+ for(const a of [-1,1]){b.capsule(.088,.5,c(l.bottom),a*.105,.47,0,{},cap);b.sphere(.092,c(l.shoes),a*.105,.06,.045,{scale:[.95,.62,1.5]},ROUND);}
+ // a smooth, slightly tapered torso
+ const torso:[number,number][]=[[0,.74],[.16,.74],[.2,.8],[.205,.98],[.215,1.2],[.2,1.31],[.13,1.38],[0,1.4]];
+ b.lathe(torso,c(l.top),0,0,0,{scale:[1,1,.74]},22);
+ if(l.coat){b.lathe([[0,.6],[.2,.6],[.225,.7],[.225,1.2],[.21,1.32],[.14,1.39],[0,1.41]],c(l.coat),0,0,-.004,{scale:[1.04,1,.78]},22);b.capsule(.055,.5,c(l.top),0,1.02,.165,{scale:[1.1,1,.4]},cap);}
+ if(l.accent)b.cyl(.212,.07,c(l.accent),0,.86,0,{scale:[1,1,.76]},.21,22);
+ // arms with round hands
+ for(const a of [-1,1]){b.capsule(.07,.42,c(l.coat??l.top),a*.27,1.05,0,{rz:a*.12},cap);b.sphere(.074,c(l.skin),a*.305,.76,.012,{scale:[.95,1.05,.9]},ROUND);}
+ b.cyl(.07,.12,c(l.skin),0,1.4,0,{},.07,14);
+ // head, ears and nose
+ h.sphere(.2,c(l.skin),0,.17,0,{scale:[.95,1.02,.94]},SMOOTH);
+ for(const a of [-1,1])h.sphere(.045,c(l.skin),a*.185,.16,0,{scale:[.5,1,.8]},ROUND);
+ h.sphere(.026,flat(c(tone(l.skin,-.05))),0,.135,.188,{scale:[1.05,.9,.9]},ROUND);
+ if(!l.stone){
+  const white=flat('#fbfaf6'),pupil=flat('#23262f'),shine=mat('#ffffff',{basic:true}),cheek=flat(blush(l.skin)),brow=flat(tone(l.hair,-.08));
+  for(const a of [-1,1]){
+   h.sphere(.046,white,a*.074,.19,.164,{cast:false,scale:[.82,1.08,.45]},ROUND);
+   h.sphere(.031,pupil,a*.074,.186,.176,{cast:false,scale:[.85,1.1,.45]},ROUND);
+   h.sphere(.009,shine,a*.074+.011,.2,.19,{cast:false},[8,6]);
+   h.capsule(.009,.045,brow,a*.076,.258,.172,{rz:Math.PI/2+a*.14,cast:false},[3,8]);
+   h.sphere(.032,cheek,a*.118,.128,.153,{cast:false,scale:[1.1,.66,.4]},ROUND);
+  }
+  h.add(new T.TorusGeometry(.036,.008,6,16,Math.PI),flat('#8a3b33'),0,.1,.172,{rz:Math.PI,cast:false});
+ }
  const hair=c(l.hair);
- if(l.style==='beanie'){h.sphere(.21,hair,0,.27,-.01,{scale:[1,.8,1]});h.cyl(.205,.07,hair,0,.23,-.01);h.sphere(.05,hair,0,.42,-.01);}
- else if(l.style==='wrap'){h.sphere(.215,hair,0,.26,-.02,{scale:[1.02,.92,1.04]});h.sphere(.1,hair,0,.36,-.12);}
- else if(l.style!=='buzz'){h.sphere(.205,hair,0,.25,-.025,{scale:[1,.78,1.02]});
-  if(l.style==='curly')for(let i=0;i<9;i++){const a=i/9*Math.PI*2;h.sphere(.07,hair,Math.cos(a)*.17,.3+Math.sin(i)*.03,Math.sin(a)*.15-.03);}
-  if(l.style==='long')h.box(.36,.42,.12,hair,0,.02,-.13);
-  if(l.style==='bun')h.sphere(.09,hair,0,.36,-.15);
-  if(l.style==='ponytail'){h.sphere(.07,hair,0,.22,-.2);h.capsule(.05,.22,hair,0,.05,-.24,{rx:.3});}
-  if(l.style==='short')h.sphere(.1,hair,.12,.3,-.03);
- }else h.sphere(.203,hair,0,.22,-.02,{scale:[1,.75,1]});
- if(l.mustache)h.box(.12,.03,.03,c(l.hair),0,.09,.19);
- if(l.glasses&&l.glasses!=='none'){const g=mat(l.stone?'#7e8d81':'#24463f',{outline:false});for(const a of [-1,1]){if(l.glasses==='round')h.add(new T.TorusGeometry(.045,.008,6,14),g,a*.075,.2,.185);else h.box(.09,.06,.01,g,a*.075,.2,.185);}h.box(.05,.01,.01,g,0,.21,.19);}
+ if(l.style==='beanie'){h.sphere(.212,hair,0,.27,-.01,{scale:[1,.8,1]},SMOOTH);h.cyl(.207,.07,hair,0,.23,-.01,{},.207,22);h.sphere(.05,hair,0,.42,-.01,{},ROUND);}
+ else if(l.style==='wrap'){h.sphere(.216,hair,0,.26,-.02,{scale:[1.02,.92,1.04]},SMOOTH);h.sphere(.1,hair,0,.36,-.12,{},ROUND);}
+ else if(l.style!=='buzz'){h.sphere(.206,hair,0,.25,-.025,{scale:[1,.78,1.02]},SMOOTH);
+  if(l.style==='curly')for(let i=0;i<9;i++){const a=i/9*Math.PI*2;h.sphere(.07,hair,Math.cos(a)*.17,.3+Math.sin(i)*.03,Math.sin(a)*.15-.03,{},ROUND);}
+  if(l.style==='long')h.capsule(.15,.24,hair,0,.02,-.12,{scale:[1.2,1,.55]},cap);
+  if(l.style==='bun')h.sphere(.09,hair,0,.36,-.15,{},ROUND);
+  if(l.style==='ponytail'){h.sphere(.07,hair,0,.22,-.2,{},ROUND);h.capsule(.05,.22,hair,0,.05,-.24,{rx:.3},cap);}
+  if(l.style==='short')h.sphere(.1,hair,.12,.3,-.03,{},ROUND);
+ }else h.sphere(.204,hair,0,.22,-.02,{scale:[1,.75,1]},SMOOTH);
+ if(l.mustache)h.capsule(.02,.07,c(l.hair),0,.098,.186,{rz:Math.PI/2,scale:[1,1,.6]},[4,10]);
+ if(l.glasses&&l.glasses!=='none'){const g=mat(l.stone?'#7e8d81':'#24463f',{outline:false});for(const a of [-1,1]){if(l.glasses==='round')h.add(new T.TorusGeometry(.047,.008,8,20),g,a*.074,.19,.196);else{h.box(.095,.008,.01,g,a*.074,.222,.196);h.box(.095,.008,.01,g,a*.074,.16,.196);for(const e of [-1,1])h.box(.008,.07,.01,g,a*.074+e*.044,.19,.196);}}h.box(.05,.008,.008,g,0,.2,.2);}
  b.flush();h.flush();return {root,body,head};
 }
 export function duck(color='#edbc36',curl=false,scale=1,bill='#c46f2a',eyes='#1f2a26'){
@@ -102,7 +122,7 @@ export function tree(b:Builder,x:number,z:number,kind:'ginkgo'|'maple'|'green',s
  const cs={ginkgo:['#e2b93b','#f0cd56','#cf9f2e'],maple:['#d0672f','#e3893c','#b9502a'],green:['#6f8a4f','#8a9b55','#a7a95d']}[kind];
  b.cyl(.2*s,2.8*s,'#6e5a46',x,1.4*s,z,{},.13*s,8);b.cyl(.06*s,1.1*s,'#6e5a46',x+.35*s,2.5*s,z,{rz:-.6},.04*s,6);
  const blobs:[number,number,number,number][]=[[0,3.5,0,1.35],[-.8,3,.3,.95],[.8,3.2,-.2,1],[.2,4.3,.2,.9],[-.3,3.6,-.7,.85],[.4,3.1,.8,.8]];
- blobs.forEach(([dx,dy,dz,r],i)=>b.blob(r*s,cs[i%3],x+dx*s,dy*s,z+dz*s,{},1));
+ blobs.forEach(([dx,dy,dz,r],i)=>b.blob(r*s,cs[i%3],x+dx*s,dy*s,z+dz*s,{},3));
 }
 export function bench(b:Builder,x:number,z:number,ry=0,w=2.2){
  const o=(dx:number,dy:number,dz:number):[number,number,number]=>[x+Math.cos(ry)*dx+Math.sin(ry)*dz,dy,z-Math.sin(ry)*dx+Math.cos(ry)*dz];
@@ -116,7 +136,7 @@ export function lampPost(b:Builder,x:number,z:number,h=3.8){
 }
 export function planter(b:Builder,x:number,z:number,w=1.2,flowers=['#d9644a','#f0c75e','#c98bc2']){
  b.box(w,.45,.6,'#b7714a',x,.225,z,{tile:1});b.box(w-.1,.05,.5,'#5c4632',x,.45,z);
- for(let i=0;i<Math.round(w*4);i++){const fx=x-w/2+.15+i*(w-.3)/Math.max(1,Math.round(w*4)-1);b.blob(.14,i%2?'#6f8f55':'#5f804c',fx,.55,z+(i%2?.1:-.1),{},0);b.sphere(.05,flowers[i%flowers.length],fx,.68,z+(i%2?.12:-.08),{cast:false},[6,4]);}
+ for(let i=0;i<Math.round(w*4);i++){const fx=x-w/2+.15+i*(w-.3)/Math.max(1,Math.round(w*4)-1);b.blob(.14,i%2?'#6f8f55':'#5f804c',fx,.55,z+(i%2?.1:-.1),{},2);b.sphere(.05,flowers[i%flowers.length],fx,.68,z+(i%2?.12:-.08),{cast:false},[6,4]);}
 }
 export function glintTexture(){return tex.glow('#fff8dcff','#fff8dc00');}
 export type { Opts };

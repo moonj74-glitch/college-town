@@ -43,7 +43,7 @@ export function buildCommons(_shared:Shared):Area{
  a.obstacles.push([-1.8,-4.1,2.8,.9]);a.targets.push({id:'act:aid',label:'Visit the Bursar’s Aid Lab',pos:V(-1.8,1.3,-3.8),reach:2.6});
  // Wellness Center (north, right): a quiet corner.
  b.box(3,.02,2.2,mat('#ffffff',{map:tex.stripes('#9bbf8a','#eef0e4',6),outline:false}),3.6,.01,-3.2,{cast:false});
- for(const x of [2.7,4.5]){b.blob(.42,'#c98bc2',x,.3,-3.4,{scale:[1,.6,1]});}b.cyl(.18,.35,'#b7714a',5.6,.17,-3.9);for(let i=0;i<7;i++){const q=i/7*Math.PI*2;b.cone(.06,.5,'#5f8a4f',5.6+Math.cos(q)*.1,.6,-3.9+Math.sin(q)*.1,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}
+ for(const x of [2.7,4.5]){b.blob(.42,'#c98bc2',x,.3,-3.4,{scale:[1,.6,1]},3);}b.cyl(.18,.35,'#b7714a',5.6,.17,-3.9);for(let i=0;i<7;i++){const q=i/7*Math.PI*2;b.cone(.06,.5,'#5f8a4f',5.6+Math.cos(q)*.1,.6,-3.9+Math.sin(q)*.1,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}
  sign(s,'WELLNESS CENTER\nRest · Move · Talk',2,.6,3.6,2.6,-4.72,{bg:'#6f8d80',fg:'#f6f1e2',size:72});
  a.obstacles.push([2.7,-3.4,.9,.9],[4.5,-3.4,.9,.9]);a.targets.push({id:'act:wellness',label:'Step into the Wellness Center',pos:V(3.6,1.2,-3.3),reach:2.8});
  // Common Kitchen (east).

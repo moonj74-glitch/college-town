@@ -80,7 +80,7 @@ export function buildHill(shared:Shared):Area{
  for(const [x,z,k] of [[-12.4,-4.4,'green'],[12.5,8.6,'green'],[-12.5,9,'green'],[4.6,11.2,'green']] as [number,number,'green'][]){tree(b,x,z,k,.95);a.circles.push([x,z,.42]);}
  bench(b,-2.6,1.4,Math.PI/2,2);a.obstacles.push([-2.6,1.4,.8,2.1]);bench(b,2.6,1.4,-Math.PI/2,2);a.obstacles.push([2.6,1.4,.8,2.1]);bench(b,-7.5,6.1,Math.PI,2.2);a.obstacles.push([-7.5,6.1,2.3,.8]);
  planter(b,-3.2,-7,1.6,['#c98bc2','#f0c75e']);planter(b,3.2,-7,1.6,['#f0c75e','#e98a4f']);a.obstacles.push([-3.2,-7,1.6,.6],[3.2,-7,1.6,.6]);
- for(let z=-7;z<=12;z+=1.3){b.blob(.75,'#3f5a44',-14.8,1.1,z,{},1);b.blob(.75,'#3f5a44',14.8,1.1,z,{},1);}
+ for(let z=-7;z<=12;z+=1.3){b.blob(.75,'#3f5a44',-14.8,1.1,z,{},3);b.blob(.75,'#3f5a44',14.8,1.1,z,{},3);}
  stringLights(b,[-3.5,3.9,-6],[3.5,3.9,-6],16);stringLights(b,[-4,3.9,7],[4,3.9,6.5],16);
  for(let i=0;i<20;i++){const ang=i/20*Math.PI*2,r=62+(i*17%14),h=6+(i*31%12);if(Math.cos(ang)<-.2&&Math.abs(Math.sin(ang))<.5)continue;b.box(7,h,5,mat('#2b3150',{outline:false}),Math.sin(ang)*r,h/2-1,Math.cos(ang)*r,{ry:ang,cast:false,receive:false});for(let k=0;k<3;k++)b.box(.8,.9,.1,mat('#ffd08a',{emissive:'#ffb85a',emissiveIntensity:.8,outline:false}),Math.sin(ang)*(r-2.6)+Math.cos(ang)*(k-1)*2,2+(k%2)*2.4,Math.cos(ang)*(r-2.6)-Math.sin(ang)*(k-1)*2,{ry:ang,cast:false,receive:false});}
  b.flush();
