@@ -61,3 +61,4 @@ body[data-area=party] .location,body[data-area=party] .key-hints{background:#1f2
 /* v0.8: how to play, certificate. */
 .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.guide>div{background:#fffaf0;border:1px solid #d2ccb2;border-radius:10px;padding:10px 14px}.guide h3{margin:4px 0;font:1.05rem Georgia,serif}.guide p{font-size:.84rem;margin:6px 0}
 .certificate{border:6px double #bd863f;border-radius:6px;padding:18px 22px;background:#fffdf6;text-align:center}.certificate h1{margin:10px 0}.certificate .eyebrow{justify-content:center;gap:12px}
+#stick.floating{background:#244b3d80;transition:none}

@@ -30,6 +30,10 @@ export class World {
  pick(){const origin=this.camera.position,forward=this.camera.getWorldDirection(new T.Vector3());let best=-1;this.interaction=null;
   for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const delta=t.pos.clone().sub(origin);const flat=Math.hypot(delta.x,delta.z);if(flat>t.reach)continue;const dot=forward.dot(delta.clone().normalize());if(dot<(t.small?.62:.75))continue;const score=dot-flat*.04;if(score>best&&(!t.small||this.canSee(t))){best=score;this.interaction=t;}}
   return this.interaction;}
+ // What a tap or click at a screen point means: the nearest usable thing drawn close to that point.
+ pickAt(cx:number,cy:number){const origin=this.camera.position,v=new T.Vector3();let best=Infinity,hit:Target|null=null;const w=innerWidth,h=innerHeight,slop=Math.max(46,Math.min(w,h)*.09);
+  for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const flat=Math.hypot(t.pos.x-origin.x,t.pos.z-origin.z);if(flat>t.reach)continue;v.copy(t.pos).project(this.camera);if(v.z>1||v.z<-1)continue;const sx=(v.x+1)/2*w,sy=(1-v.y)/2*h,d=Math.hypot(sx-cx,sy-cy);if(d>slop*(t.small?.8:1.6))continue;const score=d+flat*12;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
+  return hit;}
  sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
  update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);}
  resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);}

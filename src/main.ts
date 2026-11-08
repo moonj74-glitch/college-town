@@ -1,5 +1,5 @@
 import './style.css';
-import { World } from './world';
+import { World,type Target } from './world';
 import { Input } from './input';
 import { Progress,IndexedStore,DUCK_ID,finishAct,flagAct,actsDone,earned,toggleDisplay,paint,chooseItem,chosenItem,collect,display,flag,flag2,flag3,met,place,rotate,unplace,validate,type Save } from './state';
 import { Lab,lanes,type Band } from './lab';
@@ -19,7 +19,7 @@ $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College 
 <div id="notice" role="status"></div><div id="save-error" role="alert" hidden><span id="save-error-text"></span><button id="retry">Retry</button><button id="quick-backup">Back up now</button></div>
 <div id="crosshair" aria-hidden="true">·</div><div id="prompt" hidden></div><div id="fade" aria-hidden="true"><span id="fade-text"></span></div><div id="measure" aria-hidden="true" hidden></div>
 <footer id="explore-hud"><div class="location" id="location"></div><div class="key-hints">W A S D <span>walk</span> &nbsp; ↔ <span>look</span> &nbsp; E <span>interact</span> &nbsp; J <span>journal</span></div></footer>
-<div id="stick" aria-label="Touch movement stick"><i></i><span>MOVE</span></div><button id="action" hidden>Interact</button><span id="look-hint">DRAG TO LOOK</span>
+<div id="stick" aria-label="Touch movement stick"><i></i><span>MOVE</span></div><button id="action" hidden>Interact</button><span id="look-hint">DRAG TO LOOK · TAP TO USE</span>
 <dialog id="panel" aria-labelledby="panel-title"></dialog>`;
 let world:World;
 try{world=new World($<HTMLCanvasElement>('world'));}catch(e){$('panel').innerHTML='<p class="eyebrow">COLLEGE TOWN</p><h1 id="panel-title">The town could not open.</h1><p>This browser could not start the 3D renderer. Try a browser with WebGL2 and hardware acceleration enabled.</p>';($('panel') as HTMLDialogElement).showModal();throw e;}
@@ -29,7 +29,7 @@ setGroupPhoto(s=>s.case3.includes('sealed')?groupPhoto(s,640):'');
 const input=new Input($('world'),$('stick'));const progress=new Progress(new IndexedStore());const lab=new Lab();const sound=new Sound();
 // The guide opens by itself once, on a brand-new visit (remembered in this browser only).
 let guideFirst=false;const firstTime=()=>{if(hadSave||(new URLSearchParams(location.search).has('test')&&!new URLSearchParams(location.search).has('guide')))return false;try{return !localStorage.getItem('college-town-guided');}catch{return false;}};const markGuided=()=>{try{localStorage.setItem('college-town-guided','1');}catch{}};
-let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
+const vel={x:0,z:0};let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
 const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +38,7 @@ function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.
 function note(t:string,ms=4500){$('notice').textContent=t;noticeUntil=performance.now()+ms;}
 const found=()=>progress.state.items.length;
 function setLocation(){const a=AREAS[world.area.id];$('location').innerHTML=`<span>${a.number} / ${a.name}</span><b>${a.line}</b><em class="next" id="next-step" hidden></em>`;renderNext();$('level-label').textContent=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`;document.body.dataset.area=world.area.id;}
-function applyState(){const s=progress.state,p=s.player;world.enter(p.area);world.camera.position.set(p.x,1.65,p.z);yaw=p.yaw;pitch=p.pitch;
+function applyState(){vel.x=vel.z=0;const s=progress.state,p=s.player;world.enter(p.area);world.camera.position.set(p.x,1.65,p.z);yaw=p.yaw;pitch=p.pitch;
  if(!world.walkable(p.x,p.z)){const sp=Object.values(world.area.spawns)[0];world.camera.position.set(sp[0],1.65,sp[1]);yaw=sp[2];note('Your arrival point was adjusted to a clear spot.');}
  world.camera.fov=s.settings.fov;world.camera.updateProjectionMatrix();document.documentElement.style.setProperty('--text-scale',String(s.settings.textSize/100));sound.setVolume(s.settings.volume/100);world.sync(s);setLocation();}
 // The next step of a case you have started on this level, and how to get there (journal: Where next).
@@ -86,7 +86,7 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
   bind('enter',()=>{if(firstTime()){guideFirst=true;open('guide');}else resume(false);});bind('guide-btn',()=>open('guide'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));}
  if(next==='guide'){const first=guideFirst;guideFirst=false;if(first)markGuided();
   panel.innerHTML=top('HOW TO PLAY')+`<h1 id="panel-title">${first?'Welcome to College Town.':'How to play'}</h1><p class="intro">There’s nothing to pass and nowhere you have to be. Wander, notice things, and follow whatever looks interesting.</p>
-  <div class="guide"><div><h3>Getting around</h3><p><b>Computer:</b> W A S D to walk, drag (or arrow keys) to look, E to use what you’re facing, J for your journal, Escape for the menu.</p><p><b>Phone or tablet:</b> the stick on the left walks, drag the scene to look, and the action button uses things. Landscape gives you more room.</p></div>
+  <div class="guide"><div><h3>Getting around</h3><p><b>Computer:</b> W A S D to walk, drag (or arrow keys) to look, E or a click to use what you’re facing, J for your journal, Escape for the menu.</p><p><b>Phone or tablet:</b> the stick on the left walks (or put your thumb anywhere in the lower left), drag the scene to look, and tap something nearby, or the action button, to use it. Landscape gives you more room.</p></div>
   <div><h3>Three levels</h3><p>The Old Quad on an autumn afternoon, Library Hill at dusk, and Centennial Night. Wait at the Night Bus stop to ride between them, any time. Doors lead inside.</p></div>
   <div><h3>Stories and keepsakes</h3><p>Each level has an optional mystery and six keepsakes to find (two of them rare). Talk to people; they notice things too. The journal’s <b>Where next</b> tab always says what’s open and how to get there.</p></div>
   <div><h3>Campus Life</h3><p>Ten activities around campus: the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room. Each earns a badge and a decoration for Room 2B.</p></div>
@@ -265,7 +265,7 @@ function travel(to:AreaId){if(travelling)return;const from=world.area.id;travell
  const swap=()=>{world.enter(to);const sp=world.area.spawns[from]??Object.values(world.area.spawns)[0];world.camera.position.set(sp[0],1.65,sp[1]);yaw=sp[2];pitch=0;if(!backdrop){setLocation();sound.setArea(to);}travelling=false;commit(x=>({...x,player:{area:to,x:sp[0],z:sp[1],yaw:sp[2],pitch:0}}));if(backdrop)world.enter('quad');};
  const caption=LEVEL_OF[to]!==LEVEL_OF[from]?({hill:'Library Hill, at dusk…',quad:'Back in the afternoon…',party:'That night, the whole town turned out…'} as Record<string,string>)[to]??'':'';$('fade-text').textContent=caption;
  if(reduced()){swap();if(caption)note(caption);return;}$('fade').classList.add('on');setTimeout(()=>{swap();$('fade').classList.remove('on');},caption?1100:280);}
-function interact(){if(!input.active||travelling)return;const target=world.pick();if(!target)return;const id=target.id;
+function interact(chosen?:Target|null){if(!input.active||travelling)return;const target=chosen??world.pick();if(!target)return;const id=target.id;
  if(id.startsWith('find:')){const fid=id.slice(5),f=findable(fid)!;commit(x=>collect(x,fid));if(fid===DUCK_ID)sound.squeak();else sound.pickup();const n=found(),lv=LEVEL_OF[f.area],mine=FINDABLES.filter(x=>LEVEL_OF[x.area]===lv),got=mine.filter(x=>progress.state.items.includes(x.id)).length;const done=n===FINDABLES.length?' That’s every last one in College Town!':got===mine.length?` That’s all six on Level ${lv}!`:'';note(`${f.name}${f.rare?' (rare!)':''}. ${f.blurb} · ${n} of ${FINDABLES.length} found.${done}`,6500);if(done)sound.success();}
  else if(id.startsWith('door:'))travel(id.slice(5) as AreaId);
  else if(id.startsWith('act:'))open('act',id.slice(4));
@@ -278,8 +278,8 @@ function interact(){if(!input.active||travelling)return;const target=world.pick(
  else if(['shelf','board','planner','mirror','collection','kiosk','microfilm','sundial','stone','telescope','fountain','exhibit','stage','photo','certificate'].includes(id))open(id);
  else open('flavor',id);}
 world.onBurst=()=>{if(mode==='play')sound.pop();};
-input.onPause=()=>open('pause');input.onInteract=interact;input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');
-bind('pause',()=>open('pause'));bind('journal-btn',()=>open('journal'));bind('action',interact);bind('quick-backup',download);bind('retry',()=>{if(progress.protectedSave)note('Stored data was left untouched. Use a valid backup in the restore menu, or keep a backup of this temporary visit.');else void progress.save();});
+input.onPause=()=>open('pause');input.onInteract=()=>interact();input.onTap=(x,y)=>{const t=world.pickAt(x,y);if(t)interact(t);};input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');
+bind('pause',()=>open('pause'));bind('journal-btn',()=>open('journal'));bind('action',()=>interact());bind('quick-backup',download);bind('retry',()=>{if(progress.protectedSave)note('Stored data was left untouched. Use a valid backup in the restore menu, or keep a backup of this temporary visit.');else void progress.save();});
 panel.addEventListener('cancel',e=>{e.preventDefault();if(busy||mode==='title'||mode==='elsewhere')return;if(backdrop)open('title');else open('pause');});
 panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFrame(()=>{if(!panel.open&&mode!=='play')open(backdrop?'title':'pause');});});window.addEventListener('resize',()=>world.resize());
 // Save where you are the moment the page is hidden or closed (phones may end a background tab without warning).
@@ -294,9 +294,12 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  if(input.active&&!travelling){world.adjustQuality(elapsed);const s=progress.state.settings;let dx=input.look.x;const dy=input.look.y;input.look={x:0,y:0};if(s.snapTurn){snapAccumulator+=dx;if(Math.abs(snapAccumulator)>65&&now-lastSnap>230){yaw=wrap(yaw-Math.sign(snapAccumulator)*Math.PI/6);snapAccumulator=0;lastSnap=now;}}else yaw=wrap(yaw-dx*.003*s.sensitivity);
  pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.0025*s.sensitivity*(s.invertY?-1:1)));const k=input.keys;
  if(!s.snapTurn)yaw=wrap(yaw+((k.has('ArrowLeft')?1:0)-(k.has('ArrowRight')?1:0))*dt*1.6);else if(now-lastSnap>250&&(k.has('ArrowLeft')||k.has('ArrowRight'))){yaw=wrap(yaw+(k.has('ArrowLeft')?1:-1)*Math.PI/6);lastSnap=now;}
- pitch=Math.max(-1.2,Math.min(1.2,pitch+((k.has('ArrowUp')?1:0)-(k.has('ArrowDown')?1:0))*dt));let x=(k.has('KeyD')?1:0)-(k.has('KeyA')?1:0)+input.stick.x;let z=(k.has('KeyS')?1:0)-(k.has('KeyW')?1:0)+input.stick.y;const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}moving=Math.min(1,len);const speed=(world.area.id==='quad'||world.area.id==='party'||world.area.id==='hill'?3.1:2.4)*dt;const px=world.camera.position.x+(x*Math.cos(yaw)+z*Math.sin(yaw))*speed;const pz=world.camera.position.z+(-x*Math.sin(yaw)+z*Math.cos(yaw))*speed;const cp=world.camera.position;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;
+ pitch=Math.max(-1.2,Math.min(1.2,pitch+((k.has('ArrowUp')?1:0)-(k.has('ArrowDown')?1:0))*dt));let x=(k.has('KeyD')?1:0)-(k.has('KeyA')?1:0)+input.stick.x;let z=(k.has('KeyS')?1:0)-(k.has('KeyW')?1:0)+input.stick.y;const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}const top=world.area.id==='quad'||world.area.id==='party'||world.area.id==='hill'?3.1:2.4;
+ // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
+ const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
+ const cp=world.camera.position,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
  world.camera.rotation.set(pitch,yaw,0);const target=world.pick();$('prompt').hidden=!target;$('prompt').textContent=target?`E  ·  ${target.label}`:'';$('action').hidden=!target;$('action').textContent=target?target.label:'';saveClock+=dt;if(saveClock>1){saveClock=0;checkpoint();}
- }else{$('prompt').hidden=true;$('action').hidden=true;}
+ }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);
  const tape=mode==='play'&&world.area.id==='hill'&&progress.state.case2.includes('feet'),tapeText=tape?`📏 ${Math.hypot(world.camera.position.x,world.camera.position.z+2).toFixed(1)} m from the sundial`:'';if($('measure').textContent!==tapeText){$('measure').textContent=tapeText;$('measure').hidden=!tape;}
  if(backdrop){const a=reduced()?.5:Math.sin(clock*.05)*.95;world.camera.position.set(Math.sin(a)*13.5+.5,4.2,Math.cos(a)*13.5-1);world.camera.lookAt(.5,2.2,-1.5);}
@@ -308,4 +311,4 @@ requestAnimationFrame(frame);
 // (The game finishes starting after the page's load event, so register now if it has already fired.)
 if(!import.meta.env.DEV&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){const reg=()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});};if(document.readyState==='complete')reg();else addEventListener('load',reg);}
 // Inspection hooks exist only in the development server with an explicit test URL.
-if(import.meta.env.DEV&&new URLSearchParams(location.search).has('test'))Object.assign(window,{__CT:{models:await import('./models'),progress,lab,world,input,open,applyState,frames,travel,sound,teleport:(x:number,z:number,y=0)=>{world.camera.position.set(x,1.65,z);yaw=y;pitch=0;world.camera.rotation.set(0,y,0);},look:(p:number)=>{pitch=p;world.camera.rotation.set(p,yaw,0);}}});
+if(import.meta.env.DEV&&new URLSearchParams(location.search).has('test'))Object.assign(window,{__CT:{models:await import('./models'),progress,lab,world,input,open,applyState,frames,travel,sound,teleport:(x:number,z:number,y=0)=>{vel.x=vel.z=0;world.camera.position.set(x,1.65,z);yaw=y;pitch=0;world.camera.rotation.set(0,y,0);},look:(p:number)=>{pitch=p;world.camera.rotation.set(p,yaw,0);}}});

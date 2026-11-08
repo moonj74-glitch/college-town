@@ -14,6 +14,28 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
+## VG AUTONOMYv1 (Claude Code, 2026-11-08), stopped at Jason's wrap-up request
+
+Jason asked for autonomous improvement, then withdrew it ("Game wrap-up prompt v1"). Status:
+
+- **Done and verified (commit `a387825`):** rounder cartoon characters, following the approved Little Doctors cartoon reference as a visual guide only. That repository was read once and not changed.
+  - Smooth heads and bodies; eye whites, pupils, highlights, brows, cheeks and a smile; rounded shoes and hands.
+  - Smoother hedges, trees and bushes; matching mirror portrait and group-photo faces.
+  - Checks: `npm test` 55/55, `node tests/browser.mjs` 26/26.
+- **Controls, checkpoint commit (not fully verified):**
+  - Tap or click something nearby to use it, with the browser's follow-up click swallowed.
+  - A circular touch stick with a dead zone. A thumb in the lower-left of the scene becomes a floating stick.
+  - Walking eases in and out (about 0.2 s).
+  - The guide and the look hint mention tapping.
+  - New tests: `tests/controls.test.ts` and `tests/controls.mjs`. `npm test` 60/60 and the type check pass.
+  - In `node tests/controls.mjs`, 7 of 8 checks pass. The failure is "Phone: tapping a person talks to them": inside the suite, a touch tap on Rosa doesn't open her panel. The same tap works in an isolated reproduction (`test-results/tapdbg.mjs`, gitignored), even after the floating-stick step, so the cause is still unknown.
+  - The full `tests/browser.mjs` and `tests/campus.mjs` suites were not re-run after the controls change.
+- **To resume:**
+  1. Find why the suite's phone tap fails (compare it with the repro).
+  2. Re-run `tests/browser.mjs`, `tests/campus.mjs` and the performance route.
+  3. Then update the version and docs.
+- **Not tested:** real iPhone or Android phones, Safari, Firefox. Nothing deployed.
+
 ## Built — v0.8 complete app (Claude Code, 2026-11-06)
 
 Jason: "Please make the full and complete app with all components and improve anything you can." Scope: College Town only, with no new level and no save-format change.
