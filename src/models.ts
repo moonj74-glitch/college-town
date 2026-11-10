@@ -38,8 +38,8 @@ export function person(l:Look):Figure{
   h.add(new T.TorusGeometry(.036,.008,6,16,Math.PI),flat('#8a3b33'),0,.1,.172,{rz:Math.PI,cast:false});
  }
  const hair=c(l.hair);
- if(l.style==='beanie'){h.sphere(.212,hair,0,.27,-.01,{scale:[1,.8,1]},SMOOTH);h.cyl(.207,.07,hair,0,.23,-.01,{},.207,22);h.sphere(.05,hair,0,.42,-.01,{},ROUND);}
- else if(l.style==='wrap'){h.sphere(.216,hair,0,.26,-.02,{scale:[1.02,.92,1.04]},SMOOTH);h.sphere(.1,hair,0,.36,-.12,{},ROUND);}
+ if(l.style==='beanie'){h.sphere(.212,hair,0,.31,-.01,{scale:[1,.8,1]},SMOOTH);h.cyl(.207,.07,hair,0,.29,-.01,{},.207,22);h.sphere(.05,hair,0,.46,-.01,{},ROUND);}
+ else if(l.style==='wrap'){h.sphere(.216,hair,0,.31,-.05,{scale:[1.02,.92,1.04]},SMOOTH);h.sphere(.1,hair,0,.41,-.15,{},ROUND);}
  else if(l.style!=='buzz'){h.sphere(.206,hair,0,.25,-.025,{scale:[1,.78,1.02]},SMOOTH);
   if(l.style==='curly')for(let i=0;i<9;i++){const a=i/9*Math.PI*2;h.sphere(.07,hair,Math.cos(a)*.17,.3+Math.sin(i)*.03,Math.sin(a)*.15-.03,{},ROUND);}
   if(l.style==='long')h.capsule(.15,.24,hair,0,.02,-.12,{scale:[1.2,1,.55]},cap);

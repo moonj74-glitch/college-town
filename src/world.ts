@@ -31,8 +31,17 @@ export class World {
   for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const delta=t.pos.clone().sub(origin);const flat=Math.hypot(delta.x,delta.z);if(flat>t.reach)continue;const dot=forward.dot(delta.clone().normalize());if(dot<(t.small?.62:.75))continue;const score=dot-flat*.04;if(score>best&&(!t.small||this.canSee(t))){best=score;this.interaction=t;}}
   return this.interaction;}
  // What a tap or click at a screen point means: the nearest usable thing drawn close to that point.
- pickAt(cx:number,cy:number){const origin=this.camera.position,v=new T.Vector3();let best=Infinity,hit:Target|null=null;const w=innerWidth,h=innerHeight,slop=Math.max(46,Math.min(w,h)*.09);
-  for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const flat=Math.hypot(t.pos.x-origin.x,t.pos.z-origin.z);if(flat>t.reach)continue;v.copy(t.pos).project(this.camera);if(v.z>1||v.z<-1)continue;const sx=(v.x+1)/2*w,sy=(1-v.y)/2*h,d=Math.hypot(sx-cx,sy-cy);if(d>slop*(t.small?.8:1.6))continue;const score=d+flat*12;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
+ // What a tap or click at a screen point means. The tolerance is set in metres, so tapping a
+ // person's face or shoes, or anywhere on a door, works up close as well as from a few steps away.
+ pickAt(cx:number,cy:number){const cam=this.camera,origin=cam.position,w=innerWidth,h=innerHeight,top=new T.Vector3(),bottom=new T.Vector3();let best=Infinity,hit:Target|null=null;
+  const toScreen=(v:T.Vector3)=>{v.project(cam);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h,ok:v.z>-1&&v.z<1};};
+  for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const flat=Math.hypot(t.pos.x-origin.x,t.pos.z-origin.z);if(flat>t.reach)continue;
+   const dist=Math.max(.3,t.pos.distanceTo(origin)),pxPerM=h/(2*Math.tan(cam.fov*Math.PI/360)*dist);
+   // Small finds answer around their point; everything else along an upright span from near the floor to just above the point.
+   const a=toScreen(top.copy(t.pos).setY(t.small?t.pos.y:t.pos.y+.3)),b=toScreen(bottom.copy(t.pos).setY(t.small?t.pos.y:Math.max(.05,t.pos.y-1.3)));if(!a.ok&&!b.ok)continue;
+   const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy,k=len2?Math.max(0,Math.min(1,((cx-a.x)*dx+(cy-a.y)*dy)/len2)):0,d=Math.hypot(cx-(a.x+dx*k),cy-(a.y+dy*k));
+   const slop=t.small?Math.max(36,.16*pxPerM):Math.max(46,.32*pxPerM);if(d>slop)continue;
+   const score=d/slop+flat*.05;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
   return hit;}
  sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
  update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);}

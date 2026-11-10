@@ -262,7 +262,7 @@ function drawLab(){if(mode!=='lab'||!$('phase-label'))return;const running=lab.p
 }
 
 function travel(to:AreaId){if(travelling)return;const from=world.area.id;travelling=true;input.clear();sound.door();
- const swap=()=>{world.enter(to);const sp=world.area.spawns[from]??Object.values(world.area.spawns)[0];world.camera.position.set(sp[0],1.65,sp[1]);yaw=sp[2];pitch=0;if(!backdrop){setLocation();sound.setArea(to);}travelling=false;commit(x=>({...x,player:{area:to,x:sp[0],z:sp[1],yaw:sp[2],pitch:0}}));if(backdrop)world.enter('quad');};
+ const swap=()=>{vel.x=vel.z=0;world.enter(to);const sp=world.area.spawns[from]??Object.values(world.area.spawns)[0];world.camera.position.set(sp[0],1.65,sp[1]);yaw=sp[2];pitch=0;if(!backdrop){setLocation();sound.setArea(to);}travelling=false;commit(x=>({...x,player:{area:to,x:sp[0],z:sp[1],yaw:sp[2],pitch:0}}));if(backdrop)world.enter('quad');};
  const caption=LEVEL_OF[to]!==LEVEL_OF[from]?({hill:'Library Hill, at dusk…',quad:'Back in the afternoon…',party:'That night, the whole town turned out…'} as Record<string,string>)[to]??'':'';$('fade-text').textContent=caption;
  if(reduced()){swap();if(caption)note(caption);return;}$('fade').classList.add('on');setTimeout(()=>{swap();$('fade').classList.remove('on');},caption?1100:280);}
 function interact(chosen?:Target|null){if(!input.active||travelling)return;const target=chosen??world.pick();if(!target)return;const id=target.id;
@@ -296,7 +296,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  if(!s.snapTurn)yaw=wrap(yaw+((k.has('ArrowLeft')?1:0)-(k.has('ArrowRight')?1:0))*dt*1.6);else if(now-lastSnap>250&&(k.has('ArrowLeft')||k.has('ArrowRight'))){yaw=wrap(yaw+(k.has('ArrowLeft')?1:-1)*Math.PI/6);lastSnap=now;}
  pitch=Math.max(-1.2,Math.min(1.2,pitch+((k.has('ArrowUp')?1:0)-(k.has('ArrowDown')?1:0))*dt));let x=(k.has('KeyD')?1:0)-(k.has('KeyA')?1:0)+input.stick.x;let z=(k.has('KeyS')?1:0)-(k.has('KeyW')?1:0)+input.stick.y;const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}const top=world.area.id==='quad'||world.area.id==='party'||world.area.id==='hill'?3.1:2.4;
  // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
- const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
+ const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(len<.01&&Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
  const cp=world.camera.position,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
  world.camera.rotation.set(pitch,yaw,0);const target=world.pick();$('prompt').hidden=!target;$('prompt').textContent=target?`E  ·  ${target.label}`:'';$('action').hidden=!target;$('action').textContent=target?target.label:'';saveClock+=dt;if(saveClock>1){saveClock=0;checkpoint();}
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
