@@ -1,6 +1,6 @@
-# College Town v0.8 — the complete app
+# College Town v0.9 — the complete app, friendlier and easier to play
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -14,27 +14,36 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
-## VG AUTONOMYv1 (Claude Code, 2026-11-08), stopped at Jason's wrap-up request
+## Built — v0.9 friendlier characters and easier touch play (Claude Code, 2026-11-08 to 2026-11-10)
 
-Jason asked for autonomous improvement, then withdrew it ("Game wrap-up prompt v1"). Status:
+How it started: on 2026-11-08 Jason's "VG AUTONOMYv1" asked for autonomous improvement toward the approved Little Doctors cartoon 3D look (as a visual reference only). He then withdrew it with "Game wrap-up prompt v1", and the work was checkpointed. On 2026-11-10 he asked to "take this game to the next phase of completion". That is this release. The scope is College Town only: no new level, no save-format change (still schema version 5), and nothing deployed.
 
-- **Done and verified (commit `a387825`):** rounder cartoon characters, following the approved Little Doctors cartoon reference as a visual guide only. That repository was read once and not changed.
-  - Smooth heads and bodies; eye whites, pupils, highlights, brows, cheeks and a smile; rounded shoes and hands.
-  - Smoother hedges, trees and bushes; matching mirror portrait and group-photo faces.
-  - Checks: `npm test` 55/55, `node tests/browser.mjs` 26/26.
-- **Controls, checkpoint commit (not fully verified):**
-  - Tap or click something nearby to use it, with the browser's follow-up click swallowed.
-  - A circular touch stick with a dead zone. A thumb in the lower-left of the scene becomes a floating stick.
-  - Walking eases in and out (about 0.2 s).
-  - The guide and the look hint mention tapping.
-  - New tests: `tests/controls.test.ts` and `tests/controls.mjs`. `npm test` 60/60 and the type check pass.
-  - In `node tests/controls.mjs`, 7 of 8 checks pass. The failure is "Phone: tapping a person talks to them": inside the suite, a touch tap on Rosa doesn't open her panel. The same tap works in an isolated reproduction (`test-results/tapdbg.mjs`, gitignored), even after the floating-stick step, so the cause is still unknown.
-  - The full `tests/browser.mjs` and `tests/campus.mjs` suites were not re-run after the controls change.
-- **To resume:**
-  1. Find why the suite's phone tap fails (compare it with the repro).
-  2. Re-run `tests/browser.mjs`, `tests/campus.mjs` and the performance route.
-  3. Then update the version and docs.
-- **Not tested:** real iPhone or Android phones, Safari, Firefox. Nothing deployed.
+- **Characters:**
+  - Every neighbor is a rounder cartoon figure: smooth head and tapered body; eyes with whites, pupils and a highlight; brows, cheeks and a smile; rounded shoes and hands.
+  - Theo's beanie and Ines's head wrap sit above the eyes.
+  - Statues keep a plain stone face.
+  - The mirror portrait and the group photo use the same face.
+  - The Little Doctors demo (`cartoon-demo.html` at `ca03b80`) was read once for reference. That repository was not changed.
+- **Scenery:** hedges, trees and planter bushes use smoother shapes.
+- **Touch and mouse:**
+  - Tap or click something nearby to use it. The tolerance is in metres along a person's or door's height, so a face, legs or the edge of a door works up close. Reach is unchanged, and small finds still must be in plain sight. The browser's follow-up click after a tap is swallowed so it can't press a button in the panel that just opened.
+  - With the mouse locked, a click uses what the crosshair is on.
+  - The touch stick is circular, with a small dead zone and a gentle curve. Pushing past the rim is no longer faster than full speed.
+  - A thumb anywhere in the lower left of the scene becomes the stick where it lands, and a quick tap there still uses things.
+  - Walking eases in and out (about a fifth of a second) and stops completely. Gentle pushes creep, and there's no momentum through doors.
+  - The guide, the look hint and the README describe tapping.
+- **Version:** 0.9.0; the game shows v0.9; the offline cache is renamed so installed copies update.
+
+Bugs found and fixed during v0.9:
+- A stick pushed beyond its rim walked faster than full speed (found by the new unit test).
+- A tap's follow-up click could press a button in the panel it opened.
+- Taps were timed when handled rather than when they happened, so a slow frame could turn a tap into a hold.
+- Review findings (all fixed): tap tolerance a fixed pixel circle, so misses up close; slow stick pushes snapped to zero; floating-stick taps ignored; a click did nothing with the mouse locked; momentum through doors with reduced motion; hats covering the larger eyes; floating stick active where the stick is hidden; iOS might not send a click after a canvas tap.
+
+Verification (v0.9, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):
+- In progress (2026-11-10): `npm test` 60/60, type check and production build PASS, `node tests/browser.mjs` 26/26 PASS. The Campus Life, controls and performance runs are still going; this section will be updated with their results.
+
+Evidence is in `verification/v0.9/`.
 
 ## Built — v0.8 complete app (Claude Code, 2026-11-06)
 
@@ -388,6 +397,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-05 (Claude Code):** v0.6 is committed on `stage1-prototype`. Still no deployment.
 
 **Update 2026-11-06 (Claude Code):** v0.7 (Campus Life) and v0.8 (complete app) are committed on `stage1-prototype`. Still no deployment.
+
+**Update 2026-11-10 (Claude Code):** v0.9 is committed on `stage1-prototype`. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
