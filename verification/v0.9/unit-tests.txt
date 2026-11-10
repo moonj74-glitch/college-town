@@ -6,11 +6,11 @@
  RUN  v3.2.7 /home/user/college-town
 
  ✓ tests/controls.test.ts (5 tests) 4ms
- ✓ tests/state.test.ts (39 tests) 45ms
- ✓ tests/campus.test.ts (16 tests) 25ms
+ ✓ tests/state.test.ts (39 tests) 51ms
+ ✓ tests/campus.test.ts (16 tests) 21ms
 
  Test Files  3 passed (3)
       Tests  60 passed (60)
-   Start at  13:26:36
-   Duration  655ms (transform 448ms, setup 0ms, collect 657ms, tests 74ms, environment 1ms, prepare 264ms)
+   Start at  14:22:18
+   Duration  639ms (transform 468ms, setup 0ms, collect 705ms, tests 76ms, environment 1ms, prepare 273ms)
 

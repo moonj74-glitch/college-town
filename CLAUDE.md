@@ -33,15 +33,42 @@ How it started: on 2026-11-08 Jason's "VG AUTONOMYv1" asked for autonomous impro
   - Walking eases in and out (about a fifth of a second) and stops completely. Gentle pushes creep, and there's no momentum through doors.
   - The guide, the look hint and the README describe tapping.
 - **Version:** 0.9.0; the game shows v0.9; the offline cache is renamed so installed copies update.
+- **Performance trim:** after a same-machine comparison showed v0.9 slower than v0.8, heads, limbs, torsos and foliage use fewer segments (statues fewer still), with no visible change at talking distance.
 
 Bugs found and fixed during v0.9:
 - A stick pushed beyond its rim walked faster than full speed (found by the new unit test).
 - A tap's follow-up click could press a button in the panel it opened.
 - Taps were timed when handled rather than when they happened, so a slow frame could turn a tap into a hold.
-- Review findings (all fixed): tap tolerance a fixed pixel circle, so misses up close; slow stick pushes snapped to zero; floating-stick taps ignored; a click did nothing with the mouse locked; momentum through doors with reduced motion; hats covering the larger eyes; floating stick active where the stick is hidden; iOS might not send a click after a canvas tap.
+- Review findings (an independent review agent found nothing high-severity; all of these were fixed): tap tolerance a fixed pixel circle, so misses up close; slow stick pushes snapped to zero; floating-stick taps ignored; a click did nothing with the mouse locked; momentum through doors with reduced motion; hats covering the larger eyes; floating stick active where the stick is hidden; iOS might not send a click after a canvas tap.
+
+Details invented in v0.9 (Jason should review): the character face design (eye whites, highlights, cheeks, smile) and the guide's wording about tapping.
 
 Verification (v0.9, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):
-- In progress (2026-11-10): `npm test` 60/60, type check and production build PASS, `node tests/browser.mjs` 26/26 PASS. The Campus Life, controls and performance runs are still going; this section will be updated with their results.
+- **Type check and production build:** PASS. `assets/index-BjT__ZHG.js` 902.81 kB (gzip 263.37 kB), `assets/index-f2wqKj3h.css` 21.30 kB. The >500 kB advisory remains.
+- **`npm test`:** 60/60 PASS: the 55 earlier tests plus 5 new touch-stick tests (dead zone, circular, smooth growth, fine control, knob stays in the ring).
+- **`node tests/browser.mjs`:** 26/26 PASS with no page errors.
+- **`node tests/campus.mjs`:** 20/20 PASS with no page errors.
+- **`node tests/controls.mjs` (new):** 10/10 PASS with no page errors:
+  - clicking a person off-centre talks to them, and clicking the sky does nothing;
+  - dragging never uses anything;
+  - things out of reach aren't used;
+  - tapping a face or legs up close works (this check fails on the earlier fixed-pixel tap code);
+  - with the mouse locked, a click uses the crosshair target;
+  - walking glides briefly and then stops for good;
+  - the statue still blocks you;
+  - phone emulation: the floating stick appears under the thumb, walks and returns home; a tap on Rosa opens her panel; the fixed stick and two-finger look still work.
+  - The phone tap uses real touch timestamps 100 ms apart, because each automation command waits for a slow software frame.
+- **Single-file build:** `dist-single/College-Town.html` (925 kB). Opened from disk, it showed "LEVEL 1 · v0.9", said "Saved" after a walk, and IndexedDB held the new position (schema 5) after a reload. No page errors.
+- **Installed and offline:** the production build served over http was controlled by the service worker, the manifest listed its icons, and a reload with the network off still opened the game.
+- **Performance** (`node tests/performance.mjs`, the same five-minute quad route, software rendering on this container):
+  - v0.9: 300.4 s, 56 rounds, average 11.91 fps, median frame 83.3 ms, p95 150 ms, p99 200 ms, 629 frames above 100 ms, settled at 704×396, 0 page errors, no test hooks.
+  - v0.8 on the same machine, the same day: 13.24 fps, median 66.7 ms, 367 frames above 100 ms.
+  - v0.9 before trimming detail: 10.57 fps, 831 frames above 100 ms. The rounder characters and smoother foliage were trimmed after this measurement.
+  - So v0.9 is about 10% slower than v0.8 here. Software rendering pays for every triangle; a phone GPU should not, but that is unmeasured.
+  - The v0.8 figure of 18.84 fps recorded earlier came from a faster container.
+- **Packages:** `College-Town-v0.9-built-site.zip`, SHA-256 `6478067b215d3363e6d47c8b9d2a4733bfe7b9b0205e959a238e734de8b12c7f`; `College-Town-v0.9-single-file.zip`, SHA-256 `542091340a9af702a967b13f6b597001dbaeb50662cd6fb69898065f3654b0cd`. The built site contains no test hooks.
+- **Screenshots** of Theo, Gus and Ines up close, the portraits, and a before/after of Theo were checked by eye.
+- **NOT TESTED:** a real iPhone or Android phone (so the touch changes are emulation-only), Safari, Firefox, and a human playtest.
 
 Evidence is in `verification/v0.9/`.
 

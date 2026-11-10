@@ -19,15 +19,15 @@
     ]
   },
   "route": "Repeated forward walks and 60-degree keyboard turns; settings menu opened after every ten legs; collision/bounds active.",
-  "rounds": 55,
+  "rounds": 56,
   "pageErrors": [],
-  "durationSeconds": 300.1683999999999,
-  "frames": 3172,
-  "meanFrameMs": 94.59476670870109,
-  "meanFps": 10.571409336834035,
-  "p50FrameMs": 83.39999999999418,
-  "p95FrameMs": 166.6999999999971,
-  "p99FrameMs": 216.6999999999971,
-  "maxFrameMs": 583.3000000000029,
-  "framesOver100ms": 831
+  "durationSeconds": 300.3947999999998,
+  "frames": 3576,
+  "meanFrameMs": 83.96848434004471,
+  "meanFps": 11.909230086258665,
+  "p50FrameMs": 83.29999999998836,
+  "p95FrameMs": 150,
+  "p99FrameMs": 200,
+  "maxFrameMs": 550,
+  "framesOver100ms": 629
 }
