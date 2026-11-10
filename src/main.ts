@@ -11,7 +11,7 @@ import { portraitSVG,groupPhotoSVG,type Face } from './portrait';
 import { setPortrait,setGroupPhoto,LOOKS } from './areas';
 import { Sound } from './audio';
 
-const VERSION='v0.8';
+const VERSION='v0.9';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const esc=(t:string)=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College Town"></canvas>

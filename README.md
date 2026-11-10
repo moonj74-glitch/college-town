@@ -1,8 +1,8 @@
-# College Town v0.8
+# College Town v0.9
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything).
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything). v0.9 gives the neighbors rounder, friendlier cartoon faces and bodies and makes touch play easier (tap to use, a stick that follows your thumb, smoother walking).
 
 ## What's in Level 1
 
@@ -57,13 +57,13 @@ Ten things to try, inside the same town. Each has a full scenario, a result scre
 
 ## Controls
 
-Desktop: WASD walk, drag to look, E interact, J journal, Escape menu. Arrow keys look; Q/R turn 30°. Mouse lock is optional in the menu.
+Desktop: WASD walk, drag to look, E (or a click on something nearby) interact, J journal, Escape menu. Arrow keys look; Q/R turn 30°. Mouse lock is optional in the menu.
 
-Touch: the left stick walks, drag the scene to look, and the action button interacts. Landscape is recommended. Settings include field of view, look sensitivity, text size, sound volume, invert-Y, snap turning and reduced motion. Head bob is always off.
+Touch: the left stick walks, or put your thumb anywhere in the lower left and the stick moves under it. Drag the scene to look. Tap something nearby, or the action button, to use it. Landscape is recommended. Settings include field of view, look sensitivity, text size, sound volume, invert-Y, snap turning and reduced motion. Head bob is always off.
 
 ## Play without installing anything
 
-Open `College-Town.html` (from `College-Town-v0.8-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
+Open `College-Town.html` (from `College-Town-v0.9-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
 
 To put it on a phone, host the built site (`dist/` or the built-site ZIP) on any static web host, open it on the phone, and choose "Add to Home Screen". Once it has been opened, it works offline.
 
@@ -88,7 +88,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.8-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.9-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -112,9 +112,10 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 55 tests (39 state, room, case and lab tests and 16 Campus Life rule tests), including fake IndexedDB round trips, v1 migration and injected failures.
+- `npm test`: 60 tests (39 state, room, case and lab tests, 16 Campus Life rule tests and 5 touch-stick tests), including fake IndexedDB round trips, v1 migration and injected failures.
 - `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/campus.mjs`: browser checks that play all ten Campus Life activities through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
+- `node tests/controls.mjs`: browser checks for tap and click to use, dragging never using anything, reach, easing to a stop, collisions, the floating touch stick and a phone tap (touch emulation, not a real phone).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
 
