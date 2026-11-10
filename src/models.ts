@@ -7,17 +7,18 @@ export interface Figure {root:T.Group;body:T.Group;head:T.Group}
 // The head pivots at the neck so it can turn toward the player. Statues keep a plain stone face.
 const tone=(hex:string,f:number)=>{const c=new T.Color(hex);c.offsetHSL(0,0,f);return '#'+c.getHexString();};
 const blush=(skin:string)=>'#'+new T.Color(skin).lerp(new T.Color('#ff7f7f'),.42).getHexString();
-const SMOOTH:[number,number]=[28,20],ROUND:[number,number]=[16,12];
 export function person(l:Look):Figure{
  const root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);head.position.y=1.47;
- const c=(k:string)=>l.stone?'#8f9f92':k,b=new Builder(body),h=new Builder(head),cap=[6,16];
+ // Detail chosen to look round at talking distance without costing slower phones; statues are seen from further off.
+ const SMOOTH:[number,number]=l.stone?[14,10]:[22,16],ROUND:[number,number]=l.stone?[8,6]:[12,9];
+ const c=(k:string)=>l.stone?'#8f9f92':k,b=new Builder(body),h=new Builder(head),cap=l.stone?[3,8]:[4,12];
  const flat=(k:string)=>mat(k,{outline:false});
  // legs and rounded shoes
  for(const a of [-1,1]){b.capsule(.088,.5,c(l.bottom),a*.105,.47,0,{},cap);b.sphere(.092,c(l.shoes),a*.105,.06,.045,{scale:[.95,.62,1.5]},ROUND);}
  // a smooth, slightly tapered torso
  const torso:[number,number][]=[[0,.74],[.16,.74],[.2,.8],[.205,.98],[.215,1.2],[.2,1.31],[.13,1.38],[0,1.4]];
- b.lathe(torso,c(l.top),0,0,0,{scale:[1,1,.74]},22);
- if(l.coat){b.lathe([[0,.6],[.2,.6],[.225,.7],[.225,1.2],[.21,1.32],[.14,1.39],[0,1.41]],c(l.coat),0,0,-.004,{scale:[1.04,1,.78]},22);b.capsule(.055,.5,c(l.top),0,1.02,.165,{scale:[1.1,1,.4]},cap);}
+ b.lathe(torso,c(l.top),0,0,0,{scale:[1,1,.74]},l.stone?12:18);
+ if(l.coat){b.lathe([[0,.6],[.2,.6],[.225,.7],[.225,1.2],[.21,1.32],[.14,1.39],[0,1.41]],c(l.coat),0,0,-.004,{scale:[1.04,1,.78]},l.stone?12:18);b.capsule(.055,.5,c(l.top),0,1.02,.165,{scale:[1.1,1,.4]},cap);}
  if(l.accent)b.cyl(.212,.07,c(l.accent),0,.86,0,{scale:[1,1,.76]},.21,22);
  // arms with round hands
  for(const a of [-1,1]){b.capsule(.07,.42,c(l.coat??l.top),a*.27,1.05,0,{rz:a*.12},cap);b.sphere(.074,c(l.skin),a*.305,.76,.012,{scale:[.95,1.05,.9]},ROUND);}
@@ -122,7 +123,7 @@ export function tree(b:Builder,x:number,z:number,kind:'ginkgo'|'maple'|'green',s
  const cs={ginkgo:['#e2b93b','#f0cd56','#cf9f2e'],maple:['#d0672f','#e3893c','#b9502a'],green:['#6f8a4f','#8a9b55','#a7a95d']}[kind];
  b.cyl(.2*s,2.8*s,'#6e5a46',x,1.4*s,z,{},.13*s,8);b.cyl(.06*s,1.1*s,'#6e5a46',x+.35*s,2.5*s,z,{rz:-.6},.04*s,6);
  const blobs:[number,number,number,number][]=[[0,3.5,0,1.35],[-.8,3,.3,.95],[.8,3.2,-.2,1],[.2,4.3,.2,.9],[-.3,3.6,-.7,.85],[.4,3.1,.8,.8]];
- blobs.forEach(([dx,dy,dz,r],i)=>b.blob(r*s,cs[i%3],x+dx*s,dy*s,z+dz*s,{},3));
+ blobs.forEach(([dx,dy,dz,r],i)=>b.blob(r*s,cs[i%3],x+dx*s,dy*s,z+dz*s,{},2));
 }
 export function bench(b:Builder,x:number,z:number,ry=0,w=2.2){
  const o=(dx:number,dy:number,dz:number):[number,number,number]=>[x+Math.cos(ry)*dx+Math.sin(ry)*dz,dy,z-Math.sin(ry)*dx+Math.cos(ry)*dz];
@@ -136,7 +137,7 @@ export function lampPost(b:Builder,x:number,z:number,h=3.8){
 }
 export function planter(b:Builder,x:number,z:number,w=1.2,flowers=['#d9644a','#f0c75e','#c98bc2']){
  b.box(w,.45,.6,'#b7714a',x,.225,z,{tile:1});b.box(w-.1,.05,.5,'#5c4632',x,.45,z);
- for(let i=0;i<Math.round(w*4);i++){const fx=x-w/2+.15+i*(w-.3)/Math.max(1,Math.round(w*4)-1);b.blob(.14,i%2?'#6f8f55':'#5f804c',fx,.55,z+(i%2?.1:-.1),{},2);b.sphere(.05,flowers[i%flowers.length],fx,.68,z+(i%2?.12:-.08),{cast:false},[6,4]);}
+ for(let i=0;i<Math.round(w*4);i++){const fx=x-w/2+.15+i*(w-.3)/Math.max(1,Math.round(w*4)-1);b.blob(.14,i%2?'#6f8f55':'#5f804c',fx,.55,z+(i%2?.1:-.1),{},1);b.sphere(.05,flowers[i%flowers.length],fx,.68,z+(i%2?.12:-.08),{cast:false},[6,4]);}
 }
 export function glintTexture(){return tex.glow('#fff8dcff','#fff8dc00');}
 export type { Opts };

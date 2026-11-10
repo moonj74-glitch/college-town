@@ -132,7 +132,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  planter(b,3.8,6.2,1.6,['#f0c75e','#e98a4f']);planter(b,-2.6,6.2,1.6,['#c98bc2','#f0c75e']);a.obstacles.push([3.8,6.2,1.6,.6],[-2.6,6.2,1.6,.6]);
  // East edge: low wall and hedge, notice board and art club table.
  b.box(.5,.75,21,mat('#ffffff',{map:tex.brick('#b8704f','#d7b394')}),15.6,.37,3,{tile:2.4});b.box(.6,.1,21.1,cream,15.6,.78,3);
- for(let z=-7;z<=13;z+=1.25)b.blob(.75,z%2.5?'#5f7f4f':'#6c8b55',16.2,1.25,z,{},3);
+ for(let z=-7;z<=13;z+=1.25)b.blob(.75,z%2.5?'#5f7f4f':'#6c8b55',16.2,1.25,z,{},2);
  b.box(.12,2.2,.12,'#5b4532',14.6,1.1,1.6);b.box(.12,2.2,.12,'#5b4532',14.6,1.1,3.4);b.box(.12,1.3,2.1,'#b98a5c',14.6,1.55,2.5);b.box(.16,.12,2.3,'#5b4532',14.6,2.25,2.5);
  for(const [z,y,c,t] of [[1.85,1.8,'#fff3c8','CHESS CLUB\nseeks pawn.\nAnswers to “Pawn.”'],[2.6,1.85,'#d9ecf2','BIRD WALK\nSat · 8am\n— Rosa'],[3.15,1.45,'#f6d5c8','ZINE SWAP\nArt Club table'],[2.2,1.3,'#e8f0d4','Lost: one glove.\nFound: many gloves.']] as [number,number,string,string][])sign(s,t,.48,.42,14.53,y,z,{bg:c,fg:'#3d4a44',size:96,border:false,ry:-Math.PI/2});
  b.cyl(.012,.5,'#2f2f2f',14.5,1.95,3.45);b.cyl(.025,.13,'#6d4f96',14.5,1.66,3.45);
