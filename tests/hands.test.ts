@@ -38,3 +38,22 @@ describe('save schema 6',()=>{
   expect(serve(s,'theo','t-bun').ok).toBe(false);s=endRound(s);expect(s.cafe).toEqual({tray:[],served:[]});
   for(const cafe of [{tray:['t-bun','t-cortado','g-scone'],served:[]},{tray:['t-bun'],served:[]},{tray:['t-bun','r-tea','g-scone'],served:['t-bun']},{tray:['x','r-tea','g-scone'],served:[]}])expect(()=>validate({...fresh(),cafe})).toThrow();});
 });
+
+import { sag, holds, briefMet, bridgeScore, BRIEFS, SHAPES, SPANS } from '../src/acts/bridge';
+import { pickOrders } from '../src/acts/cafe';
+import { cleanText, theoSays } from '../src/acts/zine';
+import { ORDERS } from '../src/content';
+describe('hands-on activity rules',()=>{
+ it('paper bridge model: more washers and wider gaps sag more; folding and bracing sag less',()=>{expect(sag(0,12,2)).toBeLessThan(sag(0,12,3));expect(sag(1,12,4)).toBeLessThan(sag(1,16,4));expect(sag(1,16,4)).toBeLessThan(sag(0,16,4));expect(sag(2,20,4)).toBeLessThan(sag(1,20,4));
+  for(const sp of SPANS)for(let s=0;s<SHAPES.length;s++)expect(holds(s,sp,0)).toBe(true);});
+ it('each brief needs a better shape than the one before, and a narrower gap never counts',()=>{
+  expect(briefMet(0,0,12,4)).toBe(false);expect(briefMet(0,1,12,4)).toBe(true);expect(briefMet(0,1,10,4)).toBe(false);
+  expect(briefMet(1,0,16,6)).toBe(false);expect(briefMet(1,1,16,6)).toBe(true);
+  expect(briefMet(2,1,20,10)).toBe(false);expect(briefMet(2,2,20,10)).toBe(true);expect(briefMet(2,2,20,9)).toBe(false);
+  expect(bridgeScore([])).toBe(0);expect(bridgeScore(['brief1','brief2'])).toBe(67);expect(bridgeScore(BRIEFS.map(b=>b.flag))).toBe(100);});
+ it('a café round always has one order each for Theo, Rosa and Gus, and varies between rounds',()=>{const seen=new Set<string>();
+  for(let seed=1;seed<30;seed++){const o=pickOrders(seed);expect(o).toHaveLength(3);expect(new Set(o.map(id=>ORDERS.find(x=>x.id===id)!.to))).toEqual(new Set(['theo','rosa','gus']));expect(pickOrders(seed)).toEqual(o);seen.add(o.join());validate(startRound(fresh(),o));}
+  expect(seen.size).toBeGreaterThan(4);});
+ it('zine text is cleaned to its limit and Theo reacts to what is on the cover',()=>{expect(cleanText('a\nb\tc'.padEnd(40,'x'),24)).toHaveLength(24);expect(cleanText('line sep',24)).toBe('line sep');
+  expect(theoSays(zine())).toContain('duck');expect(theoSays(zine({stickers:[],title:''}))).toContain('No title');expect(theoSays(zine({stickers:[]}))).toContain('Just words');});
+});

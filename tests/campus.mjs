@@ -121,7 +121,7 @@ await check('Your Corner: earned decorations placed, three keepsakes displayed, 
  const locked=await page.$$eval('.topic.locked',b=>b.map(x=>x.textContent));assert(!locked.some(t=>/Chess table|Pollinator planter/.test(t)),'earned items are unlocked');
  const plan=async(id,cell)=>{await click(page,`[data-decor="${id}"]`);await click(page,`[data-cell="${cell}"]`);await click(page,`[data-decor="${id}"]`);};
  await plan('fern',1);await plan('chess-set',3);await plan('wildflowers',0);
- await click(page,'[data-ptab="display"]');for(const id of ['quad-rubber-duck','ginkgo-leaf','galaxy-marble'])await click(page,`[data-show="${id}"]`);
+ await click(page,'[data-ptab="display"]');if(await page.$('#hide-all:not([disabled])'))await click(page,'#hide-all');for(const id of ['quad-rubber-duck','ginkgo-leaf','galaxy-marble'])await click(page,`[data-show="${id}"]`); // v0.10: no three-item limit, so start from an empty display
  await click(page,'[data-ptab="paint"]');await click(page,'[data-paint="2"]');await click(page,'#goals-btn');
  assert.equal((await page.$$('.goals li.met')).length,5);await click(page,'#tour');assert.match(await page.textContent('#tour'),/100\/100/);
  const a=await act(page,'corner');assert(a.done);const s=await state(page);assert.deepEqual(s.corner,{wall:2,display:['quad-rubber-duck','ginkgo-leaf','galaxy-marble']});
@@ -139,7 +139,7 @@ await check('Progress survives a reload and a backup round trip',async()=>{
 
 await check('A version 4 (v0.6) save loads with empty Campus Life progress and its room intact',async()=>{
  const ctx=await browser.newContext();const p2=await boot(ctx);
- const v4=await p2.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);delete s.acts;delete s.corner;s.schemaVersion=4;s.case2=['started','zine','dates','paper','log','feet','spot','found','solved'];s.room.placed.push({id:'lantern',cell:0,rot:0});return s;});
+ const v4=await p2.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);delete s.acts;delete s.corner;for(const k of ['keeps','hands','zine','cafe'])delete s[k];s.schemaVersion=4;s.case2=['started','zine','dates','paper','log','feet','spot','found','solved'];s.room.placed.push({id:'lantern',cell:0,rot:0});return s;});
  await p2.evaluate(v=>window.__CT.progress.restore(v),v4);const s=await state(p2);assert.equal(s.schemaVersion,5);assert.equal(Object.values(s.acts).filter(a=>a.plays).length,0);assert(s.room.placed.some(p=>p.id==='lantern'));
  const bad=structuredClone(v4);bad.room.placed.push({id:'chess-set',cell:3,rot:0});await assert.rejects(p2.evaluate(v=>window.__CT.progress.restore(v),bad));await ctx.close();});
 

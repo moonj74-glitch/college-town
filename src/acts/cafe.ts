@@ -9,21 +9,24 @@ import { startRound, endRound, finishHand, grantKeep } from '../state';
 // One order for each of Theo, Rosa and Gus, in a varied order; the seed changes every round.
 export function pickOrders(seed:number){const r=rng(seed*7919+11);return shuffle(CAFE_PEOPLE.map(p=>{const opts=ORDERS.filter(o=>o.to===p);return opts[Math.floor(r()*opts.length)].id;}),r);}
 export const PLACES=['The art club table is on the east side of the quad, by the notice board.','Someone’s up a ladder fixing a lamp on the south side of the quad.','The Make Lab is the green door on the north side of the quad.'];
-let mixups=0,finished:{first:boolean;mixups:number}|null=null,hints=false;
+// Mix-ups are only counted for a round this visit has seen from the start, so Dev never claims
+// “first try” after a reload hid one.
+let mixups=0,seen=false,finished:{first:boolean;mixups:number;seen:boolean}|null=null,hints=false;
 export const noteMixup=()=>{mixups++;};
 export const orderCard=(id:string)=>{const o=ORDERS.find(x=>x.id===id)!;return `<li class="order-card"><b>${esc(o.item)}</b><span>${esc(o.card)}</span></li>`;};
 
 export const cafe={id:'cafe' as const,render(h:Host){const s=h.state(),{tray,served}=s.cafe;
  // All three delivered: Dev settles up (the reward is given once; every round counts as a play).
- if(!tray.length&&served.length===3){const first=!s.keeps.includes('beanery-mug');h.commit(x=>grantKeep(endRound(finishHand(x,'cafe',100,['served',...(mixups?['helped']:[])])),'beanery-mug'));finished={first,mixups};mixups=0;h.sound.success();
+ if(!tray.length&&served.length===3){const first=!s.keeps.includes('beanery-mug');h.commit(x=>grantKeep(endRound(finishHand(x,'cafe',100,['served',...(mixups?['helped']:[])])),'beanery-mug'));finished={first,mixups,seen};mixups=0;seen=false;h.sound.success();
   if(first)h.note('Dev gives you a Beanery mug. It’s in Room 2B with your collection.',6500);}
  const top=h.top('THE OLD QUAD · THE BEANERY');
- if(finished&&!tray.length){const f=finished;h.panel.innerHTML=top+`<h1 id="panel-title">Round done!</h1><blockquote>${f.mixups?`“All three, and ${f.mixups===1?'one mix-up':`${f.mixups} mix-ups`} sorted out on the spot. That’s honestly how every shift goes.”`:'“All three, first try. Are you sure you don’t want a job? Kidding. Mostly.”'}</blockquote>
+ // The “round done” screen shows once; opening Dev’s window again starts fresh.
+ if(finished&&!tray.length){const f=finished;finished=null;h.panel.innerHTML=top+`<h1 id="panel-title">Round done!</h1><blockquote>${f.mixups?`“All three, and ${f.mixups===1?'one mix-up':`${f.mixups} mix-ups`} sorted out on the spot. That’s honestly how every shift goes.”`:f.seen?'“All three, first try. Are you sure you don’t want a job? Kidding. Mostly.”':'“All three delivered. The quad is caffeinated. Thank you.”'}</blockquote>
   ${f.first?'<p class="fine">Dev slides a green Beanery mug across the counter: “Keep it. It’s chipped on purpose.” It’s with your collection in Room 2B.</p>':'<p class="fine">Dev adds a tally mark to the chalkboard under “Rounds by friends of the Beanery.”</p>'}
-  <div class="buttons">${btn('Another round','again')}${h.back(true)}</div>`;bindId(h,'again',()=>{finished=null;h.redraw();});bindId(h,'resume',h.resume);return;}
+  <div class="buttons">${btn('Another round','again')}${h.back(true)}</div>`;bindId(h,'again',()=>h.redraw());bindId(h,'resume',h.resume);return;}
  if(!tray.length){h.panel.innerHTML=top+`<h1 id="panel-title">Dev’s Beanery Round</h1><p class="intro">Dev is covering the afternoon window before the noodle truck opens. “Three orders, all ready to go, for three neighbors on the quad. The cards say who. No rush. Seriously, there’s no rush. It’s coffee.”</p>
   <p class="fine">Hand each order to the person the card describes: talk to them and choose it from your tray. Rounds played: ${s.hands.cafe.plays}.</p><div class="buttons">${btn('Take the tray','take',true)}${h.back(false)}</div>`;
-  bindId(h,'take',()=>{mixups=0;finished=null;h.commit(x=>startRound(x,pickOrders(x.hands.cafe.plays+1)));h.redraw();});bindId(h,'resume',h.resume);return;}
+  bindId(h,'take',()=>{mixups=0;seen=true;finished=null;h.commit(x=>startRound(x,pickOrders(x.hands.cafe.plays+1)));h.redraw();});bindId(h,'resume',h.resume);return;}
  h.panel.innerHTML=top+`<h1 id="panel-title">Your tray</h1><p class="intro">${served.length?`${served.length} delivered, ${tray.length} to go.`:'Three orders, three neighbors.'} Talk to someone and hand them their order from the tray.</p>
  <ul class="order-cards">${tray.map(orderCard).join('')}</ul>${served.length?`<p class="fine">Delivered: ${served.map(id=>esc(ORDERS.find(o=>o.id===id)!.item)).join(', ')}.</p>`:''}
  ${hints?`<ul class="clues">${PLACES.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
