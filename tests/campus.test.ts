@@ -14,7 +14,7 @@ import {GOALS,cornerScore,clearPath} from '../src/acts/corner';
 
 describe('save schema v5: Campus Life progress',()=>{
  it('a fresh visit has all ten activities untried and the original room',()=>{const s=fresh();expect(Object.keys(s.acts)).toEqual([...ACT_IDS]);expect(actsDone(s)).toBe(0);expect(s.corner).toEqual({wall:0,display:[]});});
- it('version 4 saves gain empty progress; version 4 data with campus decorations is rejected',()=>{const {acts:_a,corner:_c,...v4}={...fresh(),schemaVersion:4} as Record<string,unknown>;const s=validate(v4);expect(s.schemaVersion).toBe(5);expect(s.acts.kitchen.plays).toBe(0);
+ it('version 4 saves gain empty progress; version 4 data with campus decorations is rejected',()=>{const {acts:_a,corner:_c,keeps:_kp,hands:_h,zine:_z,cafe:_cf,...v4}={...fresh(),schemaVersion:4} as Record<string,unknown>;const s=validate(v4);expect(s.schemaVersion).toBe(6);expect(s.acts.kitchen.plays).toBe(0);
   const bad={...v4,room:{placed:[{id:'globe',cell:0,rot:0}],printHung:false}};expect(()=>validate(bad)).toThrow();});
  it('finishing keeps the best score, counts plays, passes at 60 and only accepts known milestones',()=>{let s=fresh();s=finishAct(s,'kitchen',40,60,['r-omelet','nonsense']);expect(s.acts.kitchen).toEqual({plays:1,best:40,done:false,flags:['r-omelet']});
   s=finishAct(s,'kitchen',85);s=finishAct(s,'kitchen',50);expect(s.acts.kitchen).toMatchObject({plays:3,best:85,done:true});expect(validate(s)).toEqual(s);});
@@ -23,8 +23,8 @@ describe('save schema v5: Campus Life progress',()=>{
  it('earned decorations unlock only after their activity, and validation agrees',()=>{let s=fresh();expect(earned(s,'chess-set')).toBe(false);expect(place(s,'chess-set',3)).toBe(s);
   s=finishAct(s,'oddities',90,60,['solved']);s=place(s,'chess-set',3);expect(s.room.placed.some(p=>p.id==='chess-set')).toBe(true);expect(validate(s)).toEqual(s);
   for(const d of DECOR.filter(d=>d.unlock))expect(ACT_IDS).toContain(d.unlock);});
- it('display holds up to three owned keepsakes; paint stays in range',()=>{let s:Save={...fresh(),items:['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble']};
-  for(const id of ['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble','party-hat'])s=toggleDisplay(s,id);expect(s.corner.display).toEqual(['kazoo','ginkgo-leaf','chess-pawn']);s=toggleDisplay(s,'kazoo');expect(s.corner.display).toEqual(['ginkgo-leaf','chess-pawn']);
+ it('display holds every keepsake you own, never one you don’t (v0.10: no three-item limit); paint stays in range',()=>{let s:Save={...fresh(),items:['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble']};
+  for(const id of ['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble','party-hat'])s=toggleDisplay(s,id);expect(s.corner.display).toEqual(['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble']);s=toggleDisplay(s,'kazoo');expect(s.corner.display).toEqual(['ginkgo-leaf','chess-pawn','galaxy-marble']);expect(s.items).toHaveLength(4);
   expect(paint(s,9)).toBe(s);expect(paint(s,3).corner.wall).toBe(3);expect(validate(flagAct(s,'corner','paint','nope'))).toBeTruthy();});
 });
 

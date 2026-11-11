@@ -231,11 +231,50 @@ export function wayTo(from:AreaId,to:AreaId){if(from===to)return '';
  if(LEVEL_OF[from]!==LEVEL_OF[to]){const bus=`take the Night Bus to ${({1:'the Old Quad',2:'Library Hill',3:'Centennial Night'} as const)[LEVEL_OF[to]]}.`;return OUTSIDE[from]?`Head back out to ${OUTSIDE[from]}, then ${bus}`:bus.charAt(0).toUpperCase()+bus.slice(1);}
  return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',commons:'The Student Commons is through the gate behind the statue.',apartment:'Maple Street Apartments are across the street, by the crosswalk on the south side of the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:''} as Record<AreaId,string>)[to];}
 
+// Hands-on activities (v0.10). They keep their own progress, apart from the ten Campus Life badges,
+// so nothing earned before this update (badges, the certificate) can be taken away.
+export const HAND_IDS=['bridge','zine','cafe'] as const;
+export type HandId=typeof HAND_IDS[number];
+export interface HandDef {name:string;place:string;area:AreaId;who:string;keep:string;flags:readonly string[]}
+export const HANDS:Record<HandId,HandDef>={
+ bridge:{name:'Gus’s Paper Bridge',place:'the paper bridge table in the Make Lab, by the pegboard',area:'lab',who:'Gus',keep:'paper-bridge',flags:['tested','brief1','brief2','brief3']},
+ zine:{name:'Theo’s Mini Zine',place:'the art club table on the east side of the quad',area:'quad',who:'Theo',keep:'framed-zine',flags:['pinned']},
+ cafe:{name:'Dev’s Beanery Round',place:'the Beanery window on the west side of the quad',area:'quad',who:'Dev',keep:'beanery-mug',flags:['served','helped']},
+};
+// Keepsakes you earn by doing, not ones found lying around. They join the room display, but the
+// count of 18 finds (and everything that depends on it) stays exactly as it was.
+export interface Keep {id:string;name:string;blurb:string;from:HandId}
+export const KEEPS:Keep[]=[
+ {id:'paper-bridge',name:'Paper bridge model',blurb:'One sheet of printer paper, folded until it meant it. Gus signed the base: “Tested.”',from:'bridge'},
+ {id:'framed-zine',name:'Your framed zine cover',blurb:'Your own cover, framed by Theo. The original is pinned to the notice board.',from:'zine'},
+ {id:'beanery-mug',name:'Beanery mug',blurb:'Green, chipped on purpose (Dev says), with a tiny bean on the side. Thanks for the round.',from:'cafe'},
+];
+export const KEEP_IDS=KEEPS.map(k=>k.id);
+// Name, story and origin of anything you can display: a find or an earned keepsake.
+export function keepsakeInfo(id:string){const f=findable(id);if(f)return {name:f.name,blurb:f.blurb,rare:f.rare,from:`Found ${FOUND_IN[f.area]}. ${f.where}`};
+ const k=KEEPS.find(x=>x.id===id);return k?{name:k.name,blurb:k.blurb,rare:false,from:`Earned at ${HANDS[k.from].name}, ${HANDS[k.from].place}.`}:undefined;}
+// Dev's Beanery Round: three orders a round, one for each of Theo, Rosa and Gus. The cards describe
+// the person, not their name, so reading them is the little puzzle.
+export const CAFE_PEOPLE=['theo','rosa','gus'] as const;
+export interface Order {id:string;to:typeof CAFE_PEOPLE[number];item:string;card:string;thanks:string}
+export const ORDERS:Order[]=[
+ {id:'t-cortado',to:'theo',item:'oat-milk cortado',card:'For the art club table. “Extra foam, for the drawing.”',thanks:'“Extra foam! I’m going to draw it before I drink it. Thank you.”'},
+ {id:'t-bun',to:'theo',item:'cardamom bun',card:'For whoever has ink on their sleeves and a stack of zines.',thanks:'“How did Dev know? Oh. The ink. Fair. Thank you!”'},
+ {id:'r-tea',to:'rosa',item:'iced tea with two lemons',card:'For the person fixing the lamp. “Two lemons, she was very clear.”',thanks:'“Two lemons. Perfect. Tell Dev the lamp says thanks too.”'},
+ {id:'r-soup',to:'rosa',item:'lentil soup to go',card:'For facilities, on the ladder. “Anything hot, please.”',thanks:'“Hot soup and a working lamp. Best afternoon this week.”'},
+ {id:'g-coffee',to:'gus',item:'very large black coffee',card:'For the Make Lab. “Biggest cup you have. He’ll know.”',thanks:'“Ah, the experimental quantity. Thank you, truly.”'},
+ {id:'g-scone',to:'gus',item:'blueberry scone',card:'For the professor who labels everything, even the scones.',thanks:'“A scone! I will label it ‘scone’ and then eat it immediately.”'},
+];
+export const ORDER_IDS=ORDERS.map(o=>o.id);
+// Theo's Mini Zine: bounded choices, saved with your visit. Player text is always drawn as text.
+export const ZINE_KIT={templates:['Quad Gazette','Field Notes','Night Bus Weekly'],bgs:['#f4ecd8','#e9d39a','#9bb6cf','#d49a7a','#b7d1a8','#2f453d'],stickers:['Duck','Star','Ginkgo leaf','Bus','Lamp','Mug','Book','Swirl'],maxStickers:8,title:24,caption:60} as const;
+
 export const CREDITS=[
  ['Idea, planning and direction','Jason Moon'],
  ['Level 1 plan, Gus, Theo, Rosa and the goose mystery','Jason Moon’s College Town planning, with ChatGPT'],
  ['Stage 1 prototype (v0.1)','ChatGPT / Codex'],
  ['Building Levels 1–3; Level 2–3 story, Ines, Sam and Dev (v0.2–v0.5)','Claude Code'],
+ ['Hands-on: the paper bridge, the mini zine, the Beanery round and the full collection display (v0.10)','Claude Code, from Jason Moon’s request and GPT’s activity brief'],
  ['Campus Life: ten activities, the Student Commons and Apartment 3B (v0.7)','Claude Code, from Jason Moon’s expansion brief'],
  ['Made with','three.js and a great deal of procedural paint'],
  ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Prof. Hollis and Dean'],
