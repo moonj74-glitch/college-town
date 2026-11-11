@@ -57,3 +57,7 @@ describe('hands-on activity rules',()=>{
  it('zine text is cleaned to its limit and Theo reacts to what is on the cover',()=>{expect(cleanText('a\nb\tc'.padEnd(40,'x'),24)).toHaveLength(24);expect(cleanText('line sep',24)).toBe('line sep');
   expect(theoSays(zine())).toContain('duck');expect(theoSays(zine({stickers:[],title:''}))).toContain('No title');expect(theoSays(zine({stickers:[]}))).toContain('Just words');});
 });
+describe('review fixes (v0.10)',()=>{
+ it('a v0.1 (version 1) save shows its duck in the room display',()=>{const s=validate({schemaVersion:1,player:{x:0,z:0,yaw:0,pitch:0},settings:{fov:70,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100},items:['quad-rubber-duck'],displayed:null});expect(s.corner.display).toEqual(['quad-rubber-duck']);});
+ it('Theo’s café order varies within the first few rounds',()=>{const theo=new Set(Array.from({length:8},(_,i)=>pickOrders(i+1).find(o=>o.startsWith('t-'))));expect(theo.size).toBe(2);});
+});

@@ -21,6 +21,7 @@ export const briefMet=(b:number,shape:number,span:number,washers:number)=>span>=
 export const bridgeScore=(flags:readonly string[])=>Math.round(100*BRIEFS.filter(b=>flags.includes(b.flag)).length/BRIEFS.length);
 
 interface Round {mode:number;shape:number;span:number;washers:number;broke:boolean;line:string;logged:boolean}
+export function resetBridge(){g={mode:-1,shape:0,span:12,washers:0,broke:false,line:'',logged:false};}
 let g:Round={mode:-1,shape:0,span:12,washers:0,broke:false,line:'',logged:false};
 const reset=(keep=true)=>{g={...g,washers:0,broke:false,logged:false,line:keep?'Fresh sheet, same paper. Try again.':''};};
 
@@ -50,7 +51,7 @@ export const bridge={id:'bridge' as const,render(h:Host){const s=h.state(),p=s.h
  <p class="fine">Simplified model: the numbers are made up for the game. In it, a folded strip is deeper, and deeper strips bend less; triangles underneath help more; and a wider gap bends a lot more than a narrow one.</p>
  <div class="buttons">${!brief&&g.washers&&!g.broke&&!g.logged?btn('Record this result','record'):''}${btn('Choose another brief','menu')}${h.back(false)}</div>`;
  // A finished experiment: the paper folded, a brief was met, or a free-practice result was recorded.
- const finished=(how:string)=>{if(g.logged)return;g.logged=true;const st=h.state(),first=!st.hands.bridge.flags.includes('tested');h.commit(x=>flagHand(x,'bridge','tested'));
+ const finished=(how:string)=>{if(g.logged)return;g.logged=true;const st=h.state(),first=!st.keeps.includes('paper-bridge');h.commit(x=>flagHand(x,'bridge','tested'));
   if(first){h.commit(x=>grantKeep(x,'paper-bridge'));h.sound.success();h.note('Gus hands you a folded paper bridge model, signed “Tested.” It’s waiting in Room 2B with your collection.',7000);}
   if(how==='brief'&&brief){const before=h.state().hands.bridge;const flags=[...new Set([...before.flags,brief.flag])];const was=before.done;h.commit(x=>finishHand(x,'bridge',bridgeScore(flags),[brief.flag]));if(!was&&h.state().hands.bridge.done)h.note('Two briefs done! Gus says that counts as engineering. All three is bragging rights.',6500);}};
  // After any change (a washer, the shape, the gap), see whether it still holds, meets the brief, or folds.

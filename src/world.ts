@@ -27,8 +27,11 @@ export class World {
  overlap(x:number,z:number){let o=0;for(const [cx,cz,w,d] of this.area.obstacles){const ox=w/2+.28-Math.abs(x-cx),oz=d/2+.28-Math.abs(z-cz);if(ox>0&&oz>0)o+=Math.min(ox,oz);}for(const [cx,cz,r] of this.area.circles){const oc=r+.28-Math.hypot(x-cx,z-cz);if(oc>0)o+=oc;}return o;}
  canMove(fx:number,fz:number,tx:number,tz:number){if(!this.inBounds(tx,tz))return false;const to=this.overlap(tx,tz);return to===0||to<this.overlap(fx,fz)-1e-6;}
  // Interaction favors what you are looking at most directly, then what is closest.
- pick(){const origin=this.camera.position,forward=this.camera.getWorldDirection(new T.Vector3());let best=-1;this.interaction=null;
-  for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const delta=t.pos.clone().sub(origin);const flat=Math.hypot(delta.x,delta.z);if(flat>t.reach)continue;const dot=forward.dot(delta.clone().normalize());if(dot<(t.small?.62:.75))continue;const score=dot-flat*.04;if(score>best&&(!t.small||this.canSee(t))){best=score;this.interaction=t;}}
+ // Score every usable target first, then check sight lines best-first, so a shelf full of small
+ // keepsakes costs one or two raycasts a frame instead of one per keepsake.
+ pick(){const origin=this.camera.position,forward=this.camera.getWorldDirection(new T.Vector3()),cands:[number,Target][]=[];this.interaction=null;
+  for(const t of this.area.targets){if(t.enabled&&!t.enabled())continue;const delta=t.pos.clone().sub(origin);const flat=Math.hypot(delta.x,delta.z);if(flat>t.reach)continue;const dot=forward.dot(delta.clone().normalize());if(dot<(t.small?.62:.75))continue;cands.push([dot-flat*.04,t]);}
+  cands.sort((x,y)=>y[0]-x[0]);for(const [,t] of cands)if(!t.small||this.canSee(t)){this.interaction=t;break;}
   return this.interaction;}
  // What a tap or click at a screen point means: the nearest usable thing drawn close to that point.
  // What a tap or click at a screen point means. The tolerance is set in metres, so tapping a

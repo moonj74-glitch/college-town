@@ -32,7 +32,7 @@ function validateV1(v:Record<string,unknown>):SaveV1{
  if(!Array.isArray(v.items)||v.items.length>1||v.items.some(x=>x!==DUCK_ID)||(v.displayed!==null&&v.displayed!==DUCK_ID)||(v.displayed===DUCK_ID&&!v.items.includes(DUCK_ID)))throw Error('Backup contains invalid collectible data.');
  return v as unknown as SaveV1;
 }
-export function migrate(v:SaveV1):Save{const s=fresh();return {...s,player:{area:'quad',...v.player},settings:{...v.settings,volume:s.settings.volume},items:[...v.items],displayed:v.displayed};}
+export function migrate(v:SaveV1):Save{const s=fresh();return {...s,player:{area:'quad',...v.player},settings:{...v.settings,volume:s.settings.volume},items:[...v.items],displayed:v.displayed,corner:{...s.corner,display:[...v.items]}};}
 // Player-written zine text: bounded, and no control characters. It is only ever drawn as text.
 export const zineText=(t:unknown,max:number):t is string=>typeof t==='string'&&t.length<=max&&!/[\u0000-\u001f\u007f\u2028\u2029]/.test(t);
 export function validZine(z:unknown):z is Zine{

@@ -11,6 +11,8 @@ export const cleanText=(t:string,max:number)=>t.replace(/[\u0000-\u001f\u007f\u2
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,Math.round(v)));
 interface Draft {z:Zine;sel:number;undo:Zine[];view:'pick'|'edit'|'done'}
 let g:Draft|null=null;
+// A restored backup reopens the kit from the restored cover, not an older draft.
+export function resetZine(){g=null;}
 const snap=()=>{if(!g)return;g.undo.push(structuredClone(g.z));if(g.undo.length>30)g.undo.shift();};
 // Theo reacts to what is actually on the cover.
 export function theoSays(z:Zine){const ks=new Set(z.stickers.map(t=>t.k));
@@ -43,8 +45,8 @@ export const zine={id:'zine' as const,render(h:Host){const s=h.state();
  h.panel.querySelectorAll<HTMLCanvasElement>('[data-icon]').forEach(c=>{const x=c.getContext('2d')!;x.translate(18,18);drawSticker(x,Number(c.dataset.icon),12);});
  const title=h.panel.querySelector<HTMLInputElement>('#z-title')!,cap=h.panel.querySelector<HTMLTextAreaElement>('#z-caption')!;
  // Typing updates the cover live without rebuilding the panel, so the cursor stays put.
- title.addEventListener('focus',snap);cap.addEventListener('focus',snap);
- title.addEventListener('input',()=>{d.z.title=cleanText(title.value,ZINE_KIT.title);paint();});cap.addEventListener('input',()=>{d.z.caption=cleanText(cap.value,ZINE_KIT.caption);paint();});
+ let typed=false;const once=()=>{if(!typed){typed=true;snap();}};title.addEventListener('focus',()=>{typed=false;});cap.addEventListener('focus',()=>{typed=false;});
+ title.addEventListener('input',()=>{once();d.z.title=cleanText(title.value,ZINE_KIT.title);paint();});cap.addEventListener('input',()=>{once();d.z.caption=cleanText(cap.value,ZINE_KIT.caption);paint();});
  const act=(fn:()=>void)=>{snap();fn();h.redraw();};
  on(h,'tpl',v=>act(()=>{d.z.tpl=Number(v);}));on(h,'bg',v=>act(()=>{d.z.bg=Number(v);}));
  on(h,'add',v=>{if(d.z.stickers.length>=ZINE_KIT.maxStickers)return;act(()=>{d.z.stickers.push({k:Number(v),x:50,y:50,s:2,r:0});d.sel=d.z.stickers.length-1;});});
@@ -62,7 +64,7 @@ export const zine={id:'zine' as const,render(h:Host){const s=h.state();
   const t=d.z.stickers[d.sel];if(t){snap();t.x=clamp(x,0,100);t.y=clamp(y,0,100);h.sound.ui();h.redraw();h.panel.querySelector<HTMLElement>('.zine-canvas')?.focus();}});
  canvas.addEventListener('keydown',e=>{const dir={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(dir&&d.z.stickers[d.sel]){e.preventDefault();e.stopPropagation();nudge(dir);paint();}});
  bindId(h,'pin',()=>{const was=h.state();d.z={...d.z,title:cleanText(d.z.title,ZINE_KIT.title),caption:cleanText(d.z.caption,ZINE_KIT.caption)};
-  h.commit(x=>setZine(x,d.z));if(!h.state().zine){h.note('That cover couldn’t be saved. Try removing a sticker or shortening the text.');return;}
+  h.commit(x=>setZine(x,d.z));if(JSON.stringify(h.state().zine)!==JSON.stringify(d.z)){h.note('That cover couldn’t be saved. Try removing a sticker or shortening the text.');return;}
   h.commit(x=>finishHand(flagHand(x,'zine','pinned'),'zine',100,['pinned']));const first=!was.keeps.includes('framed-zine');h.commit(x=>grantKeep(x,'framed-zine'));
   h.sound.success();h.note(first?'Pinned to the notice board! Theo framed a copy for your collection in Room 2B.':'Updated: the board and your framed copy show the new cover.',6500);d.view='done';h.redraw();});
  bindId(h,'resume',h.resume);

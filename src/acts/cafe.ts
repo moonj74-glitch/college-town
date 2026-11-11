@@ -7,12 +7,14 @@ import { CAFE_PEOPLE, ORDERS } from '../content';
 import { startRound, endRound, finishHand, grantKeep } from '../state';
 
 // One order for each of Theo, Rosa and Gus, in a varied order; the seed changes every round.
-export function pickOrders(seed:number){const r=rng(seed*7919+11);return shuffle(CAFE_PEOPLE.map(p=>{const opts=ORDERS.filter(o=>o.to===p);return opts[Math.floor(r()*opts.length)].id;}),r);}
+export function pickOrders(seed:number){const r=rng((Math.imul(seed+1,2654435761)>>>0)%2147483646+1);r();return shuffle(CAFE_PEOPLE.map(p=>{const opts=ORDERS.filter(o=>o.to===p);return opts[Math.floor(r()*opts.length)].id;}),r);}
 export const PLACES=['The art club table is on the east side of the quad, by the notice board.','Someone’s up a ladder fixing a lamp on the south side of the quad.','The Make Lab is the green door on the north side of the quad.'];
 // Mix-ups are only counted for a round this visit has seen from the start, so Dev never claims
 // “first try” after a reload hid one.
 let mixups=0,seen=false,finished:{first:boolean;mixups:number;seen:boolean}|null=null,hints=false;
 export const noteMixup=()=>{mixups++;};
+// A restored backup starts the café panel fresh.
+export function resetCafe(){mixups=0;seen=false;finished=null;hints=false;}
 export const orderCard=(id:string)=>{const o=ORDERS.find(x=>x.id===id)!;return `<li class="order-card"><b>${esc(o.item)}</b><span>${esc(o.card)}</span></li>`;};
 
 export const cafe={id:'cafe' as const,render(h:Host){const s=h.state(),{tray,served}=s.cafe;

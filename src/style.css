@@ -70,7 +70,7 @@ body[data-area=party] .location,body[data-area=party] .key-hints{background:#1f2
 .display-list button{padding:8px 12px}
 .buttons.left{justify-content:flex-start}
 h3.sub{margin:16px 0 6px;font-size:1rem}
-.tray-chip{position:fixed;left:50%;top:128px;transform:translateX(-50%);background:#2f6e5ce8;color:#f6efe0;border:1px solid #f6efe066;border-radius:22px;padding:8px 16px;font-size:.85rem;z-index:2;min-height:40px}
+.tray-chip{position:fixed;right:20px;top:84px;background:#2f6e5ce8;color:#f6efe0;border:1px solid #f6efe066;border-radius:22px;padding:8px 16px;font-size:.85rem;z-index:2;min-height:40px}
 body:not([data-mode=play]) .tray-chip{display:none}
 .tray-block{margin:10px 0;padding:8px 10px;border:1px dashed #2f6e5c88;border-radius:10px;background:#eef4ee}
 .order-cards{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
