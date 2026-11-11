@@ -1,6 +1,6 @@
-# College Town v0.9 — the complete app, friendlier and easier to play
+# College Town v0.10 — the whole collection on display, and three hands-on activities
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,123 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.10 the whole collection and three hands-on activities (Claude Code, 2026-11-11)
+
+**Request and scope.** Jason played v0.9 and said, “This is fucking great.” He then sent “College Town improvement v15”: let players display all their collections, and add more things to do before character voices.
+- The three activity concepts are GPT’s proposed implementation, used for this reversible milestone.
+- College Town only: no new level, no voices, nothing deployed.
+- Started from `738de13` (v0.9.0, schema 5).
+
+**Whole collection on display.**
+- Room 2B shows every owned keepsake at once:
+  - the first three in your order sit on the shelf by the door, as before;
+  - the rest fill a new collection cabinet on the window wall (four shelves of six, 24 slots, with 21 keepsakes possible today).
+- Every keepsake is sized to read, set on a small stand, turned so long or flat pieces face you, and can be looked at for its name, story and origin.
+- The planner’s Display tab can display everything, put things away, and move things earlier or later, by mouse, touch or keyboard. Ownership never changes there.
+- New finds join the end of the display.
+- The Your Corner goal is now “at least three on display”, so a goal already met stays met.
+
+**Three hands-on activities.**
+- They keep their own progress (`hands`) and earned keepsakes (`keeps`), apart from the 18 finds and the ten Campus Life badges. So the certificate, badges and find counts are unchanged, and nothing earned before can be revoked.
+- Each grants its keepsake once; replays never duplicate it.
+
+1. **Gus’s Paper Bridge** (a new table by the Make Lab pegboard).
+   - Choose a flat, folded, or folded and braced sheet; move the books (10–20 cm); add or remove washers. The side view sags or folds, and changing the shape or gap under load is re-checked.
+   - Three briefs (4 washers over 12 cm, 6 over 16 cm, 10 over 20 cm), each needing a better shape than the last, plus unrestricted free practice. No timer and no precision placement.
+   - Labeled as a simplified model: sag ∝ load × gap³ ÷ stiffness (flat 1, folded 8, braced 20), folding at 3 cm. The numbers are invented; the panel explains only what the model shows.
+   - The paper bridge model is given after the first finished experiment (a fold, a brief met, or a recorded result). Done at two briefs.
+2. **Theo’s Mini Zine** (a cover kit on the art club table).
+   - Three starter covers or a blank one; three layouts, six papers, a title (24 characters) and a caption (60 characters).
+   - Eight original stickers (up to eight on a cover): tap to pick, tap the cover to move, or use arrows and buttons to move, resize, turn and remove. Undo, and start again.
+   - Pinning saves the design: it appears on the notice board, Theo reacts to what is on it, and a framed copy goes in Room 2B. There is no score.
+   - Text is cleaned of control characters, length-limited, and only ever drawn with canvas `fillText` or escaped.
+3. **Dev’s Beanery Round** (Dev at the Beanery window, daytime, with a help-wanted board).
+   - Take a tray of three ready orders, one each for Theo, Rosa and Gus, chosen from six. The cards describe the person, not their name.
+   - Hand each one over from the neighbor’s talk panel (quad and Make Lab only). A wrong one gets a friendly “not mine” and stays on the tray.
+   - A tray chip (top right) shows what is left and opens the cards; “Where is everyone?” gives hints; the tray can be put down.
+   - The tray is saved, so menus, leaving, saving and reloading are safe.
+   - The Beanery mug is given after the first round.
+- **Discovery:** stations and signs are in the world; Gus and Theo have new topics; the journal has a Hands-on section; Where next suggests the next one.
+
+**Save schema 6.** Adds `keeps`, `hands`, `zine` and `cafe`, and lifts the three-item display limit.
+- Migration from version 5: the three display picks stay first, and every other owned find follows them (the old automatic shelves showed them all). The v1 → v5 chain still works, and a v0.1 duck is displayed.
+- Validation covers:
+  - known ids, ownership of everything displayed, no duplicates;
+  - bounded text with no control characters;
+  - integer layout values within bounds and at most eight stickers;
+  - `framed-zine` only with a design;
+  - a tray of zero or three orders for three different people;
+  - hands-on progress with known milestones only.
+- Restore shows earned keepsakes and the zine in its preview. Restoring resets the editors’ in-memory drafts.
+- Two-tab protection is unchanged.
+
+**Version:** 0.10.0; the game shows v0.10; the offline cache is renamed.
+
+**Next phase, recorded and not started:** character voices — distinct voices, captions (the written lines), skip and replay, and a voice volume. Voice production, paid services and voice cloning are outside this milestone.
+
+**Bugs found and fixed during v0.10:**
+- by unit tests: a milestone repeated in one call was added twice;
+- by browser checks:
+  - Dev claimed “first try” after a reload had hidden a mix-up;
+  - the round-done screen repeated;
+  - a fortune slip hidden behind the shelf lip;
+  - the feather pointing at the viewer;
+  - the zine tools wrapping below the cover;
+  - the bridge shape locked under load.
+- An independent review agent found nothing high-severity. Its nine findings, all fixed:
+  - picking now raycasts best-first, not once per displayed keepsake;
+  - a v0.1 save’s duck is displayed;
+  - café orders vary from the first round;
+  - a restore resets the activity drafts;
+  - the bridge keepsake is tied to owning it;
+  - a rejected zine re-pin is reported;
+  - undo records text on the first keystroke;
+  - the tray chip moved clear of notices;
+  - the cabinet no longer touches the curtain.
+
+**Details invented in v0.10 (Jason should review):**
+- all activity wording, the briefs and their numbers, the six café orders and their cards;
+- Dev covering the Beanery’s afternoon window before the noodle truck opens;
+- the three keepsakes, the zine starters and stickers, and Theo’s and Gus’s new lines.
+
+**Verification (v0.10, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):**
+- **Type check and production build:** PASS. `assets/index-5XJePdzE.js` 943.04 kB (gzip 277.45 kB), `assets/index-B2iWF-Um.css` 23.90 kB.
+- **`npm test`:** 74/74 PASS. The earlier 60 (updated for schema 6 and the unlimited display) plus 14 new ones:
+  - schema 5 migration;
+  - display operations never change ownership;
+  - keepsakes given once;
+  - zine bounds and rejected artwork;
+  - café tray rules;
+  - bridge model and brief progression;
+  - order variety;
+  - zine text cleaning;
+  - the v0.1 duck.
+- **`node tests/browser.mjs`:** 26/26 PASS. Updated: schema 6, and the room check counts keepsakes across both shelves.
+- **`node tests/campus.mjs`:** 20/20 PASS. Updated: the corner check starts from an empty display, and version 4 upgrades to 6.
+- **`node tests/controls.mjs`:** 10/10 PASS.
+- **`node tests/hands.mjs` (new):** 13/13 PASS, no page errors:
+  - a real schema 5 save written to storage upgrades on load with its three picks first and everything kept;
+  - each activity, from its station to its keepsake;
+  - the café round across the quad and the Make Lab, with a mix-up, a pause and a reload mid-round;
+  - all 18 finds and the 3 new keepsakes displayed together, at least 24 cm apart and 12–32 cm in size, each inspectable;
+  - display everything, put away, reorder (including by keyboard), with ownership unchanged;
+  - replays without duplicates, with Campus Life and the Goose case untouched;
+  - the room exit reachable from the cabinet, the door shelf and the desk;
+  - export and restore into a fresh profile keeping the zine and the whole collection;
+  - seven invalid imports (oversized text, out-of-range sticker, control character, duplicate or unowned display, framed zine without a design, partial tray) refused, with progress unchanged;
+  - a two-tab takeover;
+  - phone touch emulation: tapping Dev, and the zine editor and display list fitting 390 px.
+- **Single-file build:** `dist-single/College-Town.html` (968 kB). Opened from disk, it showed “LEVEL 1 · v0.10” and saved (schema 6 after a reload).
+- **Installed and offline:** the service worker controlled the page, and a reload with the network off opened the game.
+- **Performance route** (five minutes on the quad): 303.6 s, 58 rounds, average 13.63 fps, median 66.7 ms, p95 116.7 ms, 358 frames above 100 ms, 704×396, 0 page errors, no test hooks. That is software rendering on this container, so it can’t be compared directly with earlier containers.
+- **Same machine, fixed scenes** (`verification/v0.10/scene-comparison.txt`): the quad and the wide room view within about 3% of v0.9; the Beanery view (now with Dev) and the cabinet view about 14–15% slower.
+- **Packages:**
+  - `College-Town-v0.10-built-site.zip`, SHA-256 `72977250d4ca78d21a8e8101c5670f8ef93bcefe518323336dc0f6feb6c5f126`;
+  - `College-Town-v0.10-single-file.zip`, SHA-256 `8bf271840e74f68e2a3b075562454e78ef69e0766bd0fd592b78255a4af7ae4e`.
+- **NOT TESTED:** a real iPhone or Android phone (touch is emulation only), Safari, Firefox, and a human playtest of the new activities.
+
+Evidence is in `verification/v0.10/`.
 
 ## Built — v0.9 friendlier characters and easier touch play (Claude Code, 2026-11-08 to 2026-11-10)
 
@@ -426,6 +543,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-06 (Claude Code):** v0.7 (Campus Life) and v0.8 (complete app) are committed on `stage1-prototype`. Still no deployment.
 
 **Update 2026-11-10 (Claude Code):** v0.9 is committed on `stage1-prototype`. Still no deployment.
+
+**Update 2026-11-11 (Claude Code):** v0.10 is committed on `stage1-prototype`. Still no deployment. `CURRENT_WORK.md` is the short working record.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 

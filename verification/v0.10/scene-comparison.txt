@@ -1,0 +1,9 @@
+Same-machine scene comparison, 2026-11-11. Headless Chromium 153.0.8010.12 with SwiftShader (software rendering),
+1280x720 viewport, fixed 70% render scale, dev server, 15 s per view after a 2.5 s settle. Average frame time in ms.
+v0.9 = commit 738de13 (18 finds on the automatic shelves); v0.10 = commit 1cede90 (18 finds + 2 earned keepsakes displayed).
+view            v0.9    v0.10
+quad (0,11)     109.8   112.8   (+3%, within run-to-run noise)
+beanery         89.5    102.8   (+15%: Dev and the help-wanted board are new here)
+room-cabinet    46.9    53.7    (+14%: the cabinet with 17 displayed keepsakes and stands)
+room-wide       56.8    58.5    (+3%)
+Not phone evidence: a real GPU is not measured.
