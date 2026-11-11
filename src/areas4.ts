@@ -4,7 +4,8 @@ import * as T from 'three';
 import { Builder, mat, tex, sign } from './gfx';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
 import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
-import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, type Area, type Rect, type Shared } from './areas';
+import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, LOOKS, type Area, type Rect, type Shared } from './areas';
+import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
 
 export const ADEYEMI={skin:'#7d4a30',hair:'#2a1d18',style:'bun',top:'#e9e1cf',coat:'#3f5b8f',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'round'} as const;
@@ -129,9 +130,14 @@ export function campusQuad(a:Area,s:T.Scene,b:Builder,night:boolean){
   pb.cone(1.3,.45,mat('#ffffff',{map:tex.stripes('#e9c46a','#f3ead3',8)}),5.2,2.3,9.1,{},4);for(let i=0;i<5;i++)pb.box(.2,.25,.02,['#c6683f','#e9c46a','#2f6e5c','#c98bc2','#3f5b8f'][i],4.5+i*.35,1.75,8.88,{rz:Math.PI});
   sign(stand,'POP-UP TODAY · all welcome',1.6,.22,5.2,.6,8.84,{bg:'#e9c46a',fg:'#315549',size:56,ry:Math.PI});pb.flush();}
  const standRect:Rect=[5.2,9.2,1.9,.8];
+ // v0.10 hands-on: your zine cover pinned to the notice board, Theo's cover kit, and Dev at the Beanery window.
+ const poster=new T.Group();poster.name='zine-poster';poster.visible=false;s.add(poster);{const pm=new T.Mesh(new T.PlaneGeometry(.3,.4),mat('#ffffff',{map:zineTexture(),basic:true}));pm.position.set(14.515,1.3,1.68);pm.rotation.y=-Math.PI/2;poster.add(pm);const pb=new Builder(poster);pb.sphere(.018,'#c6683f',14.5,1.48,1.68,{cast:false},[8,6]);pb.flush();}
+ if(!night){sign(s,'MAKE A COVER',.4,.12,11.79,.9,2.62,{bg:'#e9c46a',fg:'#315549',size:80,ry:-Math.PI/2});a.targets.push({id:'act:zine',label:'Make a zine cover at the art table',pos:V(11.9,.95,2.7),reach:2.4});
+  addNpc(a,'dev',person(LOOKS.dev),-15.25,-1.4,Math.PI/2);blobShadow(s,-15.25,-1.4,.4);a.targets.push({id:'act:cafe',label:'Help Dev at the Beanery window',pos:V(-15.25,1.5,-1.4),reach:2.8});
+  b.box(.5,.9,.05,'#3a3a36',-14.55,.5,-2.55,{rz:.15,ry:Math.PI/2});b.box(.5,.9,.05,'#3a3a36',-14.75,.5,-2.55,{rz:-.15,ry:Math.PI/2});sign(s,'HELP WANTED\nOne round,\nno rush. — Dev',.42,.55,-14.5,.6,-2.55,{bg:'#3a3a36',fg:'#f3ead3',size:96,border:false,ry:Math.PI/2});a.obstacles.push([-14.65,-2.55,.4,.6]);}
  planter(b,-8.6,12.6,1.2);
  let k='';
- return (save:Save)=>{const sk=String(!night&&save.acts.ecology.flags.includes('strip'))+String(!night&&save.acts.popups.flags.includes('stand'));if(sk===k)return false;k=sk;
+ return (save:Save)=>{paintZineTexture(save.zine);const pinned=!night&&!!save.zine&&save.hands.zine.flags.includes('pinned');const sk=String(!night&&save.acts.ecology.flags.includes('strip'))+String(!night&&save.acts.popups.flags.includes('stand'))+pinned;if(sk===k)return false;k=sk;poster.visible=pinned;
   strip.visible=!night&&save.acts.ecology.flags.includes('strip');const on=!night&&save.acts.popups.flags.includes('stand');stand.visible=on;
   const i=a.obstacles.indexOf(standRect);if(on&&i<0)a.obstacles.push(standRect);if(!on&&i>=0)a.obstacles.splice(i,1);return true;};
 }

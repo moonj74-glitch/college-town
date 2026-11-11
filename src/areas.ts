@@ -240,6 +240,12 @@ export function buildLab(shared:Shared):Area{
  b.box(1.2,.9,.6,'#c9c4b6',-4.8,.45,3.6);b.box(.6,.12,.4,'#9aa3a0',-4.8,.86,3.6);b.cyl(.03,.35,'#9aa3a0',-4.8,1.1,3.4,{rx:.5});a.obstacles.push([-4.8,3.6,1.3,.7]);
  sign(s,'THE MAKE LAB · EST. 1962',3,.4,0,3.7,-4.53,{bg:'#315b50',fg:'#f5e7c3',size:80});
  for(const x of [-2.6,2.6]){b.cyl(.01,.9,'#2f2f2f',x,3.85,-1);b.cone(.3,.25,'#2f453d',x,3.3,-1,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.5,outline:false}),x,3.18,-1,{cast:false});}
+ // v0.10: Gus's paper bridge table, by the pegboard.
+ b.box(1.6,.06,.8,'#b07f57',-3.6,.86,2);for(const [dx,dz] of [[-.72,-.32],[.72,-.32],[-.72,.32],[.72,.32]])b.box(.06,.84,.06,'#6b4a33',-3.6+dx,.42,2+dz);
+ b.box(.24,.16,.3,'#3f5b8f',-4.02,.97,2);b.box(.24,.16,.3,'#b8473a',-3.18,.97,2);b.box(.46,.006,.22,'#fbf7ee',-3.83,1.05,2,{rz:-.04});b.box(.46,.006,.22,'#fbf7ee',-3.37,1.05,2,{rz:.04});
+ b.cyl(.06,.08,'#9aa3a0',-2.98,.93,2.25,{},.06,12);for(let i=0;i<3;i++)b.cyl(.03,.008,'#c9c4b6',-2.98,.98+i*.01,2.25,{},.03,10);b.box(.3,.004,.4,'#fbf7ee',-4.2,.9,2.2,{ry:.3});
+ sign(s,'PAPER BRIDGE · TRY IT',1.1,.18,-3.6,.62,2.41,{bg:'#315b50',fg:'#f5e7c3',size:70});
+ a.obstacles.push([-3.6,2,1.7,.9]);a.targets.push({id:'act:bridge',label:'Try Gus’s paper bridge',pos:V(-3.6,1.1,2),reach:2.4});
  const gus=addNpc(a,'gus',person(LOOKS.gus),-1.1,-2.5,.15);a.targets.push({id:'npc:gus',label:'Talk with Gus',pos:V(-1.1,1.5,-2.5),reach:3});
  const gb=new Builder(gus.body);gb.box(.08,.14,.02,'#3f5b8f',.11,1.2,.17);gb.cyl(.01,.12,'#c6683f',.09,1.27,.18);gb.cyl(.01,.12,'#2f453d',.13,1.27,.18);gb.flush();blobShadow(s,-1.1,-2.5,.4);
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});

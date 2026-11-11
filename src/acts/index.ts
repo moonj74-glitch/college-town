@@ -11,6 +11,10 @@ import { ecology } from './ecology';
 import { oddities, counter } from './oddities';
 import { popups } from './popups';
 import { GOALS, cornerScore } from './corner';
+import { bridge } from './bridge';
+import { zine } from './zine';
+import { cafe } from './cafe';
+import type { HandId } from '../content';
 export { counter };
 const corner:Activity={id:'corner',render(h:Host){const s=h.state();
  h.panel.innerHTML=h.top('ROOM 2B')+`<h1 id="panel-title">Your Corner</h1><p class="intro">Make Room 2B work for you, then ask Theo over for a room tour.</p><ul class="goals">${GOALS.map(g=>`<li class="${g.met(s)?'met':''}"><b>${g.met(s)?'✓':'○'} ${esc(g.name)}</b><span>${esc(g.how)}</span></li>`).join('')}</ul>
@@ -21,3 +25,6 @@ const corner:Activity={id:'corner',render(h:Host){const s=h.state();
   h.finish('corner',sc,met);});
 }};
 export const ACTIVITIES:Record<ActId,Activity>={counselor,apartment,aid,kitchen,wellness,timemachine,oddities,corner,popups,ecology};
+
+// v0.10 hands-on activities: their own progress, opened the same way as Campus Life.
+export const HAND_ACTS:Record<HandId,{id:HandId;render(h:Host):void}>={bridge,zine,cafe};

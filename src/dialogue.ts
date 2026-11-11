@@ -50,6 +50,9 @@ export const PEOPLE:Record<'gus'|'theo'|'rosa',Npc>={
   ]},
 };
 // Level 2 people, plus Rosa on her evening shift.
+// v0.10 hands-on: Gus and Theo introduce their activities and react to what you have done.
+PEOPLE.gus.topics.push({id:'paperbridge',ask:'What’s the paper on the table by the pegboard?',reply:s=>{const b=s.hands.bridge;return b.done?'“You’ve done the briefs. I now tell people ‘ask my friend about paper.’ They do not always want to know.”':b.flags.includes('tested')?`“You’ve seen it fold${b.flags.length>1?', and you’ve seen it hold':''}. Same sheet every time; only the shape changed. That’s the whole trick, and it’s a good one.”`:'“A bridge challenge. One sheet of printer paper, two stacks of books, a cup of washers. Same paper every time; only the shape changes. Try it before you believe me.”';}});
+PEOPLE.theo.topics.push({id:'zinekit',ask:'Can I make a zine cover?',reply:s=>s.hands.zine.flags.includes('pinned')?'“You already did! It’s on the board. People keep stopping to look. One of them was a pigeon, but it counts.”':'“Yes, please. The cover kit is right here on the table: stickers, a title, a caption. There’s no wrong cover. Pin it up when you’re happy with it.”'});
 const LEVEL2:Record<'ines'|'sam'|'dev',Npc>={
  ines:{id:'ines',name:'Ines Okoro',role:'Archivist · Hollis Library',
   greet:(s,first)=>first?'“Welcome to the Hollis Library. I’m Ines; I run the archive. Whisper if you like, but honestly, the books have heard worse.”':has2(s,'found')&&!has2(s,'solved')?'“Is that… a capsule? Gloves. I need gloves.”':has2(s,'solved')?'“The exhibit already has visitors. Dean would be pleased. Or at least, he’d look very serious about it.”':'“Back again. The archive missed you. Archives are very patient about that.”',
