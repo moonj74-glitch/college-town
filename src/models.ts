@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { Builder, mat, tex, type Opts } from './gfx';
+import { KEEP_IDS } from './content';
+import { zineTexture } from './zineArt';
 
 export interface Look {skin:string;hair:string;style:'short'|'curly'|'long'|'bun'|'buzz'|'wrap'|'beanie'|'ponytail';top:string;bottom:string;shoes:string;coat?:string;glasses?:'none'|'round'|'square';stone?:boolean;mustache?:boolean;accent?:string}
 export interface Figure {root:T.Group;body:T.Group;head:T.Group}
@@ -141,3 +143,19 @@ export function planter(b:Builder,x:number,z:number,w=1.2,flowers=['#d9644a','#f
 }
 export function glintTexture(){return tex.glow('#fff8dcff','#fff8dc00');}
 export type { Opts };
+
+// Keepsakes earned by doing (v0.10).
+export function keepModel(id:string){const g=new T.Group(),b=new Builder(g);
+ if(id==='paper-bridge'){b.box(.11,.1,.1,'#3f5b8f',-.17,.05,0);b.box(.11,.1,.1,'#b8473a',.17,.05,0);for(let i=0;i<8;i++)b.box(.032,.004,.1,'#f6f2e6',-.105+i*.03,.115,0,{rz:i%2?.7:-.7});b.box(.34,.004,.1,'#fbf7ee',0,.135,0);b.box(.05,.004,.03,'#c6683f',.12,.138,.02,{cast:false});}
+ if(id==='beanery-mug'){b.cyl(.06,.11,'#2f6e5c',0,.055,0,{},.066,18);b.cyl(.054,.006,'#4a2f20',0,.108,0,{},.054,18);b.add(new T.TorusGeometry(.034,.011,8,16),mat('#2f6e5c'),.072,.058,0);b.sphere(.012,'#f3ead3',0,.062,.064,{scale:[1,1.4,.5],cast:false});}
+ if(id==='framed-zine'){b.box(.27,.35,.02,'#c9a04a',0,.175,0);b.box(.27,.02,.09,'#9a7a3a',0,.01,-.02);const art=new T.Mesh(new T.PlaneGeometry(.235,.31),mat('#ffffff',{map:zineTexture(),basic:true}));art.position.set(0,.175,.011);g.add(art);}
+ b.flush();return g;}
+// Any keepsake, sized to read on a shelf (about the same size, never microscopic), long things turned
+// sideways and flat things stood up to face you. The group's origin sits on the shelf, centered.
+export function displayModel(id:string,findable:(id:string)=>T.Group){
+ const inner=KEEP_IDS.includes(id)?keepModel(id):findable(id),tilt=new T.Group(),g=new T.Group();tilt.add(inner);g.add(tilt);
+ const size=()=>{tilt.updateMatrixWorld(true);return new T.Box3().setFromObject(tilt);};
+ let box=size();const d0=box.getSize(new T.Vector3());if(d0.z>1.5*d0.x){inner.rotation.y=Math.PI/2;box=size();}
+ const d=box.getSize(new T.Vector3());if(d.y<.35*Math.max(d.x,d.z))tilt.rotation.x=Math.PI/2.6;
+ box=size();const d2=box.getSize(new T.Vector3()),want=id==='framed-zine'?.27:id==='party-hat'?.17:.2;tilt.scale.setScalar(Math.min(4,want/Math.max(d2.x,d2.y,d2.z)));
+ box=size();const c=box.getCenter(new T.Vector3());tilt.position.set(-c.x,-box.min.y,-c.z);g.name='keepsake:'+id;return g;}

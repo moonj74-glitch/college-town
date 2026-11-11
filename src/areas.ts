@@ -3,7 +3,7 @@ import { Builder, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
 import { person, duck, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
 import { DECOR, FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
-import { campusQuad, roomCorner } from './areas4';
+import { campusQuad, roomCorner, showcase } from './areas4';
 
 export type Rect=[number,number,number,number];
 export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean;object?:T.Object3D}
@@ -275,8 +275,7 @@ export function buildRoom(_shared:Shared):Area{
  const mirror=new T.Mesh(new T.PlaneGeometry(.62,1.15),mat('#ffffff',{map:mirrorTex,basic:true}));mirror.position.set(2.91,1.45,.7);mirror.rotation.y=-Math.PI/2;s.add(mirror);
  a.targets.push({id:'mirror',label:'Change your look',pos:V(2.85,1.5,.7),reach:2.4});
  // Collection shelves and the print wall.
- for(const y of [1.15,1.55,1.95])b.box(1.3,.05,.3,'#8a5f40',-1.75,y,-2.33);a.targets.push({id:'collection',label:'Look at your collection',pos:V(-1.75,1.45,-2.2),reach:2.2});
- const shelfGroup=new T.Group();shelfGroup.name='collection-shelf';s.add(shelfGroup);
+ const showcaseSync=showcase(a,s,b);
  const print=new T.Group();print.position.set(1.6,1.85,-2.46);s.add(print);{const pb=new Builder(print);pb.box(.78,.62,.04,'#2f453d',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.66,.5),mat('#ffffff',{map:printTexture(),basic:true}));pm.position.z=.025;print.add(pm);}
  b.box(1,.06,1,'#f4eee0',0,2.92,0,{cast:false});b.cyl(.35,.06,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:.9,outline:false}),0,2.88,0,{cast:false},.35,20);
  b.box(.95,2.15,.08,'#9a6b47',1.5,1.08,2.48);b.sphere(.04,'#e2b44c',1.1,1.05,2.42);sign(s,'2B',.25,.18,1.5,1.85,2.43,{bg:'#efe1be',fg:'#315549',size:110,ry:Math.PI});
@@ -286,10 +285,10 @@ export function buildRoom(_shared:Shared):Area{
  b.flush();walls.flush();
  const photoCanvas=document.createElement('canvas');photoCanvas.width=640;photoCanvas.height=360;const photoTex=new T.CanvasTexture(photoCanvas);photoTex.colorSpace=T.SRGBColorSpace;
  const photo=new T.Group();photo.name='group-photo';photo.position.set(-2.97,1.95,.1);photo.rotation.y=Math.PI/2;photo.visible=false;s.add(photo);a.targets.push({id:'photo',label:'Look at the group photo',pos:V(-2.95,1.95,.1),reach:2.6,enabled:()=>photo.visible});{const pb=new Builder(photo);pb.box(1.06,.62,.04,'#3a2a1f',0,0,0,{cast:false});pb.flush();const pm=new T.Mesh(new T.PlaneGeometry(.96,.54),mat('#ffffff',{map:photoTex,basic:true}));pm.position.z=.025;photo.add(pm);}
- const decor=new T.Group();s.add(decor);let decorKey='',shelfKey='',mirrorKey='',photoKey='';
+ const decor=new T.Group();s.add(decor);let decorKey='',mirrorKey='',photoKey='';
  a.sync=(save)=>{let changed=false;
   const dk=JSON.stringify(save.room.placed);if(dk!==decorKey){decorKey=dk;disposeModel(decor);a.circles=[];for(const p of save.room.placed){const m=decorModel(p.id);const [x,z]=CELL(p.cell);m.position.set(x,0,z);m.rotation.y=p.rot*Math.PI/2;m.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});decor.add(m);if(DECOR.find(d=>d.id===p.id)?.layer!=='floor')a.circles.push([x,z,.36]);}changed=true;}
-  const sk=save.items.join();if(sk!==shelfKey){shelfKey=sk;disposeModel(shelfGroup);save.items.forEach((id,i)=>{const m=findableModel(id);const big=id==='quad-rubber-duck'?.36:id==='party-hat'?.9:1.4;m.scale.setScalar(big);m.position.set(-2.27+(i%6)*.21,[1.18,1.58,1.98][Math.floor(i/6)]??1.98,-2.33);if(['ginkgo-leaf','brass-bus-token','hollis-pin','lens-cap','star-chart','library-card-1962','clover-bookmark','fortune-slip','centennial-button','confetti-star','ticket-1926'].includes(id)){m.rotation.x=Math.PI/2.6;m.position.y+=.1;}shelfGroup.add(m);});changed=true;}
+  if(showcaseSync(save))changed=true;
   if(print.visible!==save.room.printHung){print.visible=save.room.printHung;changed=true;}
   const sealed=save.case3.includes('sealed'),pk=sealed?JSON.stringify(save.avatar):'';if(pk!==photoKey){photoKey=pk;if(photo.visible!==sealed){photo.visible=sealed;changed=true;}if(sealed){const tk=++photoToken;drawSVG(photoCanvas,groupFn(save),()=>tk===photoToken).then(()=>{photoTex.needsUpdate=true;});}}
   if(cornerSync(save))changed=true;

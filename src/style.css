@@ -62,3 +62,11 @@ body[data-area=party] .location,body[data-area=party] .key-hints{background:#1f2
 .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.guide>div{background:#fffaf0;border:1px solid #d2ccb2;border-radius:10px;padding:10px 14px}.guide h3{margin:4px 0;font:1.05rem Georgia,serif}.guide p{font-size:.84rem;margin:6px 0}
 .certificate{border:6px double #bd863f;border-radius:6px;padding:18px 22px;background:#fffdf6;text-align:center}.certificate h1{margin:10px 0}.certificate .eyebrow{justify-content:center;gap:12px}
 #stick.floating{background:#244b3d80;transition:none}
+/* v0.10: the whole-collection display list and hands-on activities. */
+.display-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.display-list li{display:flex;align-items:center;gap:6px;background:#fbf5e7;border:1px solid #3b5f4c33;border-radius:8px;padding:4px 6px}
+.display-list li span{flex:1;display:flex;flex-direction:column;min-width:0}
+.display-list li small{color:#5b6f66;font-size:.8rem}
+.display-list button{padding:8px 12px}
+.buttons.left{justify-content:flex-start}
+h3.sub{margin:16px 0 6px;font-size:1rem}

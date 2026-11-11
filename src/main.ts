@@ -1,7 +1,7 @@
 import './style.css';
 import { World,type Target } from './world';
 import { Input } from './input';
-import { Progress,IndexedStore,DUCK_ID,finishAct,flagAct,actsDone,earned,toggleDisplay,paint,chooseItem,chosenItem,collect,display,flag,flag2,flag3,met,place,rotate,unplace,validate,type Save } from './state';
+import { Progress,IndexedStore,DUCK_ID,finishAct,flagAct,actsDone,earned,showItem,hideItem,moveItem,showAll,hideAll,paint,chooseItem,chosenItem,collect,display,flag,flag2,flag3,met,place,rotate,unplace,validate,type Save } from './state';
 import { Lab,lanes,type Band } from './lab';
 import { inSentence,AREAS,AVATAR,CLUES,CLUES2,CASE2_FLAGS,DECOR,FEATURES,FINDABLES,HOLLIS_LETTER,LEVEL_OF,NPCS,REVEAL,REVEAL2,ROOM_CELLS,featureCount,findable,nextHint,nextHint2,nextHint3,CASE3_PEOPLE,CREDITS,contributionText,canSeal,contributionCount,STUDENT_LETTERS,ZINE,FOUND_IN,capsuleNote,nextStep,wayTo,ACTS,ACT_IDS,PAINTS,type ActId,type AreaId,type NpcId } from './content';
 import { ACTIVITIES, counter } from './acts';
@@ -9,6 +9,8 @@ import type { Host } from './acts/host';
 import { ROLES,available,npcFor } from './dialogue';
 import { portraitSVG,groupPhotoSVG,type Face } from './portrait';
 import { setPortrait,setGroupPhoto,LOOKS } from './areas';
+import { slotOf } from './areas4';
+import { KEEPS,HANDS,keepsakeInfo } from './content';
 import { Sound } from './audio';
 
 const VERSION='v0.9';
@@ -129,7 +131,9 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
   panel.innerHTML=top('THE OLD QUAD')+`<h1 id="panel-title">Found &amp; favored.</h1><p>A small space for something that caught your eye.</p><div class="inventory"><strong>${s.displayed?`Your ${esc(findable(s.displayed)!.name.toLowerCase())} is on display.`:owned.length?'Choose something to display.':'An empty shelf, for now.'}</strong></div><div class="topics">${owned.map(id=>`<button data-show="${id}" class="topic${s.displayed===id?' asked':''}">${s.displayed===id?'On display: ':'Display: '}${esc(findable(id)!.name)}</button>`).join('')}</div><div class="buttons">${s.displayed?button('Put it back in your pocket','place'):''}${back(!owned.length)}</div>`;
   panel.querySelectorAll<HTMLButtonElement>('[data-show]').forEach(b=>b.addEventListener('click',()=>{sound.ui();commit(x=>display(x,true,b.dataset.show!));if(b.dataset.show===DUCK_ID)sound.squeak();open('shelf');}));
   bind('place',()=>{commit(x=>display(x,false));open('shelf');});bind('resume',()=>resume());}
- if(next==='collection'){panel.innerHTML=top('ROOM 2B')+`<h1 id="panel-title">Your collection</h1>${findsHTML()}<div class="buttons">${back()}</div>`;bind('resume',()=>resume());}
+ if(next==='collection'){panel.innerHTML=top('ROOM 2B')+`<h1 id="panel-title">Your collection</h1>${findsHTML()}${keepsHTML()}<div class="buttons">${button('Arrange the display','arrange',true)}${back(false)}</div>`;bind('arrange',()=>open('planner','display'));bind('resume',()=>resume());}
+ if(next==='keepsake'){const id=arg??'',info=keepsakeInfo(id);if(!info){resume();return;}const i=s.corner.display.indexOf(id);
+  panel.innerHTML=top('ROOM 2B')+`<h1 id="panel-title">${esc(info.name)}</h1>${info.rare?'<p class="eyebrow">RARE FIND</p>':''}<p class="intro">${esc(info.blurb)}</p><p class="fine">${esc(info.from)}</p><p class="fine">${i>=0?`On display ${esc(slotOf(i).where)}.`:'In your collection, put away for now.'}</p><div class="buttons">${button('Arrange the display','arrange',true)}${back(false)}</div>`;bind('arrange',()=>open('planner','display'));bind('resume',()=>resume());}
  if(next==='board'){panel.innerHTML=top('THE OLD QUAD')+`<h1 id="panel-title">Notice board</h1><div class="postings"><div>CHESS CLUB seeks pawn. Answers to “Pawn.”</div><div>BIRD WALK · Saturday 8am · meet at the ginkgo. — Rosa</div><div>ZINE SWAP at the Art Club table. Bring one, take one, or just take one.</div><div>Lost: one glove. Found: many gloves.</div>${s.case.includes('solved')?'<div class="fixed">PROF. HOLLIS &amp; A VERY SERIOUS BIRD: most likely a mallard drake. Look for the curled tail! (Sculptors take liberties.) — Art Club</div>':''}</div><p class="fine">A purple pen hangs from the board on a string, for anyone to use.</p><div class="buttons">${back()}</div>`;bind('resume',()=>resume());}
  if(next==='flavor'){const f:Record<string,[string,string]>={
    cafe:['The Beanery','Through the window: mismatched mugs, a chalkboard menu and a sign that says “Back soon. Probably.” It smells like cinnamon from here.'],
@@ -175,6 +179,7 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
  if(next==='lab')renderLab();
  if(!panel.open)panel.showModal();requestAnimationFrame(()=>panel.querySelector<HTMLElement>('button.primary,button,select,input,summary')?.focus());
 }
+function keepsHTML(){const s=progress.state;return `<h3 class="sub">Made and earned</h3><p class="muted">${s.keeps.length} of ${KEEPS.length}. These come from doing things, not finding them, and don’t count toward the ${FINDABLES.length} finds.</p><ul class="finds">${KEEPS.map(k=>s.keeps.includes(k.id)?`<li class="got"><b>${esc(k.name)}</b><span>${esc(k.blurb)} Earned at ${esc(HANDS[k.from].name)}.</span></li>`:`<li><b>???</b><span>Earned at ${esc(HANDS[k.from].name)}: ${esc(HANDS[k.from].place)}.</span></li>`).join('')}</ul>`;}
 function findsHTML(){const s=progress.state;return `<p class="muted">${found()} of ${FINDABLES.length} found${found()===FINDABLES.length?'. Every last one. The town is impressed.':'. Each level hides six, two of them rare; none need crouching or climbing.'}</p><ul class="finds">${FINDABLES.map(f=>s.items.includes(f.id)?`<li class="got"><b>${esc(f.name)}${f.rare?' <i>RARE</i>':''}${chosenItem(s.case3)===f.id?' <i>IN YOUR 2126 NOTE</i>':''}${s.displayed===f.id?' <i>ON THE DISCOVERY SHELF</i>':''}</b><span>${esc(f.blurb)} Found ${FOUND_IN[f.area]}.</span></li>`:`<li><b>???${f.rare?' <i>RARE</i>':''}</b><span>Somewhere in ${({quad:'the quad',lab:'the Make Lab',room:'your room',hill:'Library Hill',library:'the library',party:'the Centennial party'} as Record<AreaId,string>)[f.area]}.</span></li>`).join('')}</ul>`;}
 // Campus Life (v0.7): activities draw into the dialog through this host and save through commit.
 function makeHost(redraw:()=>void):Host{return {panel,state:()=>progress.state,commit,note,sound:{ui:()=>sound.ui(),success:()=>sound.success(),pickup:()=>sound.pickup()},top,back,redraw,resume:()=>resume(),open:(n,a)=>open(n,a),
@@ -210,18 +215,28 @@ function download(){const url=URL.createObjectURL(new Blob([progress.export()],{
 // display shelf, wall paint and goals.
 let plannerTab='furniture';
 function renderPlanner(tab?:string){if(tab)plannerTab=tab;const s=progress.state,placed=new Map(s.room.placed.map(p=>[p.id,p]));if(selectedDecor&&!earned(s,selectedDecor))selectedDecor=null;
- const tabs=`<div class="tabs" role="group" aria-label="Room sections">${[['furniture','Furniture'],['display','Display shelf'],['paint','Paint']].map(([id,l])=>`<button data-ptab="${id}" aria-pressed="${plannerTab===id}" class="${plannerTab===id?'primary':''}">${l}</button>`).join('')}${button('Goals & room tour','goals-btn')}</div>`;
+ const tabs=`<div class="tabs" role="group" aria-label="Room sections">${[['furniture','Furniture'],['display','Display'],['paint','Paint']].map(([id,l])=>`<button data-ptab="${id}" aria-pressed="${plannerTab===id}" class="${plannerTab===id?'primary':''}">${l}</button>`).join('')}${button('Goals & room tour','goals-btn')}</div>`;
  let body='';
  if(plannerTab==='furniture'){const cells=Array.from({length:ROOM_CELLS},(_,i)=>{const here=s.room.placed.filter(p=>p.cell===i).sort((a,b)=>DECOR.find(d=>d.id===a.id)!.layer==='floor'?-1:DECOR.find(d=>d.id===b.id)!.layer==='floor'?1:0);return `<button class="cell${selectedDecor&&placed.get(selectedDecor)?.cell===i?' sel':''}" data-cell="${i}" aria-label="Spot ${i+1}${here.length?': '+here.map(p=>DECOR.find(d=>d.id===p.id)!.name).join(' and '):': empty'}">${here.map(p=>`<span class="${DECOR.find(d=>d.id===p.id)!.layer==='floor'?'rug':''}">${esc(DECOR.find(d=>d.id===p.id)!.name)}<em style="transform:rotate(${p.rot*90}deg)">▲</em></span>`).join('')||'<small>empty</small>'}</button>`;}).join('');
   body=`<p class="fine">Choose a decoration, then tap a spot. Rugs and mats can go under other things. The arrow shows which way it faces.</p><div class="planner"><div class="decor-list">${DECOR.filter(d=>!d.reward||s.case2.includes('solved')).map(d=>earned(s,d.id)?`<button data-decor="${d.id}" class="topic${selectedDecor===d.id?' asked':''}" aria-pressed="${selectedDecor===d.id}">${esc(d.name)}<small>${placed.has(d.id)?'placed':'in storage'}</small></button>`:`<button class="topic locked" disabled>${esc(d.name)}<small>Earn it: ${esc(ACTS[d.unlock!].name)}</small></button>`).join('')}</div><div class="room-plan"><div class="plan-n">window · desk</div><div class="grid">${cells}</div><div class="plan-s">bed ← · door ↓ · mirror →</div></div></div>`;}
- if(plannerTab==='display')body=`<p class="fine">Choose up to three keepsakes for the shelf by the door (${s.corner.display.length}/3). They stay in your collection too.</p><div class="chips">${s.items.map(id=>`<button class="chip${s.corner.display.includes(id)?' on':''}" aria-pressed="${s.corner.display.includes(id)}" data-show="${id}">${esc(findable(id)!.name)}</button>`).join('')||'<p class="muted">Find a keepsake first: there are six on every level.</p>'}</div>`;
+ if(plannerTab==='display'){const d=s.corner.display,own=[...s.items,...s.keeps],stored=own.filter(id=>!d.includes(id)),nm=(id:string)=>esc(keepsakeInfo(id)?.name??id);
+  body=own.length?`<p class="fine">${d.length} of ${own.length} keepsakes on display. The first three sit on the shelf by the door; the rest fill the collection cabinet by the window. Putting one away keeps it in your collection.</p>
+  <div class="buttons left">${button('Display everything','show-all',stored.length>0,stored.length?'':'disabled')}${button('Put everything away','hide-all',false,d.length?'':'disabled')}</div>
+  ${d.length?`<ol class="display-list" aria-label="On display, in order">${d.map((id,i)=>`<li><span><b>${nm(id)}</b><small>${esc(slotOf(i).where)}</small></span><button data-up="${id}" aria-label="Move ${nm(id)} earlier" ${i===0?'disabled':''}>▲</button><button data-down="${id}" aria-label="Move ${nm(id)} later" ${i===d.length-1?'disabled':''}>▼</button><button data-hide="${id}">Put away</button></li>`).join('')}</ol>`:'<p class="muted">Nothing is on display right now.</p>'}
+  ${stored.length?`<h3 class="sub">Put away</h3><div class="chips">${stored.map(id=>`<button class="chip" data-show="${id}">Display: ${nm(id)}</button>`).join('')}</div>`:''}`:'<p class="muted">Find a keepsake first: there are six on every level. Things you make or earn in the hands-on activities can go on display too.</p>';}
  if(plannerTab==='paint')body=`<p class="fine">Repaint the window wall.</p><div class="swatches" role="group" aria-label="Wall paint">${PAINTS.map(([n,c],i)=>`<button aria-pressed="${s.corner.wall===i}" aria-label="${n}" data-paint="${i}" class="swatch${s.corner.wall===i?' on':''}" style="background:${c}"></button>`).join('')}</div><p class="fine">Now: ${esc(PAINTS[s.corner.wall][0])}.</p>`;
  const sel=selectedDecor?placed.get(selectedDecor):undefined;
  panel.innerHTML=top('ROOM 2B')+`<h1 id="panel-title">Arrange your room</h1>${tabs}${body}
  <div class="buttons">${plannerTab==='furniture'&&sel?button('Rotate','rotate-btn')+button('Put in storage','store-btn'):''}${plannerTab==='furniture'&&s.case.includes('solved')?button(s.room.printHung?'Take down the Blue Duck print':'Hang the Blue Duck print','print-btn'):''}${back()}</div>`;
  const refocus=(sel:string)=>panel.querySelector<HTMLElement>(sel)?.focus();
  panel.querySelectorAll<HTMLButtonElement>('[data-ptab]').forEach(b=>b.addEventListener('click',()=>{sound.ui();renderPlanner(b.dataset.ptab);refocus(`[data-ptab="${b.dataset.ptab}"]`);}));bind('goals-btn',()=>open('act','corner'));
- panel.querySelectorAll<HTMLButtonElement>('[data-show]').forEach(b=>b.addEventListener('click',()=>{sound.ui();commit(x=>toggleDisplay(x,b.dataset.show!));if(progress.state.corner.display.length===3)commit(x=>flagAct(x,'corner','display'));renderPlanner();refocus(`[data-show="${b.dataset.show}"]`);}));
+ // Display: every change is presentation only; ownership never changes here.
+ const shown=(fn:(x:Save)=>Save,focus:string)=>{sound.ui();commit(fn);if(progress.state.corner.display.length>=3)commit(x=>flagAct(x,'corner','display'));renderPlanner();refocus(focus);if(!panel.contains(document.activeElement))panel.querySelector<HTMLElement>('[data-ptab="display"]')?.focus();};
+ panel.querySelectorAll<HTMLButtonElement>('[data-show]').forEach(b=>b.addEventListener('click',()=>shown(x=>showItem(x,b.dataset.show!),`[data-hide="${b.dataset.show}"]`)));
+ panel.querySelectorAll<HTMLButtonElement>('[data-hide]').forEach(b=>b.addEventListener('click',()=>shown(x=>hideItem(x,b.dataset.hide!),`[data-show="${b.dataset.hide}"]`)));
+ panel.querySelectorAll<HTMLButtonElement>('[data-up]').forEach(b=>b.addEventListener('click',()=>shown(x=>moveItem(x,b.dataset.up!,-1),`[data-up="${b.dataset.up}"]`)));
+ panel.querySelectorAll<HTMLButtonElement>('[data-down]').forEach(b=>b.addEventListener('click',()=>shown(x=>moveItem(x,b.dataset.down!,1),`[data-down="${b.dataset.down}"]`)));
+ bind('show-all',()=>shown(showAll,'#hide-all'));bind('hide-all',()=>shown(hideAll,'#show-all'));
  panel.querySelectorAll<HTMLButtonElement>('[data-paint]').forEach(b=>b.addEventListener('click',()=>{sound.ui();commit(x=>paint(x,Number(b.dataset.paint)));if(progress.state.corner.wall)commit(x=>flagAct(x,'corner','paint'));renderPlanner();refocus(`[data-paint="${b.dataset.paint}"]`);}));
  panel.querySelectorAll<HTMLButtonElement>('[data-decor]').forEach(b=>b.addEventListener('click',()=>{sound.ui();selectedDecor=selectedDecor===b.dataset.decor?null:b.dataset.decor!;renderPlanner();refocus(`[data-decor="${b.dataset.decor}"]`);}));
  panel.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(b=>b.addEventListener('click',()=>{const cell=Number(b.dataset.cell);if(!selectedDecor){const upper=progress.state.room.placed.filter(p=>p.cell===cell).sort(a=>DECOR.find(d=>d.id===a.id)!.layer==='floor'?1:-1)[0];if(upper){selectedDecor=upper.id;sound.ui();renderPlanner();}return;}const cur=placed.get(selectedDecor);commit(x=>place(x,selectedDecor!,cell,cur?.rot??0));sound.thump(300,.08,.4);renderPlanner();refocus(`[data-cell="${cell}"]`);}));
@@ -272,6 +287,7 @@ function interact(chosen?:Target|null){if(!input.active||travelling)return;const
  else if(id==='odd:receipts')open('act','counter');
  else if(id==='campusboard'){journalTab='campus';open('journal');}
  else if(id.startsWith('npc:'))open('npc',id.slice(4));
+ else if(id.startsWith('look:'))open('keepsake',id.slice(5));
  else if(id==='statue'){statueLine='';open('statue');}
  else if(id==='bench')open('lab');
  else if(id==='bus')open('bus');

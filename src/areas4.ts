@@ -2,8 +2,8 @@
 // (the Commons gate, the crosswalk, the Beanery chess table, the ecology field kit and the pop-up stand).
 import * as T from 'three';
 import { Builder, mat, tex, sign } from './gfx';
-import { person, planter, findableModel, disposeModel, decorModel } from './models';
-import { PAINTS, FINDABLES, ACT_IDS } from './content';
+import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
+import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
 import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, type Area, type Rect, type Shared } from './areas';
 import type { Save } from './state';
 
@@ -141,13 +141,31 @@ export function roomCorner(a:Area,s:T.Scene,b:Builder){
  const paint=new T.Mesh(new T.PlaneGeometry(6,3),mat('#ffffff'));paint.position.set(0,1.5,-2.497);paint.visible=false;paint.name='paint-wall';s.add(paint);
  b.box(1.3,.05,.26,'#8a5f40',-1.2,1.3,2.37);for(const x of [-1.8,-.6])b.box(.04,.2,.2,'#6b4a33',x,1.2,2.42);
  sign(s,'ON DISPLAY',.5,.08,-1.2,1.23,2.245,{bg:'#efe1be',fg:'#315549',size:46,border:false,ry:Math.PI});
- const shelf=new T.Group();shelf.name='display-shelf';s.add(shelf);
  // With honors: a framed certificate appears once everything in College Town is done.
  const cert=new T.Group();cert.name='certificate';cert.visible=false;s.add(cert);{const cb=new Builder(cert);cb.box(.62,.46,.04,'#c9a04a',-1.2,2.05,2.46,{cast:false});cb.flush();sign(cert,'WITH HONORS\nCollege Town · 1926–2026',.52,.36,-1.2,2.05,2.435,{bg:'#fffdf6',fg:'#315549',size:60,ry:Math.PI});}
  a.targets.push({id:'certificate',label:'Read your certificate',pos:V(-1.2,2.05,2.4),reach:2.6,enabled:()=>cert.visible});
  let key='';
  return (save:Save)=>{const done=save.items.length===FINDABLES.length&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&ACT_IDS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
   const w=save.corner.wall;paint.visible=w>0;if(w>0)paint.material=mat('#ffffff',{map:tex.plaster(PAINTS[w][1]),outline:false});
-  disposeModel(shelf);save.corner.display.forEach((id,i)=>{const m=findableModel(id);m.scale.setScalar(id==='quad-rubber-duck'?.45:id==='party-hat'?1.1:1.7);m.position.set(-1.6+i*.4,1.34,2.36);m.rotation.y=Math.PI;shelf.add(m);});
   return true;};
+}
+
+// Room 2B display (v0.10). Your display order decides where things go: the first three sit on the
+// shelf by the door, the rest fill the collection cabinet on the window wall, six to a shelf (top first).
+const CAB={x:-2.075,z:-2.33,rows:[2.05,1.65,1.25,.85],cols:6,gap:.28};
+export const DISPLAY_SLOTS=3+CAB.rows.length*CAB.cols;
+export function slotOf(i:number){if(i<3)return {x:-1.6+i*.4,y:1.325,z:2.36,ry:Math.PI,where:'on the shelf by the door'};const k=i-3,row=Math.floor(k/CAB.cols);
+ return {x:CAB.x+(k%CAB.cols-2.5)*CAB.gap,y:CAB.rows[row]+.025,z:CAB.z,ry:0,where:`in the collection cabinet, shelf ${row+1} of ${CAB.rows.length}`};}
+export function showcase(a:Area,s:T.Scene,b:Builder){
+ const wood='#8a5f40';b.box(1.84,1.78,.04,'#6f4b33',CAB.x,1.6,-2.47,{cast:false});for(const dx of [-.92,.92])b.box(.05,1.78,.32,wood,CAB.x+dx,1.6,-2.33);
+ for(const y of CAB.rows)b.box(1.8,.05,.3,'#a77a55',CAB.x,y,-2.33);b.box(1.92,.06,.36,'#6f4b33',CAB.x,2.5,-2.33);
+ sign(s,'MY COLLECTION',.9,.16,CAB.x,2.66,-2.44,{bg:'#efe1be',fg:'#315549',size:70});
+ a.obstacles.push([CAB.x,-2.33,1.86,.34]);a.targets.push({id:'collection',label:'Look at your collection',pos:V(CAB.x,1.5,-2.2),reach:2.4});
+ const door=new T.Group();door.name='display-shelf';const cab=new T.Group();cab.name='collection-shelf';s.add(door,cab);let key='';
+ return (save:Save)=>{const k=save.corner.display.join();if(k===key)return false;key=k;disposeModel(door);disposeModel(cab);a.targets=a.targets.filter(t=>!t.id.startsWith('look:'));
+  // Each keepsake stands on a small block so low, flat pieces clear the shelf's front edge.
+  const stands=new Builder(cab);
+  save.corner.display.slice(0,DISPLAY_SLOTS).forEach((id,i)=>{const m=displayModel(id,findableModel),p=slotOf(i);if(i>=3)stands.box(.2,.04,.14,'#c9a46a',p.x,p.y+.02,p.z+.02);m.position.set(p.x,p.y+(i>=3?.04:0),p.z);m.rotation.y=p.ry;(i<3?door:cab).add(m);
+   const info=keepsakeInfo(id);a.targets.push({id:'look:'+id,label:`Look at: ${info?.name??id}`,pos:V(p.x,p.y+(i>=3?.14:.1),p.z+(i<3?-.05:.05)),reach:2.4,small:true,object:m});});
+  stands.flush();return true;};
 }
