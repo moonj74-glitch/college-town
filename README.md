@@ -1,8 +1,8 @@
-# College Town v0.9
+# College Town v0.10
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything). v0.9 gives the neighbors rounder, friendlier cartoon faces and bodies and makes touch play easier (tap to use, a stick that follows your thumb, smoother walking).
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything). v0.9 gives the neighbors rounder, friendlier cartoon faces and bodies and makes touch play easier (tap to use, a stick that follows your thumb, smoother walking). v0.10 puts your whole collection on display in Room 2B and adds three hands-on activities: Gus’s Paper Bridge, Theo’s Mini Zine and Dev’s Beanery Round.
 
 ## What's in Level 1
 
@@ -49,6 +49,18 @@ Ten things to try, inside the same town. Each has a full scenario, a result scre
   - **Campus Ecology:** sample plots, run a controlled experiment and draw only the conclusion the data supports.
 - **Room 2B:** **Your Corner**, with a keepsake display shelf, wall paint, earned decorations, room goals and Theo's room tour.
 
+## Hands-on (v0.10)
+
+Three short things to do with your hands. Each gives you a keepsake the first time; replays never give a second copy. They have their own progress, so nothing earned before v0.10 changes.
+
+- **Gus’s Paper Bridge** (Make Lab, the table by the pegboard): lay one sheet of paper across two book stacks as a flat sheet, folded, or folded and braced; move the books closer or farther; add washers and watch it sag or fold. Three briefs, plus free practice. A labeled simplified model: the numbers are made up, and it explains only what it shows. Earns the paper bridge model.
+- **Theo’s Mini Zine** (the art club table on the quad): make a small cover with a layout, paper color, title, caption and up to eight stickers. Tap a sticker to pick it, tap the cover to move it, or use the arrows and buttons; undo any time. Pinning it puts it on the notice board and a framed copy in your room. There is no right answer.
+- **Dev’s Beanery Round** (the Beanery window on the quad): take a tray of three ready orders. The cards describe the person, not their name. Talk to Theo, Rosa and Gus to hand each one over; a wrong one just gets a friendly “not mine.” No timer. Earns a Beanery mug.
+
+## Your collection on display (v0.10)
+
+Every keepsake you own can be on display at once in Room 2B: the first three in your order sit on the shelf by the door, and the rest fill the collection cabinet by the window. New finds join the end of the display. In the room planner’s Display tab you can display everything, put things away and move them earlier or later; none of that changes what you own. Look at any keepsake to see its name and where it came from.
+
 ## Finding your way
 
 - Once you start an optional case, a short line under the location says what to try next, where, and which door or Night Bus ride gets you there. Nothing appears before you start a case.
@@ -63,7 +75,7 @@ Touch: the left stick walks, or put your thumb anywhere in the lower left and th
 
 ## Play without installing anything
 
-Open `College-Town.html` (from `College-Town-v0.9-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
+Open `College-Town.html` (from `College-Town-v0.10-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
 
 To put it on a phone, host the built site (`dist/` or the built-site ZIP) on any static web host, open it on the phone, and choose "Add to Home Screen". Once it has been opened, it works offline.
 
@@ -88,7 +100,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.9-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.10-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -104,7 +116,7 @@ Saves belong to a browser and origin. Changing the hostname, port, browser or de
 
 ## Save behavior
 
-Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept.
+Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept. Version 3 adds Level 2 notes, version 4 the capsule for 2126, version 5 Campus Life progress and Your Corner, and version 6 (v0.10) your earned keepsakes, hands-on progress, your zine cover and a Beanery tray in progress, with no limit on how many keepsakes are on display. Every earlier version still loads; a version 5 save keeps its three display picks first and shows every other find after them.
 
 Writes are serialized; "Saved" means a write transaction completed. Failed saves keep the live visit available for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing unreadable stored data stays untouched; a temporary session is clearly labeled. One tab plays at a time: a second tab offers “Play here instead”, and the first tab saves and steps aside.
 
@@ -112,9 +124,10 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 60 tests (39 state, room, case and lab tests, 16 Campus Life rule tests and 5 touch-stick tests), including fake IndexedDB round trips, v1 migration and injected failures.
+- `npm test`: 72 tests (39 state, room, case and lab tests, 16 Campus Life rule tests, 5 touch-stick tests and 12 v0.10 tests for save schema 6, the display and the hands-on rules), including fake IndexedDB round trips, v1 migration and injected failures.
 - `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/campus.mjs`: browser checks that play all ten Campus Life activities through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
+- `node tests/hands.mjs`: v0.10 browser checks: a schema 5 save upgrading from storage, each hands-on activity from discovery to keepsake, the café round across areas with a reload mid-round, all 21 keepsakes displayed apart and readable, display controls, replays, the room exit, export and fresh-profile restore, refused invalid imports, two tabs and the phone layout (touch emulation).
 - `node tests/controls.mjs`: browser checks for tap and click to use, dragging never using anything, reach, easing to a stop, collisions, the floating touch stick and a phone tap (touch emulation, not a real phone).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
@@ -132,13 +145,14 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 - `src/models.ts`: people, ducks, findables, decorations, trees, benches, lamps, planters.
 - `src/content.ts`: areas, findables, decorations, avatar options, case flags, clues and hints.
 - `src/dialogue.ts`: what Gus, Theo and Rosa say.
-- `src/state.ts`: save schema v2, v1 migration, validation, IndexedDB, queued writes, restore.
+- `src/state.ts`: save schema (version 6), migrations from versions 1–5, validation, IndexedDB, queued writes, restore.
 - `src/lab.ts`: experiment state machine and band data.
 - `src/portrait.ts`: avatar portrait SVG (dialogs and the room mirror).
 - `src/audio.ts`: procedural sound.
 - `src/input.ts`: pointer lock, drag look, keyboard and independent touch pointers.
 - `src/style.css`: responsive interface and touch controls.
 - `src/areas4.ts`: the Student Commons, Apartment 3B, Your Corner's room pieces and the new quad spots (v0.7).
-- `src/acts/`: the ten Campus Life activities (`host.ts` is the shared framework).
+- `src/acts/`: the ten Campus Life activities (`host.ts` is the shared framework) and the three hands-on activities (`bridge.ts`, `zine.ts`, `cafe.ts`, v0.10).
+- `src/zineArt.ts`: draws zine covers for the editor, the notice board and the framed keepsake (v0.10).
 - `ASSET_LEDGER.md`: origin and rights records.
 - `CLAUDE.md`: authoritative current status and deferred scope.
