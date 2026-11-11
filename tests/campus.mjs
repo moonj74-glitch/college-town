@@ -140,7 +140,7 @@ await check('Progress survives a reload and a backup round trip',async()=>{
 await check('A version 4 (v0.6) save loads with empty Campus Life progress and its room intact',async()=>{
  const ctx=await browser.newContext();const p2=await boot(ctx);
  const v4=await p2.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);delete s.acts;delete s.corner;for(const k of ['keeps','hands','zine','cafe'])delete s[k];s.schemaVersion=4;s.case2=['started','zine','dates','paper','log','feet','spot','found','solved'];s.room.placed.push({id:'lantern',cell:0,rot:0});return s;});
- await p2.evaluate(v=>window.__CT.progress.restore(v),v4);const s=await state(p2);assert.equal(s.schemaVersion,5);assert.equal(Object.values(s.acts).filter(a=>a.plays).length,0);assert(s.room.placed.some(p=>p.id==='lantern'));
+ await p2.evaluate(v=>window.__CT.progress.restore(v),v4);const s=await state(p2);assert.equal(s.schemaVersion,6); /* v0.10: version 4 upgrades through 5 to 6 */assert.equal(Object.values(s.acts).filter(a=>a.plays).length,0);assert(s.room.placed.some(p=>p.id==='lantern'));
  const bad=structuredClone(v4);bad.room.placed.push({id:'chess-set',cell:3,rot:0});await assert.rejects(p2.evaluate(v=>window.__CT.progress.restore(v),bad));await ctx.close();});
 
 await check('An unfinished round can be left and resumed; collected clues persist after a reload',async()=>{
