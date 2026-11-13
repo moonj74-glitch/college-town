@@ -2,58 +2,55 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Milestone in hand: v0.10 (College Town improvement v15)
+## Milestone in hand: v0.11 "the town comes alive"
 
-- **Source:** started from `738de134d2d7e6546a4200080e65ad16a929793a` (v0.9.0, save schema 5).
-- **Request:** Jason's "College Town improvement v15", 2026-11-11. Two parts:
-  - display every collectible in Room 2B;
-  - three hands-on activities (GPT's proposed concepts), before character voices.
-- **Scope:** College Town only. No new level, no voices, no paid services, no deployment.
-- **Protected:**
-  - existing content: three stories, 18 finds, ten Campus Life activities and badges, the certificate, the room, the avatar, settings;
-  - older saves and backups (schemas 1–5);
-  - two-tab protection;
-  - characters' identities and dialogue continuity.
+- **Source:** started from `ee4f101126e97a3087415ed81fe2fd3fe15c01e5` (v0.10.0, save schema 6).
+- **Request:** on 2026-11-13 Jason asked what would most improve the game, then said: "Go with character sound-voices and start the first milestone. Don't wait for me to test."
+- **Scope (steps 1–3 of the proposal):**
+  1. the people move;
+  2. character sound-voices with captions, skip, replay and a voice volume;
+  3. music with its own volume.
+- **Not in scope:** real spoken voices, paid services, voice cloning, new content, a save-format change, deployment.
+- **Protected:** all existing content and progress; saves and backups (schemas 1–6); two-tab protection; the characters' identities and written dialogue.
 
 ### Changes
 
-- **Save schema 6:**
-  - `corner.display` holds any owned keepsakes, in order, with no limit;
-  - new fields: `keeps` (earned keepsakes), `hands` (hands-on progress), `zine` (cover design), `cafe` (tray in progress).
-  - Schema 5 saves migrate: the three display picks stay first and every other find follows.
-- **Room 2B:**
-  - the door shelf holds the first three; a new collection cabinet (four shelves of six) holds the rest;
-  - every keepsake can be inspected;
-  - the planner's Display tab can display everything, put things away and reorder.
-- **Activities:** Gus's Paper Bridge (Make Lab), Theo's Mini Zine (art club table), Dev's Beanery Round (Beanery window). Each grants one keepsake once.
+- **Figures:** rebuilt from painted parts with shoulder and elbow joints, blinking eyes and a mouth that opens. Each neighbor has an activity, waves on approach and gestures while speaking.
+- **Passers-by:** three students on the quad, two on Library Hill, and a mallard on the quad by day. They find their own way, yield to the player and never block picking.
+- **Voices:** six distinct synthesized voices; a line types out as the voice sounds; Skip and Say it again.
+- **Conversation view:** the talk panel docks low (or to the side) and the view shifts so the speaker stays visible.
+- **Music:** one original theme in seven arrangements; it cross-fades on travel and steps back under speech.
+- **Volumes:** Music and Voices sliders, remembered per device in `localStorage`. The save format is unchanged.
+- **Small fixes found on the way:** touch screens showed the "E" key in the prompt; the title and guide didn't mention the hands-on activities.
 
 ### Checks
 
-See `CLAUDE.md` "Built — v0.10" for the exact results. Suites:
+See `CLAUDE.md` "Built — v0.11" for exact results. Suites:
 - `npm test`
 - `tests/browser.mjs`
 - `tests/campus.mjs`
 - `tests/controls.mjs`
-- `tests/hands.mjs` (new)
-- the performance route
+- `tests/hands.mjs`
+- `tests/alive.mjs` (new)
+- the performance route and a same-machine scene comparison
 
 ### Not tested
 
-- a real iPhone or Android phone;
-- Safari and Firefox;
-- a human playtest of the new activities.
+- **By ear:** nobody has heard the music or the voices yet. Levels were measured, not listened to.
+- A real iPhone or Android phone; Safari; Firefox; a human playtest.
 
-## Next phase (recorded, not started): character voices
+## Next milestone (proposed, not started)
 
-- Distinct voices for Gus, Theo, Rosa, Ines, Sam, Dev and Ms. Adeyemi.
-- Captions always on (the written dialogue already is the caption).
-- Skip and replay per line.
-- A voice volume control, separate from effects.
-- Out of scope until separately authorized: voice production, paid services and voice cloning.
+Steps 4–6 of the proposal:
+- a short, skippable move-in day and a campus map in the journal;
+- more of the doing in the 3D world (a visible tray, the bridge bending on Gus's table, Theo pinning your zine), and a fuller Student Commons;
+- one review sheet gathering every invented detail and fact for Jason to approve.
+
+Still needing Jason's go-ahead: a private hosted link for a real phone test.
 
 ## One next action
 
-Jason plays the v0.10 single-file package on a computer:
-1. Do one hands-on activity and earn its keepsake.
-2. Open Room 2B and find it in the display with the rest of the collection.
-3. Report whether it was clear and fun.
+Jason plays the v0.11 single-file package on a computer with the sound on:
+1. Walk up to Theo and talk with him.
+2. Ride the Night Bus to Library Hill.
+3. Say whether the voices and music are pleasant, too loud, too quiet or annoying, and whether the people feel alive.

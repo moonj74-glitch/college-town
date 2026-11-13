@@ -1,8 +1,8 @@
-# College Town v0.10
+# College Town v0.11
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
-v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything). v0.9 gives the neighbors rounder, friendlier cartoon faces and bodies and makes touch play easier (tap to use, a stick that follows your thumb, smoother walking). v0.10 puts your whole collection on display in Room 2B and adds three hands-on activities: Gus’s Paper Bridge, Theo’s Mini Zine and Dev’s Beanery Round.
+v0.1 (the Stage 1 feasibility scene) was built in ChatGPT/Codex and imported unchanged at commit `8db1870`. v0.2 built Level 1 on top of it in Claude Code, following the "First level" plan recorded in `CLAUDE.md`. v0.3 added Level 2, v0.4 added story threads and more life, v0.5 added the finale, Level 3, v0.6 polished all three (clearer next steps, stronger callbacks, one tab at a time), v0.7 added Campus Life: ten activities around campus, and v0.8 makes it a complete app (one-file play, home-screen install, offline once hosted, a how-to-play guide and a reward for finishing everything). v0.9 gives the neighbors rounder, friendlier cartoon faces and bodies and makes touch play easier (tap to use, a stick that follows your thumb, smoother walking). v0.10 puts your whole collection on display in Room 2B and adds three hands-on activities: Gus’s Paper Bridge, Theo’s Mini Zine and Dev’s Beanery Round. v0.11 brings the town to life: neighbors move, wave and speak in their own musical voices, students walk the paths, a mallard waddles the quad, and every place has music.
 
 ## What's in Level 1
 
@@ -49,6 +49,16 @@ Ten things to try, inside the same town. Each has a full scenario, a result scre
   - **Campus Ecology:** sample plots, run a controlled experiment and draw only the conclusion the data supports.
 - **Room 2B:** **Your Corner**, with a keepsake display shelf, wall paint, earned decorations, room goals and Theo's room tour.
 
+## The town comes alive (v0.11)
+
+- **Neighbors move.** Each keeps busy (Theo draws, Rosa reaches up to her lamp, Gus tinkers, Dev polishes a mug, Ines sorts cards, Sam writes, Ms. Adeyemi types), waves when you walk up, blinks, and gestures while speaking. At the party they cheer the fireworks.
+- **Voices.** Each of the six neighbors speaks in a distinct musical voice: short pitched sounds, not words, made in the browser. The written line is always the caption and appears as the voice sounds. Tap the line or **Skip** to see it all at once; **Say it again** replays it. Nothing is recorded or downloaded.
+- **Conversations keep the speaker in view.** The talk panel docks along the bottom (or the side on a wide, short screen) and the view shifts so you can see who you’re talking with.
+- **Music.** One original College Town theme, arranged for each place: plucked on the afternoon quad, playful in the Make Lab, mellow at home, bells at dusk on Library Hill, sparse in the library, an oom-pah at the party. It steps back while someone speaks.
+- **Passers-by.** Three students walk the quad and two walk Library Hill, finding their own way around; they stop and wave if you’re close and step aside if you crowd them. A mallard waddles the quad by day and quacks when you come near.
+- **Volumes.** Settings has Music and Voices sliders beside Sound volume. Those two are remembered on the device, not in your saved visit, so the save format is unchanged (version 6).
+- Reduced motion keeps everyone still, shows lines at once and skips the view glide.
+
 ## Hands-on (v0.10)
 
 Three short things to do with your hands. Each gives you a keepsake the first time; replays never give a second copy. They have their own progress, so nothing earned before v0.10 changes.
@@ -75,7 +85,7 @@ Touch: the left stick walks, or put your thumb anywhere in the lower left and th
 
 ## Play without installing anything
 
-Open `College-Town.html` (from `College-Town-v0.10-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
+Open `College-Town.html` (from `College-Town-v0.11-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
 
 To put it on a phone, host the built site (`dist/` or the built-site ZIP) on any static web host, open it on the phone, and choose "Add to Home Screen". Once it has been opened, it works offline.
 
@@ -100,7 +110,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.10-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.11-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -124,10 +134,11 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 72 tests (39 state, room, case and lab tests, 16 Campus Life rule tests, 5 touch-stick tests and 12 v0.10 tests for save schema 6, the display and the hands-on rules), including fake IndexedDB round trips, v1 migration and injected failures.
+- `npm test`: 89 tests (39 state, room, case and lab tests, 16 Campus Life rule tests, 5 touch-stick tests, 14 v0.10 tests for save schema 6, the display and the hands-on rules, and 15 v0.11 tests for voices, music, poses and pathfinding), including fake IndexedDB round trips, v1 migration and injected failures.
 - `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
 - `node tests/campus.mjs`: browser checks that play all ten Campus Life activities through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
 - `node tests/hands.mjs`: v0.10 browser checks: a schema 5 save upgrading from storage, each hands-on activity from discovery to keepsake, the café round across areas with a reload mid-round, all 21 keepsakes displayed apart and readable, display controls, replays, the room exit, export and fresh-profile restore, refused invalid imports, two tabs and the phone layout (touch emulation).
+- `node tests/alive.mjs`: v0.11 browser checks: neighbors moving, waving and blinking; the docked conversation with the speaker in view; typed captions, skip and say-again; a voice for every neighbor; a tune for every place; the two new volumes; walking students and the mallard; reduced motion; cheering at the party; pausing sound when hidden; and loudness measured offline (nothing clips, voices match). Audio is checked by schedule and measurement, not by ear.
 - `node tests/controls.mjs`: browser checks for tap and click to use, dragging never using anything, reach, easing to a stop, collisions, the floating touch stick and a phone tap (touch emulation, not a real phone).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
@@ -148,11 +159,14 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 - `src/state.ts`: save schema (version 6), migrations from versions 1–5, validation, IndexedDB, queued writes, restore.
 - `src/lab.ts`: experiment state machine and band data.
 - `src/portrait.ts`: avatar portrait SVG (dialogs and the room mirror).
-- `src/audio.ts`: procedural sound.
+- `src/audio.ts`: procedural sound, plus the voice and music buses, limiter and ducking (v0.11).
 - `src/input.ts`: pointer lock, drag look, keyboard and independent touch pointers.
 - `src/style.css`: responsive interface and touch controls.
 - `src/areas4.ts`: the Student Commons, Apartment 3B, Your Corner's room pieces and the new quad spots (v0.7).
 - `src/acts/`: the ten Campus Life activities (`host.ts` is the shared framework) and the three hands-on activities (`bridge.ts`, `zine.ts`, `cafe.ts`, v0.10).
+- `src/life.ts`: poses, neighbor animation, pathfinding, walking students and the mallard (v0.11).
+- `src/voice.ts`: turns a line into a timed plan of voice sounds and letters (v0.11).
+- `src/music.ts`: the theme, its arrangement for each place, instruments and the scheduler (v0.11).
 - `src/zineArt.ts`: draws zine covers for the editor, the notice board and the framed keepsake (v0.10).
 - `ASSET_LEDGER.md`: origin and rights records.
 - `CLAUDE.md`: authoritative current status and deferred scope.
