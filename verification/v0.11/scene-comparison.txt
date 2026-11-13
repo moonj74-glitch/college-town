@@ -1,0 +1,17 @@
+Same-machine scene comparison, 2026-11-13. Headless Chromium 153.0.8010.12 with SwiftShader (software rendering),
+1280x720 viewport, fixed 70% render scale, dev server, 15 s per view after a 2.5 s settle. Average frame time in ms.
+v0.10 = commit ee4f101. v0.11 = commit c545e57 (students built lighter). The two versions were run alternately,
+twice each, because this machine varies by several percent between runs. A full collection (18 finds + 2 earned)
+is displayed in the room in both.
+
+view            v0.10 run 1   v0.10 run 2   v0.11 run 1   v0.11 run 2   average change
+quad            123.1         121.9         126.7         132.0         +6%   (3 walking students and the mallard are new)
+beanery         122.0         116.0         125.8         122.6         +4%
+room-cabinet     63.7          59.8          60.5          60.4         -2%
+room-wide        65.9          64.8          64.1          68.3         +1%
+hill            130.6         134.8         128.2         133.5         -1%   (2 walking students are new)
+
+Before the students were lightened (commit 17cff3e, single run each): quad 130.7 vs 109.4 (+19%), hill 143.5 vs 125.8 (+14%).
+Neighbors are now one painted mesh per moving part, which costs fewer draw calls than v0.10's one mesh per colour;
+that offsets most of the cost of the new passers-by.
+Not phone evidence: a real GPU is not measured.
