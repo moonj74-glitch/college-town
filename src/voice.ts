@@ -60,7 +60,8 @@ export class Speech {
  start(text:string,v:VoiceProfile){this.p=plan(text,v);this.next=0;this.shown=0;this.length=[...text].length;this.done=this.length===0;this.speaking=false;this.lastBlip=-9;}
  // Advance to `elapsed` seconds. `play(blip, delay)` is called for blips due within the next 0.12 s; returns true when a blip begins.
  tick(elapsed:number,play:(b:Blip,delay:number)=>void){if(this.done){this.speaking=false;return false;}
-  let began=false;while(this.next<this.p.blips.length&&this.p.blips[this.next].t<=elapsed+.12){const b=this.p.blips[this.next++];play(b,Math.max(0,b.t-elapsed));this.lastBlip=b.t;began=true;}
+  // Blips that are already well past (a long frame, a hidden tab) are dropped, never played in a bunch.
+  let began=false;while(this.next<this.p.blips.length&&this.p.blips[this.next].t<=elapsed+.12){const b=this.p.blips[this.next++];if(b.t<elapsed-.1)continue;play(b,Math.max(0,b.t-elapsed));this.lastBlip=b.t;began=true;}
   let n=this.shown;while(n<this.length&&this.p.times[n]<=elapsed)n++;this.shown=n;
   this.speaking=elapsed-this.lastBlip<.22&&elapsed<this.p.total;
   if(elapsed>=this.p.total){this.shown=this.length;this.done=true;this.speaking=false;}

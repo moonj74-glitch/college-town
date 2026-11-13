@@ -35,10 +35,10 @@ const STUDENTS:{look:Parameters<typeof person>[0];pack?:string}[]=[
  {look:{skin:'#c08a6a',hair:'#2b1d16',style:'curly',top:'#2f6e5c',bottom:'#3a3f4a',shoes:'#efe6d6'},pack:'#c6683f'},
  {look:{skin:'#e2b48f',hair:'#8a3f22',style:'long',top:'#3f5b8f',bottom:'#5a5446',shoes:'#3a2a20'}},
 ];
-export function addWalkers(a:Area,who:number[],spots:[number,number][]){return who.map((i,k)=>{const st=STUDENTS[i],fig=person(st.look,{legs:true,cast:false});
+export function addWalkers(a:Area,who:number[],spots:[number,number][]){return who.map((i,k)=>{const st=STUDENTS[i],fig=person(st.look,{legs:true,cast:false,far:true});
  if(st.pack){const p=new Paint();p.sphere(.13,st.pack,0,1.1,-.2,{scale:[1.25,1.5,.62]});p.box(.05,.3,.02,st.pack,-.12,1.2,.15);p.box(.05,.3,.02,st.pack,.12,1.2,.15);fig.body.add(p.mesh());}
  blobShadow(fig.root,0,0,.34);a.scene.add(fig.root);return new Walker(fig.root,fig.body,fig.rig,spots,k*3+i+1,STUDENT);});}
-export function addMallard(a:Area,spots:[number,number][]){const root=new T.Group(),m=mallard();m.scale.setScalar(.8);root.add(m);blobShadow(root,0,0,.22);a.scene.add(root);return new Walker(root,m,undefined,spots,5,MALLARD);}
+export function addMallard(a:Area,spots:[number,number][]){const root=new T.Group(),m=mallard();m.scale.setScalar(.8);m.traverse(o=>{o.castShadow=false;});root.add(m);blobShadow(root,0,0,.22);a.scene.add(root);return new Walker(root,m,undefined,spots,5,MALLARD);}
 export function blobShadow(scene:T.Object3D,x:number,z:number,r:number){const m=new T.Mesh(new T.CircleGeometry(r,20),mat('#000000',{basic:true,transparent:true,opacity:.18}));m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);return m;}
 export function base(id:AreaId,surface:'stone'|'wood'):Area{return {id,scene:new T.Scene(),bounds:[0,0,0,0],obstacles:[],circles:[],targets:[],spawns:{},surface,npcs:[],update(){},sync:()=>false};}
 
@@ -175,7 +175,8 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  const ladder=new Builder(s);for(const dx of [-.25,.25])ladder.box(.05,1.6,.06,'#c9c4b6',-6.8+dx,.8,6.6,{rx:.12});for(let y=.35;y<1.6;y+=.4)ladder.box(.55,.04,.12,'#c9c4b6',-6.8,y,6.6-y*.1);ladder.box(.5,.25,.3,'#c6683f',-5.6,.12,5.7);ladder.flush();a.obstacles.push([-6.8,6.6,.8,.5],[-5.6,5.7,.6,.4]);
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);}
  // v0.11: students on the paths and the campus mallard, by day.
- const walkers=night?[]:[...addWalkers(a,[0,1,2],[[-8,-5.4],[8.4,-5.4],[.4,-5.4],[-12,-1.2],[11.5,.2],[9,11.4],[-6,12],[0,8],[12,7.2],[-12,4.2]]),addMallard(a,[[.5,3.2],[-2.5,4.6],[3.5,4.6],[-7,9.6],[5,10],[-10,7.2],[2,-4.4]])];
+ const walkers=night?[]:[...addWalkers(a,[0,1,2],[[-10,-4.6],[10.6,-4.4],[2.6,-4.6],[-12,-1.2],[11.5,.2],[6.8,10.6],[-3.6,11.6],[0,8],[12,7.2],[-12,4.2]]),addMallard(a,[[.5,3.2],[-2.5,4.6],[3.5,4.6],[-7,9.6],[3,10.6],[-10,7.2],[2,-4.4]])];
+ // (Rest spots are kept well away from where you arrive by door, bus or crosswalk.)
  a.walkers=walkers;
  let shelfKey='?';
  a.sync=(save)=>{let changed=campusSync(save);

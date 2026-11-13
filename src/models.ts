@@ -13,10 +13,11 @@ export interface Figure {root:T.Group;body:T.Group;head:T.Group;rig?:Rig}
 // Each moving part is one painted mesh. Statues keep a plain stone face and no joints.
 const tone=(hex:string,f:number)=>{const c=new T.Color(hex);c.offsetHSL(0,0,f);return '#'+c.getHexString();};
 const blush=(skin:string)=>'#'+new T.Color(skin).lerp(new T.Color('#ff7f7f'),.42).getHexString();
-export function person(l:Look,o:{legs?:boolean;cast?:boolean}={}):Figure{
+export function person(l:Look,o:{legs?:boolean;cast?:boolean;far?:boolean}={}):Figure{
  const root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);head.position.y=1.47;
  // Detail chosen to look round at talking distance without costing slower phones; statues are seen from further off.
- const SMOOTH:[number,number]=l.stone?[14,10]:[22,16],ROUND:[number,number]=l.stone?[8,6]:[12,9],cap=l.stone?[3,8]:[4,12],seg=l.stone?12:18;
+ // Passers-by (far) are usually seen from a distance and get a lighter build.
+ const lite=l.stone||o.far,SMOOTH:[number,number]=l.stone?[14,10]:o.far?[16,11]:[22,16],ROUND:[number,number]=l.stone?[8,6]:o.far?[9,7]:[12,9],cap=lite?[3,8]:[4,12],seg=lite?12:18;
  const c=(k:string)=>l.stone?'#8f9f92':k,sleeve=c(l.coat??l.top),cast=o.cast??true;
  const group=(x:number,y:number,z:number,parent:T.Object3D)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;};
  // legs and rounded shoes: part of the body, or their own hip joints for walkers

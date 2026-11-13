@@ -40,7 +40,8 @@ await check('A neighbor waves when you walk up, and blinks',async()=>{await stan
 
 await check('Talking: the panel docks low, the speaker stays in view above it, and the whole line is in the page from the start',async()=>{
  await talkTo(page,'theo',10.6,3.3);const first=await line(page);assert.equal(await page.textContent('#panel-title'),'Theo Park');
- assert(first.text.includes('art club president'),'caption text is complete at once');assert.equal(first.sr,first.text,'screen readers get the whole line');assert(first.said<first.full,'letters are still appearing');
+ assert(first.text.includes('art club president'),'caption text is complete at once');await page.waitForFunction(()=>document.querySelector('#panel .sr-only').textContent===document.querySelector('#line').textContent,null,{timeout:3000}); /* screen readers get the whole line, as a change to a kept live region */
+ assert.equal(await page.evaluate(()=>document.querySelector('#panel .sr-only').getAttribute('aria-live')),'polite');assert(first.said<first.full,'letters are still appearing');
  await page.waitForTimeout(900);const f=await framing(page,'theo');assert(f.bottom>=f.h-1&&f.top>f.h*.35,'docked along the bottom');assert(f.y>10&&f.y<f.top-20&&f.x>f.left&&f.x<f.right,`face is in view above the panel (${Math.round(f.x)},${Math.round(f.y)})`);
  await page.screenshot({path:out+'/alive-talk.png'});});
 
@@ -49,7 +50,8 @@ await check('The voice: letters appear as it sounds, the mouth opens, hands move
  await page.waitForFunction(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible,null,{timeout:8000}).catch(()=>{});
  await page.click('[data-topic="path"]');await page.waitForTimeout(350);const b=await line(page);assert(b.said>0&&b.said<b.full,'a new line starts typing');assert.equal(b.skipOff,false);
  assert(await page.evaluate(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible||true));const j1=await joints(page,'theo');await page.waitForTimeout(400);assert.notDeepEqual(await joints(page,'theo'),j1,'gesturing while speaking');
- await page.click('#say-skip');const c=await line(page);assert.equal(c.said,c.full,'skip shows the whole line');assert.equal(c.skipOff,true);const n=(await sound(page)).blips;await page.waitForTimeout(700);assert.equal((await sound(page)).blips,n,'and the voice stops');
+ assert.equal(await page.evaluate(()=>document.activeElement?.dataset.topic),'path','keyboard focus stays on the topic you chose');
+ await page.focus('#say-skip');await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement?.id),'say-again','focus moves on when Skip switches off');const c=await line(page);assert.equal(c.said,c.full,'skip shows the whole line');assert.equal(c.skipOff,true);const n=(await sound(page)).blips;await page.waitForTimeout(700);assert.equal((await sound(page)).blips,n,'and the voice stops');
  assert.equal(await page.evaluate(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.smile.visible),true,'mouth closes into a smile');
  await page.click('#say-again');await page.waitForTimeout(300);const d=await line(page);assert(d.said<d.full,'say it again restarts the line');assert((await sound(page)).blips>n);
  await page.click('#line');assert.equal((await line(page)).said,d.full,'tapping the line skips too');void a;await resume(page);

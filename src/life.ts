@@ -6,7 +6,9 @@ import type { Figure, Rig } from './models';
 
 // What the conversation and the sound engine tell the scene: who you are talking with, whether their
 // voice is sounding, how open the mouth is (0–1, set on every voice blip) and a counter of fireworks.
-export const STAGE={talking:'',speaking:false,mouth:0,cheer:0,onQuack:()=>{},onMallard:()=>{}};
+// present: the player is actually in the scene (not the title screen's drifting camera).
+// onMallard returns whether the first-meeting notice was shown.
+export const STAGE={talking:'',speaking:false,mouth:0,cheer:0,present:true,onQuack:()=>{},onMallard:():boolean=>true};
 
 // ---- Poses ----
 // fwd: arm raised forward (negative swings back); out: raised sideways; bend: elbow; twist: forearm sideways.
@@ -116,12 +118,15 @@ export function route(a:Space,from:[number,number],to:[number,number],m=.45,cell
  return out;
 }
 
+// The nearest clear point to (x,z), looking outwards in rings; null if there is none within 3 m.
+export function nearestClear(a:Space,x:number,z:number,m=.3):[number,number]|null{if(clear(a,x,z,m))return [x,z];
+ for(let r=.25;r<=3;r+=.25)for(let k=0;k<16;k++){const q=k/16*PI*2,nx=x+cos(q)*r,nz=z+sin(q)*r;if(clear(a,nx,nz,m))return [nx,nz];}return null;}
 // ---- Walkers: students on the paths, and the mallard ----
 const turnTo=(from:number,to:number,k:number)=>{const d=Math.atan2(sin(to-from),cos(to-from));return from+d*Math.min(1,k);};
 export interface WalkerLook {speed:number;near:number;push:number;pause:[number,number];duck?:boolean}
 export const STUDENT:WalkerLook={speed:1.15,near:1.15,push:.62,pause:[2,6]},MALLARD:WalkerLook={speed:.5,near:1.4,push:.8,pause:[3,9],duck:true};
 export class Walker {
- x:number;z:number;heading=0;phase=0;path:[number,number][]=[];wait:number;moving=0;held=0;waveT=0;cool=0;quackCool=0;met=false;cur:Pose=REST;blink=3;private seed:number;
+ x:number;z:number;heading=0;phase=0;path:[number,number][]=[];wait:number;moving=0;held=0;stood=0;waveT=0;cool=0;quackCool=0;met=false;cur:Pose=REST;blink=3;private seed:number;
  constructor(public root:T.Group,public inner:T.Object3D,public rig:Rig|undefined,public spots:[number,number][],seed:number,public look:WalkerLook=STUDENT){
   this.seed=seed*9301+49297;const s=spots[seed%spots.length];this.x=s[0];this.z=s[1];this.wait=.5+this.rand()*3;this.heading=this.rand()*PI*2;root.position.set(this.x,0,this.z);root.rotation.y=this.heading;
   // Passers-by never block what you are trying to pick up or look at.
@@ -129,24 +134,32 @@ export class Walker {
  }
  rand(){this.seed=(this.seed*16807)%2147483647;return (this.seed%100000)/100000;}
  update(space:Space,cam:T.Camera,dt:number,t:number,reduced:boolean,others:Walker[]=[]){
-  const L=this.look,px=cam.position.x-this.x,pz=cam.position.z-this.z,d=Math.hypot(px,pz);let step=0;this.cool=Math.max(0,this.cool-dt);this.quackCool=Math.max(0,this.quackCool-dt);
+  const L=this.look,px=cam.position.x-this.x,pz=cam.position.z-this.z,d=STAGE.present?Math.hypot(px,pz):99;let step=0;this.cool=Math.max(0,this.cool-dt);this.quackCool=Math.max(0,this.quackCool-dt);
+  // Something new is in the way where this walker stands (a pop-up stand appeared): walk out of it first.
+  const out=reduced||clear(space,this.x,this.z,.3)?null:nearestClear(space,this.x,this.z);
+  // Standing politely for someone has a limit: after a few seconds (or while they are busy talking) carry on.
+  const lingering=this.stood>4||!!STAGE.talking;if(d>L.near+.8)this.stood=0;
   if(reduced){this.moving=0;}
-  else if(d<L.near){
+  else if(out){const dx=out[0]-this.x,dz=out[1]-this.z,dist=Math.hypot(dx,dz)||1,s2=Math.min(dist,L.speed*dt);this.x+=dx/dist*s2;this.z+=dz/dist*s2;step=s2;this.path=[];this.heading=turnTo(this.heading,Math.atan2(dx,dz),dt*7);}
+  else if(d<L.push||(d<L.near&&!lingering)){
    // Someone is right here: stop, turn to them, say hello; step out of the way if they come closer.
-   this.held=.7;this.heading=turnTo(this.heading,Math.atan2(px,pz),dt*5);
-   if(L.duck){if(!this.quackCool){this.quackCool=9+this.rand()*6;STAGE.onQuack();if(!this.met){this.met=true;STAGE.onMallard();}}}
+   this.held=.7;this.stood+=dt;if(d>.01)this.heading=turnTo(this.heading,Math.atan2(px,pz),dt*5);
+   if(L.duck){if(!this.quackCool){this.quackCool=9+this.rand()*6;STAGE.onQuack();if(!this.met)this.met=STAGE.onMallard();}}
    else if(!this.cool){this.cool=18;this.waveT=1.5;}
-   if(d<L.push&&d>.01){const nx=this.x-px/d*dt*1.6,nz=this.z-pz/d*dt*1.6;if(clear(space,nx,nz,.3)){this.x=nx;this.z=nz;step=dt*1.6;this.path=[];}}
+   // Standing on the very same spot (you just arrived there): step off along the way it was facing.
+   if(d<L.push){const ux=d>.01?-px/d:sin(this.heading),uz=d>.01?-pz/d:cos(this.heading),nx=this.x+ux*dt*1.6,nz=this.z+uz*dt*1.6;if(clear(space,nx,nz,.3)){this.x=nx;this.z=nz;step=dt*1.6;this.path=[];}}
   }else if(this.held>0)this.held-=dt;
   else if(this.wait>0){this.wait-=dt;if(this.wait<=0){const to=this.spots[Math.floor(this.rand()*this.spots.length)];this.path=Math.hypot(to[0]-this.x,to[1]-this.z)>1?route(space,[this.x,this.z],to)??[]:[];if(!this.path.length)this.wait=1+this.rand()*2;}}
   else if(!this.path.length)this.wait=L.pause[0]+this.rand()*(L.pause[1]-L.pause[0]);
   else{
    const [tx,tz]=this.path[0],dx=tx-this.x,dz=tz-this.z,dist=Math.hypot(dx,dz);
    if(dist<.12)this.path.shift();
-   else if(others.some(o=>o!==this&&Math.hypot(o.x-this.x,o.z-this.z)<.8&&others.indexOf(o)<others.indexOf(this)))this.held=.4;
-   else{const s=Math.min(dist,L.speed*dt),nx=this.x+dx/dist*s,nz=this.z+dz/dist*s;
+   else{let s2=Math.min(dist,L.speed*dt),nx=this.x+dx/dist*s2,nz=this.z+dz/dist*s2;
+    // Two walkers meeting each lean a little to one side, so they pass and never walk through each other.
+    for(const o of others){if(o===this)continue;const ox=this.x-o.x,oz=this.z-o.z,od=Math.hypot(ox,oz);if(od<.9&&od>.01){const k=(.9-od)*2.2*dt;nx+=(ox/od+dz/dist*.6)*k;nz+=(oz/od-dx/dist*.6)*k;}}
     // The way ahead can change (a pop-up stand appears): find a new way round.
-    if(!clear(space,nx,nz,.3)){this.path=[];this.wait=.3;}else{this.x=nx;this.z=nz;step=s;this.heading=turnTo(this.heading,Math.atan2(dx,dz),dt*7);}}
+    if(!clear(space,nx,nz,.3)){nx=this.x+dx/dist*s2;nz=this.z+dz/dist*s2;if(!clear(space,nx,nz,.3)){this.path=[];this.wait=.3;s2=0;}}
+    if(s2>0){this.x=nx;this.z=nz;step=s2;this.heading=turnTo(this.heading,Math.atan2(dx,dz),dt*7);}}
   }
   this.moving+=((step>0?1:0)-this.moving)*Math.min(1,dt*8);this.phase+=step*(L.duck?11:5.2);
   this.root.position.set(this.x,0,this.z);this.root.rotation.y=this.heading;

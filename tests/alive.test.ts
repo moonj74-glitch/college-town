@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import * as T from 'three';
 import { plan, Speech, VOICES, type Blip } from '../src/voice';
 import { arrange, STYLES, TUNE_OF, BEATS, type Tune } from '../src/music';
-import { activity, wave, cheer, talking, stride, LIMITS, REST, BUSY, route, sight, clear, Walker, STUDENT, MALLARD, STAGE, type Pose, type Kind, type Space } from '../src/life';
+import { activity, wave, cheer, talking, stride, LIMITS, REST, BUSY, route, sight, clear, nearestClear, Walker, STUDENT, MALLARD, STAGE, type Pose, type Kind, type Space } from '../src/life';
 import { AREAS, NPCS } from '../src/content';
 
 const LINE='“Hey! I’m Theo: art club president, zine maker. Want a zine? They’re free.”';
@@ -61,6 +61,17 @@ describe('getting around',()=>{
  it('stops and turns to you when you are close, steps aside when you crowd it, and the mallard quacks once in a while',()=>{const w=walker();w.wait=99;const x0=w.x,z0=w.z,near=cam(w.x+.9,w.z);
   for(let i=0;i<90;i++)w.update(yard,near,1/60,i/60,false);expect([w.x,w.z]).toEqual([x0,z0]);expect(Math.abs(Math.atan2(Math.sin(w.heading-Math.PI/2),Math.cos(w.heading-Math.PI/2)))).toBeLessThan(.2);expect(w.waveT).toBeGreaterThan(0);
   const crowd=cam(w.x+.3,w.z);for(let i=0;i<60;i++)w.update(yard,crowd,1/60,i/60,false);expect(w.x).toBeLessThan(x0-.2);expect(clear(yard,w.x,w.z,.29)).toBe(true);
-  let quacks=0,met=0;STAGE.onQuack=()=>{quacks++;};STAGE.onMallard=()=>{met++;};const d=walker(MALLARD),by=cam(d.x+1,d.z);for(let i=0;i<60*20;i++)d.update(yard,by,1/60,i/60,false);
-  expect(quacks).toBeGreaterThanOrEqual(2);expect(quacks).toBeLessThan(4);expect(met).toBe(1);STAGE.onQuack=()=>{};STAGE.onMallard=()=>{};});
+  let quacks=0,met=0;STAGE.onQuack=()=>{quacks++;};STAGE.onMallard=()=>{met++;return true;};const d=walker(MALLARD),by=cam(d.x+1,d.z);for(let i=0;i<60*20;i++)d.update(yard,by,1/60,i/60,false);
+  expect(quacks).toBeGreaterThanOrEqual(1);expect(quacks).toBeLessThan(4);expect(met).toBe(1); /* it greets you, then gets on with its day */STAGE.onQuack=()=>{};STAGE.onMallard=()=>true;});
+ it('review fixes: no burst of voice sounds after a pause; a walker leaves a new obstacle, stops waiting after a while, and ignores the title camera',()=>{
+  // A long gap (a hidden tab) must not play the backlog at once.
+  const sp=new Speech(),played:Blip[]=[];sp.start(LINE,VOICES.theo);sp.tick(.3,b=>played.push(b));const n=played.length;sp.tick(3.2,b=>played.push(b));expect(played.length-n).toBeLessThanOrEqual(3);
+  // An obstacle appears on top of a walker: it walks out and carries on.
+  const w=walker();w.wait=99;const space:Space={bounds:yard.bounds,obstacles:[...yard.obstacles,[w.x,w.z,1.2,1.2]],circles:yard.circles},far=cam(50,50);expect(clear(space,w.x,w.z,.3)).toBe(false);expect(nearestClear(space,w.x,w.z)).toBeTruthy();
+  for(let i=0;i<180;i++)w.update(space,far,1/60,i/60,false);expect(clear(space,w.x,w.z,.29)).toBe(true);
+  // Someone standing next to a walker for a long time: it waits a few seconds, then gets on with its walk.
+  const p=walker();p.wait=.1;let moved=0,px=p.x,pz=p.z;const beside=cam(p.x+1,p.z);for(let i=0;i<60*12;i++){beside.position.set(p.x+1,1.65,p.z);p.update(yard,beside,1/60,i/60,false);moved+=Math.hypot(p.x-px,p.z-pz);px=p.x;pz=p.z;}expect(moved).toBeGreaterThan(1.5);
+  // While the title screen's camera drifts past, walkers carry on as if nobody were there.
+  STAGE.present=false;const t=walker();t.wait=99;const on=cam(t.x+.3,t.z),x0=t.x;for(let i=0;i<60;i++)t.update(yard,on,1/60,i/60,false);expect(t.x).toBe(x0);expect(t.waveT).toBe(0);STAGE.present=true;
+ });
 });
