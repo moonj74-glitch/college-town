@@ -1,6 +1,6 @@
-# College Town v0.10 — the whole collection on display, and three hands-on activities
+# College Town v0.11 — the town comes alive
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,134 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.11 the town comes alive (Claude Code, 2026-11-13)
+
+**Request and scope.** After v0.10, Jason asked what would most improve the game. Claude Code proposed seven steps. Jason replied: “Go with character sound-voices and start the first milestone. Don’t wait for me to test.”
+- This is that milestone, steps 1–3: the people move, sound-voices, music.
+- College Town only. No new levels or activities, no paid services, nothing deployed.
+- Started from `ee4f101` (v0.10.0). The save format is unchanged (schema 6).
+
+**Living figures.**
+- Every figure is rebuilt from painted parts (one mesh per moving part, coloured in its vertices). Arms pivot at the shoulder and elbow, eyes blink, and the mouth opens.
+- Each neighbor keeps busy: Theo draws and pauses to think; Rosa reaches up to her lamp when she looks at it; Gus tinkers and scratches his chin; Dev polishes a mug (quad) or stirs (Library Hill); Ines sorts cards; Sam writes; Ms. Adeyemi types.
+- They wave the first time you walk up (and again after a while away), follow you with their heads, and gesture while their voice is sounding. At the party they cheer some of the fireworks.
+- Statues are unchanged and have no joints.
+
+**Passers-by.**
+- Three students walk the quad by day and two walk Library Hill. They choose a spot, find a route around obstacles (A* on a half-metre grid, then straightened) and rest a few seconds.
+- If you are close they stop, turn and wave. If you crowd them, or arrive on top of one, they step aside. After about four seconds, or while you are in a conversation, they get on with their walk.
+- They are never in your way: you can’t be blocked by them, and they are invisible to picking, so they can’t hide a keepsake or a neighbor from you.
+- A mallard waddles the quad by day. It quacks when you come close, and the first time a notice appears. The party’s seated mallard is unchanged.
+
+**Sound-voices.**
+- Each of the six neighbors has a distinct voice: short pitched sounds on a pentatonic scale, shaped by a vowel-like filter. They differ in pitch, speed, colour and how far they wander. Questions rise at the end and statements fall.
+- A line is turned into a timed plan, so the same line always sounds the same. Only text inside quotation marks is voiced.
+- The written line is the caption. It is complete in the page from the start (and in a live region for screen readers), and its letters appear as the voice sounds.
+- **Skip** (or a tap on the line) shows it all and stops the voice. **Say it again** replays it.
+- Nothing is recorded, downloaded or modelled on a real voice. It is not speech.
+
+**Conversation view.** The talk panel docks along the bottom (beside the scene on a wide, short screen). The camera turns to the speaker and the picture’s centre shifts into the free space, so you see who you are talking with. Leaving restores your view.
+
+**Music.**
+- One original theme (a 16-bar melody, played A A B A over 32 bars) written as note data.
+- Seven arrangements: quad (plucked, 84 bpm), Make Lab (staccato with off-beat stabs), home for Room 2B and the apartment (soft electric piano and pad), Student Commons (a light bossa), Library Hill (bells and pad, 66 bpm), library (sparse, every other bar), party (an oom-pah at 120 bpm).
+- Notes are scheduled about a third of a second ahead, loop, and cross-fade when you travel. The music steps back while someone speaks. A limiter guards the output.
+
+**Volumes.** Settings has **Music** and **Voices** sliders. They are remembered per device in `localStorage` (`college-town-audio`), not in the save, so no migration was needed. Sound volume is still the overall level and is still saved.
+
+**Small fixes made on the way.**
+- Touch screens showed the “E” key in the on-screen prompt.
+- The title screen and guide didn’t mention the hands-on activities.
+- The guide and settings now describe voices, skip, replay and the new volumes.
+
+**Bugs found and fixed during v0.11.**
+- **By looking:** a docked panel that scrolled blanked the scene above it (the scrolling moved to an inner wrapper); Dev was wiping the air (he now polishes a mug).
+- **By measuring:** Gus and Rosa were about 10 dB quieter than Theo; the tunes differed by up to 6 dB.
+- **By an independent review** (nothing save-breaking; all twelve findings fixed):
+  - a burst of voice sounds after a hidden tab or a long frame;
+  - keyboard focus jumping to Skip;
+  - spoken lines probably not announced to screen readers;
+  - conversation state left behind by a two-tab takeover;
+  - a stepped-aside tab restarting its sound;
+  - a baked shadow left behind by the mallard;
+  - walkers resting on arrival points;
+  - a walker trapped by a new obstacle;
+  - walkers waiting indefinitely beside you, and walking through each other;
+  - the mallard’s hello used up without being shown;
+  - both quack thumps sounding at once;
+  - per-frame work during conversations.
+
+**Details invented in v0.11 (Jason should review):**
+- the theme and its arrangements;
+- each neighbor’s voice character and activity;
+- the five unnamed students and their looks;
+- the mallard on the quad by day and its notice (“The campus mallard regards you with the patience of a tenured professor.”);
+- the new guide and settings wording.
+
+**Next, proposed and not started:**
+- a short, skippable move-in day and a campus map in the journal;
+- more of the doing in the 3D world (a visible tray, the bridge bending on Gus’s table, Theo pinning your zine), and a fuller Student Commons;
+- one review sheet gathering every invented detail and fact for Jason to approve.
+- Real spoken voices are still unbuilt and unauthorized (voice production, paid services and voice cloning stay outside).
+- A private hosted link for a real phone test needs Jason’s go-ahead.
+
+**Verification (v0.11, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):**
+- **Type check and production build:** PASS. `assets/index-CRGuhsW7.js` 971.57 kB (gzip 288.58 kB), `assets/index-Cg55N5Q1.css` 25.47 kB. The >500 kB advisory remains.
+- **`npm test`:** 90/90 PASS. The earlier 74, unchanged, plus 16 new ones:
+  - every speaking neighbor has a voice, no two alike, each within its own comfortable pitch range;
+  - a line always sounds the same; questions rise and statements fall; pauses at punctuation; narration outside quotation marks is silent and quicker;
+  - letters shown over time, skip, and when the voice is sounding;
+  - a tune for every place; each arrangement is 32 bars of in-range notes with the melody on top; the same theme in each place’s key;
+  - arm poses within natural limits; a wave, a cheer, and talk gestures only while speaking;
+  - routes go through gaps and never through walls, and say so when there is no way;
+  - walkers arrive, stay out of obstacles, stand still with reduced motion, stop for you and step aside; the mallard quacks once in a while;
+  - the review fixes: no burst of voice sounds after a pause; a walker leaves a new obstacle, stops waiting after a while, and ignores the title camera.
+- **Earlier browser suites, unchanged, all with no page errors:**
+  - `node tests/browser.mjs`: 26/26 PASS;
+  - `node tests/campus.mjs`: 20/20 PASS;
+  - `node tests/controls.mjs`: 10/10 PASS;
+  - `node tests/hands.mjs`: 13/13 PASS.
+- **`node tests/alive.mjs` (new):** 15/15 PASS, no page errors:
+  - Theo’s drawing arm moves, and holds still with reduced motion;
+  - a neighbor waves when you walk up, and blinks;
+  - the talk panel docks low, the speaker stays in view above it, and the whole line is in the page from the start;
+  - letters appear as the voice sounds, the mouth opens and the hands move; skip and say-again work;
+  - each neighbor speaks in their own voice on every level;
+  - a tune for each place, changing as you travel;
+  - Music and Voices volumes are remembered on the device, and the save is still schema 6 with no new settings fields;
+  - students walk the quad on clear ground, stop for you, and never block what you are aiming at;
+  - the mallard waddles by day and quacks when you come close; at the party nobody walks about, and the seated mallard is still there;
+  - reduced motion: nobody walks, lines appear at once, the view does not glide;
+  - the neighbors cheer the fireworks;
+  - hiding the page pauses the sound, and coming back to a conversation restores it;
+  - loudness measured offline at full volume (below);
+  - phone touch emulation: upright, the panel sits below the speaker; sideways, beside them.
+- **Loudness** (rendered offline at 100%, peak / average in dBFS; `verification/v0.11/alive-levels.json`):
+  - music: quad −3.9 / −22.1, lab −4.2 / −22.6, home −5.8 / −21.6, commons −5.1 / −22.0, hill −7.6 / −21.8, library −10.0 / −25.2, party −9.4 / −22.0;
+  - voices: Gus −5.4 / −22.1, Theo −9.6 / −22.6, Rosa −7.1 / −22.3, Ines −8.5 / −22.3, Sam −10.3 / −22.1, Dev −9.2 / −22.3;
+  - nothing clips, and the voices are within about half a decibel of each other on average.
+  - **Nobody has heard any of it.** The audio is checked by its schedule and by measurement, not by ear.
+- **Single-file build:** `dist-single/College-Town.html` (997,935 bytes). Opened from disk, it showed “LEVEL 1 · v0.11”, said “Saved” after a walk, and held schema 6 after a reload. The sound engine ran from disk (audio context running, notes being scheduled). No page errors, no test hooks.
+- **Installed and offline:** the production build served over http was controlled by the service worker, and a reload with the network off opened the game.
+- **Performance route** (`node tests/performance.mjs`, five minutes on the quad, software rendering):
+  - v0.11, run 1: 300.8 s, 56 rounds, average 11.65 fps, median frame 83.3 ms, p95 166.6 ms, p99 200.1 ms, max 700 ms, 753 frames above 100 ms, 704×396, 0 page errors, no test hooks.
+  - v0.11, run 2 (`verification/v0.11/performance.json`): 303.1 s, 57 rounds, average 11.90 fps, median 83.3 ms, p95 150 ms, p99 183.4 ms, max 616.7 ms, 571 frames above 100 ms, 704×396, 0 page errors, no test hooks.
+  - v0.10 (`ee4f101`) on the same machine, immediately before run 2: 301.0 s, 57 rounds, average 12.99 fps, median 66.7 ms, p95 150 ms, p99 200 ms, max 516.6 ms, 381 frames above 100 ms.
+  - So v0.11 is about 8–10% slower than v0.10 on this route. The walking students, the mallard and the moving arms are new work for every frame. Software rendering pays for every triangle; a real GPU is unmeasured.
+- **Same machine, fixed scenes** (`verification/v0.11/scene-comparison.txt`, the two versions run alternately, twice each): quad +6%, Beanery view +4%, the room −2% and +1%, Library Hill −1%. Before the walking students were built lighter, the quad was 19% slower in a single run.
+- **Packages** (built from the source at `c545e57`):
+  - `College-Town-v0.11-built-site.zip`, SHA-256 `ccc1ea0620f0446db8a53e070bb46972054c5610c6529b011722765b58a51d52`;
+  - `College-Town-v0.11-single-file.zip`, SHA-256 `8d5b2005e116e0d75fb3812067801a82d7876894adfcedfbe351585c2f868a53`.
+  - Their files match the final build byte for byte, and neither contains test hooks.
+- **Screenshots** of a conversation (desktop and phone), the party cheer, the mallard and a student who stopped to wave were checked by eye.
+- **NOT TESTED:**
+  - by ear: the music and the voices;
+  - a real iPhone or Android phone (touch is emulation only), Safari and Firefox;
+  - a real screen reader (the live region is checked only for being in the page);
+  - a human playtest.
+
+Evidence is in `verification/v0.11/`.
 
 ## Built — v0.10 the whole collection and three hands-on activities (Claude Code, 2026-11-11)
 
@@ -546,6 +674,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-11-11 (Claude Code):** v0.10 is committed on `stage1-prototype`. Still no deployment. `CURRENT_WORK.md` is the short working record.
 
+**Update 2026-11-13 (Claude Code):** v0.11 is committed on `stage1-prototype`. Still no deployment.
+
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
 Linux cloud container (4 CPUs; restarted since the v0.2 runs and measurably slower), Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader software rendering. Evidence files are in `verification/v0.3/`.
@@ -605,9 +735,9 @@ Run on the unchanged `v0.1` source in a Linux cloud container (4 CPUs), Node 22.
 ## Known limits
 
 - Procedural art (primitives and canvas textures) is not a final illustrated art pass. The reference image was absent; only its written description was available.
-- Levels 1 to 3 exist; the story is complete through the centennial. Dialogue is written, not voiced. No crowds and no module integration. Sounds are synthesized placeholders, not designed audio.
-- The JS bundle is about 660 kB (three.js is most of it); Vite's >500 kB advisory remains.
-- In headless software rendering, v0.2 is slower than v0.1 because it draws far more scenery (see the performance numbers above). Real-GPU frame rates are unmeasured.
+- Levels 1 to 3 exist; the story is complete through the centennial. Dialogue is written. Since v0.11 it is accompanied by synthesized sound-voices, which are not speech. A few passers-by walk about; there are no crowds. No module integration. All sound and music is synthesized in the browser, and nobody has listened to it yet.
+- The JS bundle is about 970 kB as of v0.11; Vite's >500 kB advisory remains.
+- In headless software rendering, each release that adds scenery or figures has been somewhat slower than the one before (see the performance numbers in each section). Real-GPU frame rates are unmeasured.
 - One tab plays at a time (v0.6). Browsers without Web Locks fall back to the old advice: run one active tab per save.
 - Browser data can be evicted. Export backups. Home-screen install is not a permanence guarantee.
 - No phone-accessible hosted preview was created. Since v0.8 the single-file build opens by double-click on a computer; a phone still needs the game hosted (or served over the local network).

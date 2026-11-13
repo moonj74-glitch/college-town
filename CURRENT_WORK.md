@@ -34,10 +34,17 @@ See `CLAUDE.md` "Built — v0.11" for exact results. Suites:
 - `tests/alive.mjs` (new)
 - the performance route and a same-machine scene comparison
 
+### Result
+
+- Source fixes end at `c545e57`; the packages were built from that source.
+- All suites pass: unit 90/90, browser 26/26, campus 20/20, controls 10/10, hands 13/13, alive 15/15.
+- Speed on this container's software renderer: about 8–10% slower than v0.10 on the five-minute quad route (11.90 against 12.99 fps, back to back). Not phone evidence.
+- Packages: `College-Town-v0.11-built-site.zip` and `College-Town-v0.11-single-file.zip`; their SHA-256 hashes are in `CLAUDE.md`.
+
 ### Not tested
 
 - **By ear:** nobody has heard the music or the voices yet. Levels were measured, not listened to.
-- A real iPhone or Android phone; Safari; Firefox; a human playtest.
+- A real iPhone or Android phone; Safari; Firefox; a real screen reader; a human playtest.
 
 ## Next milestone (proposed, not started)
 
