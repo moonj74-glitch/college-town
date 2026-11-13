@@ -1,13 +1,14 @@
 import * as T from 'three';
-import { Builder, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
-import { person, duck, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
+import { Builder, Paint, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
+import { npcLife, Walker, STUDENT, MALLARD, BUSY, type Npc } from './life';
+export { npcLife };
+import { person, duck, mallard, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
 import { DECOR, FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
 import { campusQuad, roomCorner, showcase } from './areas4';
 
 export type Rect=[number,number,number,number];
 export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean;object?:T.Object3D}
-export interface Npc {id:string;fig:Figure;yaw:number}
 export interface Area {
  id:AreaId;scene:T.Scene;bounds:[number,number,number,number];obstacles:Rect[];circles:[number,number,number][];targets:Target[];
  spawns:Record<string,[number,number,number]>;surface:'stone'|'wood';npcs:Npc[];
@@ -24,16 +25,20 @@ export function placeFindable(area:Area,shared:Shared,id:string,x:number,y:numbe
  area.targets.push({id:'find:'+id,label:`Pick up the ${f.name.toLowerCase()}`,pos:V(x,y+.05,z),reach,small:true,enabled:()=>!shared.owned.has(id),object:g});
  return {g,glint,id};
 }
-export function npcHeads(npcs:Npc[],cam:T.Camera,t:number,reduced:boolean){
- for(const n of npcs){
-  const p=n.fig.root.position,dx=cam.position.x-p.x,dz=cam.position.z-p.z,d=Math.hypot(dx,dz);
-  let want=0,tilt=0;if(d<6){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
-  else if(!reduced){const ph=p.x*1.7+p.z;want=Math.sin(t*.23+ph)*.55*(Math.sin(t*.11+ph)>0?1:.2);if(n.id==='rosa'&&Math.sin(t*.17+ph)>.55)tilt=-.45;}
-  n.fig.head.rotation.y+=(want-n.fig.head.rotation.y)*.06;n.fig.head.rotation.x+=(tilt-n.fig.head.rotation.x)*.05;
-  if(!reduced)n.fig.body.scale.y=1+Math.sin(t*1.7+p.x)*.008;
- }
-}
-export function addNpc(area:Area,id:string,fig:Figure,x:number,z:number,ry:number){fig.root.position.set(x,0,z);fig.root.rotation.y=ry;area.scene.add(fig.root);area.npcs.push({id,fig,yaw:ry});area.circles.push([x,z,.4]);return fig;}
+export function addNpc(area:Area,id:string,fig:Figure,x:number,z:number,ry:number){fig.root.position.set(x,0,z);fig.root.rotation.y=ry;area.scene.add(fig.root);area.npcs.push({id,fig,yaw:ry,kind:area.id==='party'?'party':BUSY[`${area.id}:${id}`]??'idle'});area.circles.push([x,z,.4]);return fig;}
+// Students who walk the paths (v0.11). They are scenery with manners: they stop and wave when you are
+// close, step aside if you walk into them, and never block what you are trying to use.
+const STUDENTS:{look:Parameters<typeof person>[0];pack?:string}[]=[
+ {look:{skin:'#e9c4a0',hair:'#3a2a1f',style:'ponytail',top:'#b8473a',bottom:'#3a3f4a',shoes:'#efe6d6'},pack:'#2f6e5c'},
+ {look:{skin:'#8d5a3b',hair:'#1f1a17',style:'short',top:'#e9c46a',bottom:'#4a5f7a',shoes:'#2a2a2a'},pack:'#3f5b8f'},
+ {look:{skin:'#f0d0b0',hair:'#c9a04a',style:'bun',top:'#6d4f96',bottom:'#5a5446',shoes:'#efe6d6',glasses:'round'}},
+ {look:{skin:'#c08a6a',hair:'#2b1d16',style:'curly',top:'#2f6e5c',bottom:'#3a3f4a',shoes:'#efe6d6'},pack:'#c6683f'},
+ {look:{skin:'#e2b48f',hair:'#8a3f22',style:'long',top:'#3f5b8f',bottom:'#5a5446',shoes:'#3a2a20'}},
+];
+export function addWalkers(a:Area,who:number[],spots:[number,number][]){return who.map((i,k)=>{const st=STUDENTS[i],fig=person(st.look,{legs:true,cast:false});
+ if(st.pack){const p=new Paint();p.sphere(.13,st.pack,0,1.1,-.2,{scale:[1.25,1.5,.62]});p.box(.05,.3,.02,st.pack,-.12,1.2,.15);p.box(.05,.3,.02,st.pack,.12,1.2,.15);fig.body.add(p.mesh());}
+ blobShadow(fig.root,0,0,.34);a.scene.add(fig.root);return new Walker(fig.root,fig.body,fig.rig,spots,k*3+i+1,STUDENT);});}
+export function addMallard(a:Area,spots:[number,number][]){const root=new T.Group(),m=mallard();m.scale.setScalar(.8);root.add(m);blobShadow(root,0,0,.22);a.scene.add(root);return new Walker(root,m,undefined,spots,5,MALLARD);}
 export function blobShadow(scene:T.Object3D,x:number,z:number,r:number){const m=new T.Mesh(new T.CircleGeometry(r,20),mat('#000000',{basic:true,transparent:true,opacity:.18}));m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);return m;}
 export function base(id:AreaId,surface:'stone'|'wood'):Area{return {id,scene:new T.Scene(),bounds:[0,0,0,0],obstacles:[],circles:[],targets:[],spawns:{},surface,npcs:[],update(){},sync:()=>false};}
 
@@ -169,6 +174,8 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  const tb=new Builder(theo.body);for(const [x,y,c] of [[.08,1.0,'#e98a4f'],[-.1,.85,'#d6a83a'],[.05,1.2,'#2f6e5c']] as [number,number,string][])tb.sphere(.022,mat(c,{outline:false}),x,y,.15,{scale:[1.4,1,.3],cast:false});tb.flush();
  const ladder=new Builder(s);for(const dx of [-.25,.25])ladder.box(.05,1.6,.06,'#c9c4b6',-6.8+dx,.8,6.6,{rx:.12});for(let y=.35;y<1.6;y+=.4)ladder.box(.55,.04,.12,'#c9c4b6',-6.8,y,6.6-y*.1);ladder.box(.5,.25,.3,'#c6683f',-5.6,.12,5.7);ladder.flush();a.obstacles.push([-6.8,6.6,.8,.5],[-5.6,5.7,.6,.4]);
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);}
+ // v0.11: students on the paths and the campus mallard, by day.
+ const walkers=night?[]:[...addWalkers(a,[0,1,2],[[-8,-5.4],[8.4,-5.4],[.4,-5.4],[-12,-1.2],[11.5,.2],[9,11.4],[-6,12],[0,8],[12,7.2],[-12,4.2]]),addMallard(a,[[.5,3.2],[-2.5,4.6],[3.5,4.6],[-7,9.6],[5,10],[-10,7.2],[2,-4.4]])];
  let shelfKey='?';
  a.sync=(save)=>{let changed=campusSync(save);
   for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
@@ -177,7 +184,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
   const fl=save.case.includes('solved');if(fixedLabel.visible!==fl){fixedLabel.visible=fl;changed=true;}
   const dv=save.case2.includes('solved');if(dean.visible!==dv){dean.visible=dv;changed=true;}
   return changed;};
- a.update=(dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);
+ a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);for(const w of walkers)w.update(a,cam,dt,t,reduced,walkers);
   for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;f.glint.scale.setScalar(reduced?.3:.22+.12*k);}
   if(!reduced){clouds.forEach((c,i)=>{c.position.x=((c.position.x+120+dt*(.6+i*.15))%240+240)%240-120;});const loop=(t*.025)%1;birds.forEach((g,i)=>{const q=loop*Math.PI*2+i*.18;g.position.set(Math.cos(q)*55,22+i*1.5+Math.sin(t+i)*.3,Math.sin(q)*45-10);g.rotation.y=-q;g.children.forEach(m=>m.scale.y=1+Math.sin(t*9+i)*.6);});}
   if(!reduced)for(const p of pigeons){const c=(t+p.phase)%3;p.head.rotation.x=c<.6?Math.sin(c/.6*Math.PI)*.9:0;}
@@ -251,7 +258,7 @@ export function buildLab(shared:Shared):Area{
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
  const marble=placeFindable(a,shared,'galaxy-marble',4.25,1.11,-4.3,0,2.2);
  a.sync=()=>{const vis=!shared.owned.has('galaxy-marble');if(marble.g.visible!==vis){marble.g.visible=vis;marble.glint.visible=vis;return true;}return false;};
- a.update=(_dt,t,cam,reduced)=>{npcHeads(a.npcs,cam,t,reduced);if(marble.glint.visible){const k=.7+.3*Math.sin(t*3);marble.glint.material.opacity=reduced?.7:k;}};
+ a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);if(marble.glint.visible){const k=.7+.3*Math.sin(t*3);marble.glint.material.opacity=reduced?.7:k;}};
  return a;
 }
 

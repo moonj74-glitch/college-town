@@ -1,10 +1,10 @@
 // Campus Life (v0.7): the Student Commons, Apartment 3B on Maple Street, and the new spots on the quad
 // (the Commons gate, the crosswalk, the Beanery chess table, the ecology field kit and the pop-up stand).
 import * as T from 'three';
-import { Builder, mat, tex, sign } from './gfx';
+import { Builder, Paint, mat, tex, sign } from './gfx';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
 import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
-import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcHeads, V, LOOKS, type Area, type Rect, type Shared } from './areas';
+import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared } from './areas';
 import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
 
@@ -71,7 +71,7 @@ export function buildCommons(_shared:Shared):Area{
  b.box(2.2,.45,.9,'#c6683f',-2,.23,3.2);b.box(2.2,.5,.2,'#c6683f',-2,.6,3.6);a.obstacles.push([-2,3.3,2.3,1]);
  for(const x of [-3,3]){b.cyl(.01,.9,'#2f2f2f',x,3.85,0);b.cone(.32,.25,'#2f453d',x,3.3,0,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.4,outline:false}),x,3.18,0,{cast:false});}
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
- void ade;a.update=(_dt,t,cam,reduced)=>npcHeads(a.npcs,cam,t,reduced);
+ void ade;a.update=(dt,t,cam,reduced)=>npcLife(a.npcs,cam,t,dt,reduced);
  return a;
 }
 
@@ -133,7 +133,9 @@ export function campusQuad(a:Area,s:T.Scene,b:Builder,night:boolean){
  // v0.10 hands-on: your zine cover pinned to the notice board, Theo's cover kit, and Dev at the Beanery window.
  const poster=new T.Group();poster.name='zine-poster';poster.visible=false;s.add(poster);{const pm=new T.Mesh(new T.PlaneGeometry(.3,.4),mat('#ffffff',{map:zineTexture(),basic:true}));pm.position.set(14.515,1.3,1.68);pm.rotation.y=-Math.PI/2;poster.add(pm);const pb=new Builder(poster);pb.sphere(.018,'#c6683f',14.5,1.48,1.68,{cast:false},[8,6]);pb.flush();}
  if(!night){sign(s,'MAKE A COVER',.4,.12,11.79,.9,2.62,{bg:'#e9c46a',fg:'#315549',size:80,ry:-Math.PI/2});a.targets.push({id:'act:zine',label:'Make a zine cover at the art table',pos:V(11.9,.95,2.7),reach:2.4});
-  addNpc(a,'dev',person(LOOKS.dev),-15.25,-1.4,Math.PI/2);blobShadow(s,-15.25,-1.4,.4);a.targets.push({id:'act:cafe',label:'Help Dev at the Beanery window',pos:V(-15.25,1.5,-1.4),reach:2.8});
+  const dev=addNpc(a,'dev',person(LOOKS.dev),-15.25,-1.4,Math.PI/2);blobShadow(s,-15.25,-1.4,.4);
+  // A mug in his left hand, a cloth in his right.
+  if(dev.rig){const mug=new Paint();mug.cyl(.04,.085,'#2f6e5c',.01,-.3,.07,{rx:.5},.045,14);dev.rig.elbowL.add(mug.mesh());const cloth=new Paint();cloth.sphere(.05,'#f3ead3',0,-.31,.06,{scale:[1.2,.5,1]});dev.rig.elbowR.add(cloth.mesh());}a.targets.push({id:'act:cafe',label:'Help Dev at the Beanery window',pos:V(-15.25,1.5,-1.4),reach:2.8});
   b.box(.5,.9,.05,'#3a3a36',-14.55,.5,-2.55,{rz:.15,ry:Math.PI/2});b.box(.5,.9,.05,'#3a3a36',-14.75,.5,-2.55,{rz:-.15,ry:Math.PI/2});sign(s,'HELP WANTED\nOne round,\nno rush. — Dev',.42,.55,-14.5,.6,-2.55,{bg:'#3a3a36',fg:'#f3ead3',size:96,border:false,ry:Math.PI/2});a.obstacles.push([-14.65,-2.55,.4,.6]);}
  planter(b,-8.6,12.6,1.2);
  let k='';

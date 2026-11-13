@@ -48,7 +48,12 @@ export class World {
   return hit;}
  sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
  update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);}
- resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);}
+ resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);this.applyShift();}
+ // While a conversation panel is docked along the bottom (or the side, on a wide short screen), the
+ // picture's centre moves into the space that is left, so the person you are talking with stays in view.
+ shift={x:0,y:0};private shifted={x:0,y:0};
+ easeShift(dt:number,instant:boolean){const k=instant?1:1-Math.exp(-dt*9),dx=this.shift.x-this.shifted.x,dy=this.shift.y-this.shifted.y;if(Math.abs(dx)+Math.abs(dy)<.0005){if(dx||dy){this.shifted={...this.shift};this.applyShift();}return;}this.shifted.x+=dx*k;this.shifted.y+=dy*k;this.applyShift();}
+ private applyShift(){const w=innerWidth,h=innerHeight,{x,y}=this.shifted;if(Math.abs(x)+Math.abs(y)<.0005)this.camera.clearViewOffset();else this.camera.setViewOffset(w,h,Math.round(x*w),Math.round(y*h),w,h);}
  adjustQuality(seconds:number){if(seconds>.25)return;this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022;if(this.frameCost/this.frameCount>budget&&this.quality>.55){this.quality=Math.max(.55,this.quality-.15);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*this.quality);this.resize();if(this.quality<=.7)this.simpleShadows();}this.frameCost=0;this.frameCount=0;}
  // Struggling devices trade soft shadow edges (five filtered samples per pixel) for one sample.
  simpleShadows(){if(this.renderer.shadowMap.type===T.BasicShadowMap)return;this.renderer.shadowMap.type=T.BasicShadowMap;for(const a of Object.values(this.areas))a!.scene.traverse(o=>{const m=(o as T.Mesh).material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true);});this.renderer.shadowMap.needsUpdate=true;}

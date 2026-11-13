@@ -1,58 +1,72 @@
 import * as T from 'three';
-import { Builder, mat, tex, type Opts } from './gfx';
+import { Builder, Paint, mat, tex, type Opts } from './gfx';
 import { KEEP_IDS } from './content';
 import { zineTexture } from './zineArt';
 
 export interface Look {skin:string;hair:string;style:'short'|'curly'|'long'|'bun'|'buzz'|'wrap'|'beanie'|'ponytail';top:string;bottom:string;shoes:string;coat?:string;glasses?:'none'|'round'|'square';stone?:boolean;mustache?:boolean;accent?:string}
-export interface Figure {root:T.Group;body:T.Group;head:T.Group}
+// rig: the joints a living figure can move. Statues have none.
+export interface Rig {armL:T.Group;armR:T.Group;elbowL:T.Group;elbowR:T.Group;legL?:T.Group;legR?:T.Group;eyes:T.Group;smile:T.Mesh;mouth:T.Mesh}
+export interface Figure {root:T.Group;body:T.Group;head:T.Group;rig?:Rig}
 // Rounded cartoon figure: smooth head and body, a friendly face, rounded shoes and hands.
-// The head pivots at the neck so it can turn toward the player. Statues keep a plain stone face.
+// The head pivots at the neck so it can turn toward the player. Since v0.11 the arms pivot at the
+// shoulder and elbow, the eyes can blink and the mouth can open, and walkers' legs pivot at the hip.
+// Each moving part is one painted mesh. Statues keep a plain stone face and no joints.
 const tone=(hex:string,f:number)=>{const c=new T.Color(hex);c.offsetHSL(0,0,f);return '#'+c.getHexString();};
 const blush=(skin:string)=>'#'+new T.Color(skin).lerp(new T.Color('#ff7f7f'),.42).getHexString();
-export function person(l:Look):Figure{
+export function person(l:Look,o:{legs?:boolean;cast?:boolean}={}):Figure{
  const root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);head.position.y=1.47;
  // Detail chosen to look round at talking distance without costing slower phones; statues are seen from further off.
- const SMOOTH:[number,number]=l.stone?[14,10]:[22,16],ROUND:[number,number]=l.stone?[8,6]:[12,9];
- const c=(k:string)=>l.stone?'#8f9f92':k,b=new Builder(body),h=new Builder(head),cap=l.stone?[3,8]:[4,12];
- const flat=(k:string)=>mat(k,{outline:false});
- // legs and rounded shoes
- for(const a of [-1,1]){b.capsule(.088,.5,c(l.bottom),a*.105,.47,0,{},cap);b.sphere(.092,c(l.shoes),a*.105,.06,.045,{scale:[.95,.62,1.5]},ROUND);}
+ const SMOOTH:[number,number]=l.stone?[14,10]:[22,16],ROUND:[number,number]=l.stone?[8,6]:[12,9],cap=l.stone?[3,8]:[4,12],seg=l.stone?12:18;
+ const c=(k:string)=>l.stone?'#8f9f92':k,sleeve=c(l.coat??l.top),cast=o.cast??true;
+ const group=(x:number,y:number,z:number,parent:T.Object3D)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;};
+ // legs and rounded shoes: part of the body, or their own hip joints for walkers
+ const leg=(p:Paint,a:number,x:number,y:number)=>{p.capsule(.088,.5,c(l.bottom),x,y-.33,0,{},cap);p.sphere(.092,c(l.shoes),x,y-.74,.045,{scale:[.95,.62,1.5]},ROUND);};
+ const b=new Paint();let legL:T.Group|undefined,legR:T.Group|undefined;
+ if(o.legs&&!l.stone){for(const a of [-1,1]){const g=group(a*.105,.8,0,body),p=new Paint();leg(p,a,0,0);g.add(p.mesh(true,false));if(a>0)legL=g;else legR=g;}}
+ else for(const a of [-1,1])leg(b,a,a*.105,.8);
  // a smooth, slightly tapered torso
- const torso:[number,number][]=[[0,.74],[.16,.74],[.2,.8],[.205,.98],[.215,1.2],[.2,1.31],[.13,1.38],[0,1.4]];
- b.lathe(torso,c(l.top),0,0,0,{scale:[1,1,.74]},l.stone?12:18);
- if(l.coat){b.lathe([[0,.6],[.2,.6],[.225,.7],[.225,1.2],[.21,1.32],[.14,1.39],[0,1.41]],c(l.coat),0,0,-.004,{scale:[1.04,1,.78]},l.stone?12:18);b.capsule(.055,.5,c(l.top),0,1.02,.165,{scale:[1.1,1,.4]},cap);}
+ b.lathe([[0,.74],[.16,.74],[.2,.8],[.205,.98],[.215,1.2],[.2,1.31],[.13,1.38],[0,1.4]],c(l.top),0,0,0,{scale:[1,1,.74]},seg);
+ if(l.coat){b.lathe([[0,.6],[.2,.6],[.225,.7],[.225,1.2],[.21,1.32],[.14,1.39],[0,1.41]],c(l.coat),0,0,-.004,{scale:[1.04,1,.78]},seg);b.capsule(.055,.5,c(l.top),0,1.02,.165,{scale:[1.1,1,.4]},cap);}
  if(l.accent)b.cyl(.212,.07,c(l.accent),0,.86,0,{scale:[1,1,.76]},.21,22);
- // arms with round hands
- for(const a of [-1,1]){b.capsule(.07,.42,c(l.coat??l.top),a*.27,1.05,0,{rz:a*.12},cap);b.sphere(.074,c(l.skin),a*.305,.76,.012,{scale:[.95,1.05,.9]},ROUND);}
  b.cyl(.07,.12,c(l.skin),0,1.4,0,{},.07,14);
- // head, ears and nose
+ // arms with round hands: shoulder and elbow joints, or fixed at rest for statues
+ const rig:Partial<Rig>={legL,legR};
+ for(const a of [-1,1]){
+  if(l.stone){b.capsule(.07,.42,sleeve,a*.27,1.05,0,{rz:a*.12},cap);b.sphere(.074,c(l.skin),a*.305,.76,.012,{scale:[.95,1.05,.9]},ROUND);continue;}
+  const arm=group(a*.255,1.29,0,body),up=new Paint();arm.rotation.z=a*.12;up.capsule(.07,.13,sleeve,0,-.125,0,{},cap);arm.add(up.mesh());
+  const elbow=group(0,-.25,0,arm),fore=new Paint();fore.capsule(.064,.12,sleeve,0,-.11,0,{},cap);fore.sphere(.074,c(l.skin),0,-.27,.012,{scale:[.95,1.05,.9]},ROUND);elbow.add(fore.mesh());
+  if(a>0){rig.armL=arm;rig.elbowL=elbow;}else{rig.armR=arm;rig.elbowR=elbow;}
+ }
+ body.add(b.mesh(true,cast));
+ // head, ears and hair
+ const h=new Paint(),face=new Paint();
  h.sphere(.2,c(l.skin),0,.17,0,{scale:[.95,1.02,.94]},SMOOTH);
  for(const a of [-1,1])h.sphere(.045,c(l.skin),a*.185,.16,0,{scale:[.5,1,.8]},ROUND);
- h.sphere(.026,flat(c(tone(l.skin,-.05))),0,.135,.188,{scale:[1.05,.9,.9]},ROUND);
- if(!l.stone){
-  const white=flat('#fbfaf6'),pupil=flat('#23262f'),shine=mat('#ffffff',{basic:true}),cheek=flat(blush(l.skin)),brow=flat(tone(l.hair,-.08));
-  for(const a of [-1,1]){
-   h.sphere(.046,white,a*.074,.19,.164,{cast:false,scale:[.82,1.08,.45]},ROUND);
-   h.sphere(.031,pupil,a*.074,.186,.176,{cast:false,scale:[.85,1.1,.45]},ROUND);
-   h.sphere(.009,shine,a*.074+.011,.2,.19,{cast:false},[8,6]);
-   h.capsule(.009,.045,brow,a*.076,.258,.172,{rz:Math.PI/2+a*.14,cast:false},[3,8]);
-   h.sphere(.032,cheek,a*.118,.128,.153,{cast:false,scale:[1.1,.66,.4]},ROUND);
-  }
-  h.add(new T.TorusGeometry(.036,.008,6,16,Math.PI),flat('#8a3b33'),0,.1,.172,{rz:Math.PI,cast:false});
- }
+ face.sphere(.026,c(tone(l.skin||'#8f9f92',-.05)),0,.135,.188,{scale:[1.05,.9,.9]},ROUND);
  const hair=c(l.hair);
  if(l.style==='beanie'){h.sphere(.212,hair,0,.31,-.01,{scale:[1,.8,1]},SMOOTH);h.cyl(.207,.07,hair,0,.29,-.01,{},.207,22);h.sphere(.05,hair,0,.46,-.01,{},ROUND);}
  else if(l.style==='wrap'){h.sphere(.216,hair,0,.31,-.05,{scale:[1.02,.92,1.04]},SMOOTH);h.sphere(.1,hair,0,.41,-.15,{},ROUND);}
  else if(l.style!=='buzz'){h.sphere(.206,hair,0,.25,-.025,{scale:[1,.78,1.02]},SMOOTH);
-  if(l.style==='curly')for(let i=0;i<9;i++){const a=i/9*Math.PI*2;h.sphere(.07,hair,Math.cos(a)*.17,.3+Math.sin(i)*.03,Math.sin(a)*.15-.03,{},ROUND);}
+  if(l.style==='curly')for(let i=0;i<9;i++){const q=i/9*Math.PI*2;h.sphere(.07,hair,Math.cos(q)*.17,.3+Math.sin(i)*.03,Math.sin(q)*.15-.03,{},ROUND);}
   if(l.style==='long')h.capsule(.15,.24,hair,0,.02,-.12,{scale:[1.2,1,.55]},cap);
   if(l.style==='bun')h.sphere(.09,hair,0,.36,-.15,{},ROUND);
   if(l.style==='ponytail'){h.sphere(.07,hair,0,.22,-.2,{},ROUND);h.capsule(.05,.22,hair,0,.05,-.24,{rx:.3},cap);}
   if(l.style==='short')h.sphere(.1,hair,.12,.3,-.03,{},ROUND);
  }else h.sphere(.204,hair,0,.22,-.02,{scale:[1,.75,1]},SMOOTH);
- if(l.mustache)h.capsule(.02,.07,c(l.hair),0,.098,.186,{rz:Math.PI/2,scale:[1,1,.6]},[4,10]);
- if(l.glasses&&l.glasses!=='none'){const g=mat(l.stone?'#7e8d81':'#24463f',{outline:false});for(const a of [-1,1]){if(l.glasses==='round')h.add(new T.TorusGeometry(.047,.008,8,20),g,a*.074,.19,.196);else{h.box(.095,.008,.01,g,a*.074,.222,.196);h.box(.095,.008,.01,g,a*.074,.16,.196);for(const e of [-1,1])h.box(.008,.07,.01,g,a*.074+e*.044,.19,.196);}}h.box(.05,.008,.008,g,0,.2,.2);}
- b.flush();h.flush();return {root,body,head};
+ if(l.mustache)h.capsule(.02,.07,hair,0,.098,.186,{rz:Math.PI/2,scale:[1,1,.6]},[4,10]);
+ if(l.glasses&&l.glasses!=='none'){const g=l.stone?'#7e8d81':'#24463f';for(const a of [-1,1]){if(l.glasses==='round')face.torus(.047,.008,g,a*.074,.19,.196,{},Math.PI*2,[8,20]);else{face.box(.095,.008,.01,g,a*.074,.222,.196);face.box(.095,.008,.01,g,a*.074,.16,.196);for(const e of [-1,1])face.box(.008,.07,.01,g,a*.074+e*.044,.19,.196);}}face.box(.05,.008,.008,g,0,.2,.2);}
+ head.add(h.mesh(true,cast));
+ if(!l.stone){
+  // brows and cheeks; eyes that can blink; a smile that can open to speak
+  for(const a of [-1,1]){face.capsule(.009,.045,tone(l.hair,-.08),a*.076,.258,.172,{rz:Math.PI/2+a*.14},[3,8]);face.sphere(.032,blush(l.skin),a*.118,.128,.153,{scale:[1.1,.66,.4]},ROUND);}
+  const eyes=group(0,.19,0,head),e=new Paint();
+  for(const a of [-1,1]){e.sphere(.046,'#fbfaf6',a*.074,0,.164,{scale:[.82,1.08,.45]},ROUND);e.sphere(.031,'#23262f',a*.074,-.004,.176,{scale:[.85,1.1,.45]},ROUND);e.sphere(.009,'#ffffff',a*.074+.011,.01,.19,{},[8,6]);}
+  eyes.add(e.mesh(false));rig.eyes=eyes;
+  const smile=new T.Mesh(new T.TorusGeometry(.036,.008,6,16,Math.PI),mat('#8a3b33',{outline:false}));smile.position.set(0,.1,.172);smile.rotation.z=Math.PI;head.add(smile);rig.smile=smile;
+  const mouth=new T.Mesh(new T.SphereGeometry(.024,10,8),mat('#6a2622',{outline:false}));mouth.position.set(0,.092,.176);mouth.scale.set(1.35,1,.35);mouth.visible=false;head.add(mouth);rig.mouth=mouth;
+ }
+ head.add(face.mesh(false));
+ return {root,body,head,rig:l.stone?undefined:rig as Rig};
 }
 export function duck(color='#edbc36',curl=false,scale=1,bill='#c46f2a',eyes='#1f2a26'){
  const g=new T.Group(),b=new Builder(g);g.scale.setScalar(scale);
@@ -159,3 +173,5 @@ export function displayModel(id:string,findable:(id:string)=>T.Group){
  const d=box.getSize(new T.Vector3());if(d.y<.35*Math.max(d.x,d.z))tilt.rotation.x=Math.PI/2.6;
  box=size();const d2=box.getSize(new T.Vector3()),want=id==='framed-zine'?.27:id==='party-hat'?.17:.2;tilt.scale.setScalar(Math.min(4,want/Math.max(d2.x,d2.y,d2.z)));
  box=size();const c=box.getCenter(new T.Vector3());tilt.position.set(-c.x,-box.min.y,-c.z);g.name='keepsake:'+id;return g;}
+// The campus mallard: a drake with a green head, a white collar and one curled tail feather.
+export function mallard(){const g=new T.Group(),b=new Builder(g);b.sphere(.22,'#8a7f72',0,.2,0,{scale:[1.1,.8,1.5]});b.sphere(.19,'#d9d2c4',0,.17,.02,{scale:[1,.6,1.3]});b.sphere(.13,'#2f6e4a',0,.42,.24);b.add(new T.TorusGeometry(.085,.012,6,14),mat('#f3ead3',{outline:false}),0,.33,.22,{rx:Math.PI/2});b.box(.1,.04,.14,'#d9b23a',0,.4,.38);for(const a of [-1,1])b.sphere(.018,mat('#1f2a26',{outline:false}),a*.07,.46,.31,{cast:false});b.add(new T.TorusGeometry(.04,.013,6,12,Math.PI*1.5),mat('#2f3d36'),0,.32,-.3,{ry:Math.PI/2});b.box(.05,.03,.08,'#d9b23a',.06,.02,0);b.box(.05,.03,.08,'#d9b23a',-.06,.02,0);b.flush();return g;}

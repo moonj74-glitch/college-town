@@ -97,3 +97,26 @@ export function skyDome(scene:T.Scene,top:string,mid:string,horizon:string,groun
 export function sprite(texture:T.Texture,x:number,y:number,z:number,sx:number,sy:number,o:{fog?:boolean;opacity?:number;depthWrite?:boolean}={}){
  const s=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,fog:o.fog??false,opacity:o.opacity??1,depthWrite:o.depthWrite??false}));s.position.set(x,y,z);s.scale.set(sx,sy,1);return s;
 }
+
+// Painted parts (v0.11): every piece carries its colour in its vertices and shares one toon material,
+// so a whole limb, head or body is a single mesh. That lets figures have joints (one mesh per
+// moving part) while drawing fewer meshes than one-material-per-colour did.
+const paintMats=new Map<string,T.Material>();
+function paintMat(outline:boolean){const k=String(outline);let m=paintMats.get(k);if(!m){m=new T.MeshToonMaterial({vertexColors:true,gradientMap:gradient});if(!outline)m.userData.outlineParameters={visible:false};paintMats.set(k,m);}return m;}
+export class Paint {
+ private geos:T.BufferGeometry[]=[];
+ add(geo:T.BufferGeometry,color:string,x=0,y=0,z=0,o:Opts={}){
+  const g=geo.index?geo.toNonIndexed():geo;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
+  g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(o.rx??0,o.ry??0,o.rz??0)),new T.Vector3(...(o.scale??[1,1,1]))));
+  const c=new T.Color(color),n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  g.setAttribute('color',new T.BufferAttribute(col,3));this.geos.push(g);return this;}
+ sphere(r:number,c:string,x:number,y:number,z:number,o:Opts={},detail=[12,9]){return this.add(new T.SphereGeometry(r,detail[0],detail[1]),c,x,y,z,o);}
+ capsule(r:number,h:number,c:string,x:number,y:number,z:number,o:Opts={},seg=[4,12]){return this.add(new T.CapsuleGeometry(r,h,seg[0],seg[1]),c,x,y,z,o);}
+ cyl(r:number,h:number,c:string,x:number,y:number,z:number,o:Opts={},top=r,seg=12){return this.add(new T.CylinderGeometry(top,r,h,seg),c,x,y,z,o);}
+ box(w:number,h:number,d:number,c:string,x:number,y:number,z:number,o:Opts={}){return this.add(new T.BoxGeometry(w,h,d),c,x,y,z,o);}
+ lathe(pts:[number,number][],c:string,x:number,y:number,z:number,o:Opts={},seg=18){return this.add(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),seg),c,x,y,z,o);}
+ torus(r:number,tube:number,c:string,x:number,y:number,z:number,o:Opts={},arc=Math.PI*2,seg=[6,16]){return this.add(new T.TorusGeometry(r,tube,seg[0],seg[1],arc),c,x,y,z,o);}
+ get empty(){return !this.geos.length;}
+ // One mesh for everything added so far. Moving parts don't cast into the baked shadow map.
+ mesh(outline=true,cast=false){const g=this.geos.length===1?this.geos[0]:mergeGeometries(this.geos)!;this.geos=[];const m=new T.Mesh(g,paintMat(outline));m.castShadow=cast;m.receiveShadow=false;return m;}
+}

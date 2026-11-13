@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite } from './gfx';
-import { person, duck } from './models';
+import { person, duck, mallard } from './models';
 import { V, LOOKS, buildQuad, placeFindable, addNpc, blobShadow, type Area, type Shared } from './areas';
 import { stars, glowPool, stringLights } from './areas2';
 
@@ -15,7 +15,6 @@ function bunting(b:Builder,from:[number,number,number],to:[number,number,number]
  const cs=['#c6683f','#f0c75e','#2f6e5c','#3f5b8f','#c98bc2','#efe1be'];
  for(let i=0;i<=n;i++){const t=i/n,x=from[0]+(to[0]-from[0])*t,z=from[2]+(to[2]-from[2])*t,y=from[1]+(to[1]-from[1])*t-Math.sin(t*Math.PI)*.7,ang=Math.atan2(to[0]-from[0],to[2]-from[2]);b.cone(.13,.28,mat(cs[i%cs.length],{outline:false,side:T.DoubleSide}),x,y-.14,z,{rx:Math.PI,ry:ang,scale:[1,1,.15],cast:false},3);}
 }
-function mallard(){const g=new T.Group(),b=new Builder(g);b.sphere(.22,'#8a7f72',0,.2,0,{scale:[1.1,.8,1.5]});b.sphere(.19,'#d9d2c4',0,.17,.02,{scale:[1,.6,1.3]});b.sphere(.13,'#2f6e4a',0,.42,.24);b.add(new T.TorusGeometry(.085,.012,6,14),mat('#f3ead3',{outline:false}),0,.33,.22,{rx:Math.PI/2});b.box(.1,.04,.14,'#d9b23a',0,.4,.38);for(const a of [-1,1])b.sphere(.018,mat('#1f2a26',{outline:false}),a*.07,.46,.31,{cast:false});b.add(new T.TorusGeometry(.04,.013,6,12,Math.PI*1.5),mat('#2f3d36'),0,.32,-.3,{ry:Math.PI/2});b.box(.05,.03,.08,'#d9b23a',.06,.02,0);b.box(.05,.03,.08,'#d9b23a',-.06,.02,0);b.flush();return g;}
 
 export function buildParty(shared:Shared):Area{
  const a=buildQuad(shared,nightSetup),s=a.scene,b=new Builder(s);

@@ -6,6 +6,8 @@ import { Lab,lanes,type Band } from './lab';
 import { inSentence,AREAS,AVATAR,CLUES,CLUES2,CASE2_FLAGS,DECOR,FEATURES,FINDABLES,HOLLIS_LETTER,LEVEL_OF,NPCS,REVEAL,REVEAL2,ROOM_CELLS,featureCount,findable,nextHint,nextHint2,nextHint3,CASE3_PEOPLE,CREDITS,contributionText,canSeal,contributionCount,STUDENT_LETTERS,ZINE,FOUND_IN,capsuleNote,nextStep,wayTo,ACTS,ACT_IDS,PAINTS,type ActId,type AreaId,type NpcId } from './content';
 import { ACTIVITIES, HAND_ACTS, counter } from './acts';
 import { noteMixup,resetCafe } from './acts/cafe';
+import { STAGE } from './life';
+import { Speech,VOICES } from './voice';
 import { resetZine } from './acts/zine';
 import { resetBridge } from './acts/bridge';
 import type { Host } from './acts/host';
@@ -16,7 +18,7 @@ import { slotOf } from './areas4';
 import { KEEPS,HANDS,HAND_IDS,ORDERS,CAFE_PEOPLE,keepsakeInfo,type HandId } from './content';
 import { Sound } from './audio';
 
-const VERSION='v0.10';
+const VERSION='v0.11';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const esc=(t:string)=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College Town"></canvas>
@@ -37,6 +39,16 @@ let guideFirst=false;const firstTime=()=>{if(hadSave||(new URLSearchParams(locat
 const vel={x:0,z:0};let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
+// Voice and music levels are remembered in this browser only (like the first-visit guide), so the save format is unchanged.
+const AUDIO_KEY='college-town-audio';const level=(v:unknown,d:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d;
+const audioPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}') as Record<string,unknown>;return {music:level(v.music,60),voice:level(v.voice,70)};}catch{return {music:60,voice:70};}})();
+const saveAudio=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPrefs));}catch{}};
+// The line being spoken in a conversation: letters appear as the voice sounds; the full text is always in the page.
+const speech=new Speech();let speechStart=0,speechShown=-1,speechWho='',talkAim:{yaw:number;pitch:number;back:number}|null=null;
+function say(who:string,text:string){speech.start(text,VOICES[who]??VOICES.theo);speechWho=who;speechStart=performance.now();speechShown=-1;if(reduced())speech.shown=speech.length;paintLine();}
+function paintLine(){const el=document.getElementById('line');if(!el)return;const full=el.dataset.full??'',n=reduced()?speech.length:speech.shown;if(n===speechShown)return;speechShown=n;const chars=[...full];
+ el.querySelector('.said')!.textContent=chars.slice(0,n).join('');el.querySelector('.unsaid')!.textContent=chars.slice(n).join('');const skip=document.getElementById('say-skip') as HTMLButtonElement|null;if(skip)skip.disabled=speech.done;}
+function stopSpeech(){speech.finish();STAGE.speaking=false;paintLine();}
 const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const button=(label:string,id:string,primary=false,extra='')=>`<button id="${id}" class="${primary?'primary':''}" ${extra}>${label}</button>`;
 function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.ui();fn();});}
@@ -79,12 +91,18 @@ async function claimTab(){if(!('locks' in navigator))return;let again=false;try{
  await new Promise<void>(go=>showElsewhere(true,()=>{void takeOver().then(()=>{mode='title';panel.close();go();});}));}
 await claimTab();
 await progress.init();const hadSave=progress.status!=='New visit';applyState();progress.onChange();
-function resume(lock=false){if(busy||mode==='elsewhere')return;panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();}
+// Turn to face whoever you are talking with (aiming at their chest so their face and hands are in
+// view), and tell the scene who it is. Leaving the conversation puts your view back level.
+function beginTalk(id:string){STAGE.talking=id;if(talkAim)return;const who=world.area.npcs.find(n=>n.id===id);if(!who)return;const p=who.fig.root.position,dx=p.x-world.camera.position.x,dz=p.z-world.camera.position.z;
+ talkAim={yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(1.4-1.65,Math.max(.6,Math.hypot(dx,dz))),back:pitch};}
+function endTalk(){if(!STAGE.talking&&!talkAim)return;STAGE.talking='';STAGE.speaking=false;speech.finish();if(talkAim){pitch=talkAim.back;talkAim=null;}world.shift={x:0,y:0};}
+function resume(lock=false){if(busy||mode==='elsewhere')return;endTalk();panel.classList.remove('talk');panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();}
 const top=(right=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`)=>`<p class="eyebrow">COLLEGE TOWN <span>${right}</span></p>`;
 const BACK:Record<AreaId,string>={quad:'the quad',lab:'the lab',room:'your room',hill:'Library Hill',library:'the library',party:'the party',commons:'the Commons',apartment:'your apartment'};
 const back=(primary=true)=>button('Back to '+BACK[world.area.id],'resume',primary);
 
 function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mode==='play')checkpoint();input.stop();const was=mode;mode=next;document.body.dataset.mode=mode;if(was==='play')sound.open();
+ if(next!=='npc')endTalk();panel.classList.toggle('talk',next==='npc');
  const s=progress.state;
  if(next==='title'){const returning=hadSave||progress.revision||s.items.length||s.talked.length||s.player.area!=='quad';backdrop=true;world.enter('quad');document.body.dataset.area='quad';
   panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('How to play','guide-btn')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels and ten Campus Life activities. Your visit stays in this browser.</p>`;
@@ -103,14 +121,17 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
  if(next==='pause'){const names=s.items.map(id=>findable(id)?.name).filter(Boolean) as string[];
   panel.innerHTML=top()+`<h1 id="panel-title">Stay a while.</h1><div class="card">${portraitSVG(s.avatar,92)}<div><span class="eyebrow">CAMPUS CARD</span><strong>Visitor · Room 2B, Halvard Hall</strong><p class="fine">Change your look at the mirror in your room.</p></div></div><div class="inventory"><span>IN YOUR POCKET · ${found()} OF ${FINDABLES.length} FINDS</span><strong>${names.length?esc(names.join(' · ')):'Room for a little discovery.'}</strong><p>${s.displayed?`Your ${esc(findable(s.displayed)!.name.toLowerCase())} is on the discovery shelf.`:names.length?'Visit the discovery shelf in the quad to show something off.':'Look near the bench to the right of the statue.'}</p></div><div class="buttons">${button('Resume · drag to look','resume',true)}${button('Resume · mouse lock','lock')}${button('Journal','journal')}${button('How to play','guide')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}${button('Take the bus home','home')}</div>`;
   bind('resume',()=>resume());bind('lock',()=>resume(true));bind('journal',()=>open('journal'));bind('guide',()=>open('guide'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));bind('home',()=>open('title'));}
- if(next==='npc'){const id=(arg??talk?.npc) as NpcId,n=npcFor(id,world.area.id);if(!talk||talk.npc!==id){const first=!s.talked.includes(id);commit(x=>met(x,id));talk={npc:id,line:n.greet(progress.state,first),asked:new Set(),declined:false};}
+ if(next==='npc'){const id=(arg??talk?.npc) as NpcId,n=npcFor(id,world.area.id);beginTalk(id);if(!talk||talk.npc!==id){const first=!s.talked.includes(id);commit(x=>met(x,id));talk={npc:id,line:n.greet(progress.state,first),asked:new Set(),declined:false};}
   const topics=available(n,progress.state);
-  panel.innerHTML=top(n.role.toUpperCase())+`<h1 id="panel-title">${n.name}</h1><blockquote id="line" tabindex="-1" aria-live="polite">${esc(talk.line)}</blockquote>${talk.declined?`<p class="fine">${n.name.split(' ')[0]} kept that one private. That’s okay. Plenty of other things to talk about.</p>`:''}<div class="topics">${topics.map(t=>`<button data-topic="${t.id}" class="topic${t.caseTopic?' case':''}${talk!.asked.has(t.id)?' asked':''}">${t.caseTopic?'<i>CASE</i> ':''}${esc(t.ask)}</button>`).join('')}</div>${trayHTML(id)}<div class="buttons">${id==='ines'&&progress.state.case2.includes('solved')?button('Read Hollis’s letter','letter-btn',true):''}${back(!(id==='ines'&&progress.state.case2.includes('solved')))}</div>`;
-  panel.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach(b=>b.addEventListener('click',()=>{const t=n.topics.find(x=>x.id===b.dataset.topic)!;sound.ui();if(t.effect){const snap=()=>JSON.stringify([progress.state.case,progress.state.case2,progress.state.case3,progress.state.room.printHung]);const before=snap();commit(t.effect);if(t.notice&&before!==snap()){note(t.notice,6500);if(t.id==='fix'||(t.id==='open'&&id==='ines'))sound.success();else sound.pickup();}}talk!.line=t.reply(progress.state);talk!.asked.add(t.id);talk!.declined=!!t.personal;open('npc');requestAnimationFrame(()=>$('line')?.focus());}));bind('letter-btn',()=>open('letter'));bind('resume',()=>resume());
+  // A conversation docks low so you can see who is talking. The whole line is in the page from the
+  // start (for screen readers and as the caption); letters fade in as the voice sounds.
+  panel.innerHTML=`<div class="talk-body"><div class="talk-head"><h1 id="panel-title">${n.name}</h1><span>${esc(n.role)}</span></div><p class="sr-only" aria-live="polite">${esc(talk.line)}</p><blockquote id="line" aria-hidden="true" data-full="${esc(talk.line)}" title="Tap to show the whole line"><span class="said"></span><span class="unsaid">${esc(talk.line)}</span></blockquote><div class="say-tools">${button('Skip ▸▸','say-skip')}${button('↻ Say it again','say-again')}</div>${talk.declined?`<p class="fine">${n.name.split(' ')[0]} kept that one private. That’s okay. Plenty of other things to talk about.</p>`:''}<div class="topics">${topics.map(t=>`<button data-topic="${t.id}" class="topic${t.caseTopic?' case':''}${talk!.asked.has(t.id)?' asked':''}">${t.caseTopic?'<i>CASE</i> ':''}${esc(t.ask)}</button>`).join('')}</div>${trayHTML(id)}<div class="buttons">${id==='ines'&&progress.state.case2.includes('solved')?button('Read Hollis’s letter','letter-btn',true):''}${back(!(id==='ines'&&progress.state.case2.includes('solved')))}</div></div>`;
+  say(id,talk.line);$('line').addEventListener('click',stopSpeech);$('say-skip').addEventListener('click',()=>{stopSpeech();$('say-again').focus();});$('say-again').addEventListener('click',()=>say(id,talk!.line));
+  panel.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach(b=>b.addEventListener('click',()=>{const t=n.topics.find(x=>x.id===b.dataset.topic)!;sound.ui();if(t.effect){const snap=()=>JSON.stringify([progress.state.case,progress.state.case2,progress.state.case3,progress.state.room.printHung]);const before=snap();commit(t.effect);if(t.notice&&before!==snap()){note(t.notice,6500);if(t.id==='fix'||(t.id==='open'&&id==='ines'))sound.success();else sound.pickup();}}talk!.line=t.reply(progress.state);talk!.asked.add(t.id);talk!.declined=!!t.personal;open('npc');panel.querySelector<HTMLElement>(`[data-topic="${t.id}"]`)?.focus();}));bind('letter-btn',()=>open('letter'));bind('resume',()=>resume());
   panel.querySelectorAll<HTMLButtonElement>('[data-serve]').forEach(b=>b.addEventListener('click',()=>{const o=ORDERS.find(x=>x.id===b.dataset.serve)!;const ok=serve(progress.state,id,o.id).ok;
    if(ok){commit(x=>serve(x,id,o.id).s);sound.pickup();talk!.line=o.thanks;if(!progress.state.cafe.tray.length)note('That’s the last one! Head back to Dev at the Beanery window.',6000);}
    else{noteMixup();sound.ui();talk!.line=`“That one’s not mine, I’m afraid. The card says: ${o.card} Check the others?”`;}
-   open('npc');requestAnimationFrame(()=>$('line')?.focus());}));}
+   open('npc');(panel.querySelector<HTMLElement>('[data-serve]')??$('resume')).focus();}));}
  if(next==='statue'){const c=s.case,started=c.includes('started');
   panel.innerHTML=top('THE OLD QUAD')+`<h1 id="panel-title">Prof. Hollis &amp; a very serious bird</h1><p class="subtitle">Founder of the Make Lab. The plaque says: “Notice first.”</p>${!c.includes('sample')?'<div class="paper">Someone has taped a doodled paper label to the plinth, in purple: <b>“HOLLIS’S GOOSE (honk!)”</b></div>':'<p>The doodled label is gone. Rosa took it down, per posting rules.</p>'}
   ${started?`<p class="fine">Look closely. Each detail is a clue, not proof. Sculptors take liberties.</p><div class="topics">${FEATURES.map(f=>`<button data-feature="${f}" class="topic${c.includes(f)?' asked':''}">${{bill:'Look at the bill',neck:'Look at the neck',tail:'Look at the tail',size:'Compare its size'}[f]}</button>`).join('')}</div><div id="clue" role="status" class="clue">${esc(statueLine)}</div>`:''}
@@ -178,7 +199,8 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
  if(next==='planner')renderPlanner(arg);
  if(next==='act')renderAct(arg??'');
  if(next==='mirror')renderMirror();
- if(next==='settings'){const st=s.settings;panel.innerHTML=top()+`<h1 id="panel-title">Make yourself comfortable.</h1><div class="settings"><label>Field of view <output>${st.fov}°</output><input id="fov" type="range" min="45" max="95" value="${st.fov}"></label><label>Look sensitivity <output>${st.sensitivity.toFixed(2)}</output><input id="sensitivity" type="range" min="0.25" max="2.5" step="0.05" value="${st.sensitivity}"></label><label>Text size <output>${st.textSize}%</output><input id="textSize" type="range" min="85" max="150" value="${st.textSize}"></label><label>Sound volume <output>${st.volume}%</output><input id="volume" type="range" min="0" max="100" step="5" value="${st.volume}"></label>${[['invertY','Invert vertical look'],['snapTurn','Snap turning (Q / R or swipe)'],['reducedMotion','Reduced motion · no falling leaves, instant fades and lab results']].map(([id,label])=>`<label class="check"><input id="${id}" type="checkbox" ${st[id as keyof typeof st]?'checked':''}>${label}</label>`).join('')}</div><div class="controls"><p><b>Desktop:</b> WASD to walk, drag to look, E to interact, J for your journal. Arrow keys look; Q/R turn 30°. Escape pauses. Mouse lock is optional in the menu.</p><p><b>Touch:</b> left stick to walk, drag the scene to look, then use the action button. Landscape gives you more room.</p><p>Head bob is off. All dialogue is written. Sounds are gentle and made in the browser; set volume to 0 for silence.</p></div><div class="buttons">${was==='title'?button('Back','back-title',true):back()}</div>`;
+ if(next==='settings'){const st=s.settings;panel.innerHTML=top()+`<h1 id="panel-title">Make yourself comfortable.</h1><div class="settings"><label>Field of view <output>${st.fov}°</output><input id="fov" type="range" min="45" max="95" value="${st.fov}"></label><label>Look sensitivity <output>${st.sensitivity.toFixed(2)}</output><input id="sensitivity" type="range" min="0.25" max="2.5" step="0.05" value="${st.sensitivity}"></label><label>Text size <output>${st.textSize}%</output><input id="textSize" type="range" min="85" max="150" value="${st.textSize}"></label><label>Sound volume <output>${st.volume}%</output><input id="volume" type="range" min="0" max="100" step="5" value="${st.volume}"></label><label>Music <output>${audioPrefs.music}%</output><input id="music-level" type="range" min="0" max="100" step="5" value="${audioPrefs.music}"></label><label>Voices <output>${audioPrefs.voice}%</output><input id="voice-level" type="range" min="0" max="100" step="5" value="${audioPrefs.voice}"></label>${[['invertY','Invert vertical look'],['snapTurn','Snap turning (Q / R or swipe)'],['reducedMotion','Reduced motion · no falling leaves, instant fades and lab results']].map(([id,label])=>`<label class="check"><input id="${id}" type="checkbox" ${st[id as keyof typeof st]?'checked':''}>${label}</label>`).join('')}</div><div class="controls"><p><b>Desktop:</b> WASD to walk, drag to look, E to interact, J for your journal. Arrow keys look; Q/R turn 30°. Escape pauses. Mouse lock is optional in the menu.</p><p><b>Touch:</b> left stick to walk, drag the scene to look, then use the action button. Landscape gives you more room.</p><p>Head bob is off. Every line of dialogue is written out; the neighbors’ voices are musical sounds, not words, and you can skip or replay any line. Music, voices and sounds are made in the browser. Set a volume to 0 to turn it off; Music and Voices are remembered on this device.</p></div><div class="buttons">${was==='title'?button('Back','back-title',true):back()}</div>`;
+  for(const [id,key] of [['music-level','music'],['voice-level','voice']] as const)$<HTMLInputElement>(id).addEventListener('input',e=>{const el=e.target as HTMLInputElement;audioPrefs[key]=level(Number(el.value),audioPrefs[key]);el.parentElement!.querySelector('output')!.textContent=audioPrefs[key]+'%';sound.setMusic(audioPrefs.music/100);sound.setVoice(audioPrefs.voice/100);saveAudio();if(key==='voice'&&el.matches(':active')===false)sound.blip({t:0,freq:220,to:209,formant:820,dur:.09,gain:1},'triangle',3000);});
   for(const id of ['fov','sensitivity','textSize','volume','invertY','snapTurn','reducedMotion']){$<HTMLInputElement>(id).addEventListener('input',e=>{const el=e.target as HTMLInputElement;const value=el.type==='checkbox'?el.checked:Number(el.value);progress.update(x=>({...x,settings:{...x.settings,[id]:value}}));if(el.type==='range')el.parentElement!.querySelector('output')!.textContent=String(value)+(id==='fov'?'°':id==='textSize'||id==='volume'?'%':'');world.camera.fov=progress.state.settings.fov;world.camera.updateProjectionMatrix();document.documentElement.style.setProperty('--text-scale',String(progress.state.settings.textSize/100));sound.setVolume(progress.state.settings.volume/100);void progress.save();});}
   bind('resume',()=>resume());bind('back-title',()=>open('title'));}
  if(next==='backup'){panel.innerHTML=top()+`<h1 id="panel-title">Keep your discoveries.</h1><p>Your town is saved in this browser. Browsers can clear saved data, so keep a backup. Backups from v0.1 still work.</p><div class="buttons">${button('Download backup','export',true)}</div><label class="file-label">Choose a backup to preview<input id="import" type="file" accept="application/json,.json"></label><div id="import-preview" role="status"></div><div class="buttons">${was==='title'?button('Back','back-title'):back(false)}</div>`;bind('export',download);bind('resume',()=>resume());bind('back-title',()=>open('title'));
@@ -304,13 +326,15 @@ function interact(chosen?:Target|null){if(!input.active||travelling)return;const
  else if(id==='bus')open('bus');
  else if(['shelf','board','planner','mirror','collection','kiosk','microfilm','sundial','stone','telescope','fountain','exhibit','stage','photo','certificate'].includes(id))open(id);
  else open('flavor',id);}
-world.onBurst=()=>{if(mode==='play')sound.pop();};
+world.onBurst=()=>{STAGE.cheer++;if(mode==='play')sound.pop();};
+STAGE.onQuack=()=>{if(mode==='play')sound.quack();};STAGE.onMallard=()=>{if(mode==='play')note('The campus mallard regards you with the patience of a tenured professor.',6000);};
+sound.setMusic(audioPrefs.music/100);sound.setVoice(audioPrefs.voice/100);
 input.onPause=()=>open('pause');input.onInteract=()=>interact();input.onTap=(x,y)=>{const t=world.pickAt(x,y);if(t)interact(t);};input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');
 bind('tray-btn',()=>{if(mode==='play')open('act','cafe');});bind('pause',()=>open('pause'));bind('journal-btn',()=>open('journal'));bind('action',()=>interact());bind('quick-backup',download);bind('retry',()=>{if(progress.protectedSave)note('Stored data was left untouched. Use a valid backup in the restore menu, or keep a backup of this temporary visit.');else void progress.save();});
 panel.addEventListener('cancel',e=>{e.preventDefault();if(busy||mode==='title'||mode==='elsewhere')return;if(backdrop)open('title');else open('pause');});
 panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFrame(()=>{if(!panel.open&&mode!=='play')open(backdrop?'title':'pause');});});window.addEventListener('resize',()=>world.resize());
 // Save where you are the moment the page is hidden or closed (phones may end a background tab without warning).
-document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();sound.suspend();}else if(mode==='play')sound.start();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();sound.suspend();}else if(mode==='play')sound.start();else sound.wake();});
 addEventListener('pagehide',()=>checkpoint());
 function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
@@ -329,6 +353,15 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);
  const tape=mode==='play'&&world.area.id==='hill'&&progress.state.case2.includes('feet'),tapeText=tape?`📏 ${Math.hypot(world.camera.position.x,world.camera.position.z+2).toFixed(1)} m from the sundial`:'';if($('measure').textContent!==tapeText){$('measure').textContent=tapeText;$('measure').hidden=!tape;}
+ // A conversation: face the speaker, let the line appear as the voice sounds, and keep them in view
+ // beside the docked panel.
+ if(mode==='npc'){
+  if(talkAim){const k=reduced()?1:1-Math.exp(-dt*7);yaw=wrap(yaw+Math.atan2(Math.sin(talkAim.yaw-yaw),Math.cos(talkAim.yaw-yaw))*k);pitch+=(talkAim.pitch-pitch)*k;}
+  if(!speech.done){const v=VOICES[speechWho]??VOICES.theo;if(speech.tick((now-speechStart)/1000,(b,d)=>sound.blip(b,v.wave,v.soft,d)))STAGE.mouth=1;paintLine();}
+  STAGE.speaking=speech.speaking;
+  const r=panel.getBoundingClientRect(),side=r.height>innerHeight*.9&&r.width<innerWidth*.9;world.shift=side?{x:r.width/innerWidth/2,y:0}:{x:0,y:Math.min(.32,r.height/innerHeight/2)};
+ }
+ STAGE.mouth=Math.max(0,STAGE.mouth-dt*7);world.easeShift(dt,reduced());
  if(backdrop){const a=reduced()?.5:Math.sin(clock*.05)*.95;world.camera.position.set(Math.sin(a)*13.5+.5,4.2,Math.cos(a)*13.5-1);world.camera.lookAt(.5,2.2,-1.5);}
  else world.camera.rotation.set(pitch,yaw,0);
  world.update(dt,clock,reduced());
