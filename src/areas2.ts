@@ -98,6 +98,7 @@ export function buildHill(shared:Shared):Area{
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
  a.sync=()=>{let changed=false;for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}return changed;};
  const walkers=addWalkers(a,[3,4],[[0,-4.2],[-9,8],[9.5,7.2],[0,10.4],[12.4,-2.6],[-4,-2.8],[-12,-1],[5,9]]);
+ a.walkers=walkers;
  a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);for(const w of walkers)w.update(a,cam,dt,t,reduced,walkers);for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;}
   if(reduced)return;{const f=Math.sin(t*13)*Math.sin(t*2.1)>.82?.25:1;fussy.glow.material.opacity=f;(fussy.pool.material as T.MeshBasicMaterial).opacity=f;}waterTex.offset.set(Math.sin(t*.3)*.05,t*.03);spout.scale.y=1+Math.sin(t*6)*.04;
   for(let i=0;i<flyCount;i++){const h=home[i],q=t*(2.4+h[3]*.3)+h[3];flyPos[i*3]=h[0]+Math.cos(q)*h[4];flyPos[i*3+1]=h[1]+Math.sin(q*2.3)*.18;flyPos[i*3+2]=h[2]+Math.sin(q)*h[4];}flyGeo.attributes.position.needsUpdate=true;};

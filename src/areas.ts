@@ -12,7 +12,7 @@ export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small
 export interface Area {
  id:AreaId;scene:T.Scene;bounds:[number,number,number,number];obstacles:Rect[];circles:[number,number,number][];targets:Target[];
  spawns:Record<string,[number,number,number]>;surface:'stone'|'wood';npcs:Npc[];
- update(dt:number,t:number,cam:T.Camera,reduced:boolean):void;sync(s:Save):boolean;onBurst?:()=>void;
+ update(dt:number,t:number,cam:T.Camera,reduced:boolean):void;sync(s:Save):boolean;onBurst?:()=>void;walkers?:Walker[];
 }
 export interface Shared {owned:Set<string>;flags:Set<string>}
 export const V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -176,6 +176,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
  for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);}
  // v0.11: students on the paths and the campus mallard, by day.
  const walkers=night?[]:[...addWalkers(a,[0,1,2],[[-8,-5.4],[8.4,-5.4],[.4,-5.4],[-12,-1.2],[11.5,.2],[9,11.4],[-6,12],[0,8],[12,7.2],[-12,4.2]]),addMallard(a,[[.5,3.2],[-2.5,4.6],[3.5,4.6],[-7,9.6],[5,10],[-10,7.2],[2,-4.4]])];
+ a.walkers=walkers;
  let shelfKey='?';
  a.sync=(save)=>{let changed=campusSync(save);
   for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}

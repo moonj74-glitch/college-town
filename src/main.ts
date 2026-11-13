@@ -41,7 +41,7 @@ let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,jo
 const panel=$<HTMLDialogElement>('panel');
 // Voice and music levels are remembered in this browser only (like the first-visit guide), so the save format is unchanged.
 const AUDIO_KEY='college-town-audio';const level=(v:unknown,d:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d;
-const audioPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}') as Record<string,unknown>;return {music:level(v.music,60),voice:level(v.voice,70)};}catch{return {music:60,voice:70};}})();
+const audioPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}') as Record<string,unknown>;return {music:level(v.music,70),voice:level(v.voice,80)};}catch{return {music:70,voice:80};}})();
 const saveAudio=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPrefs));}catch{}};
 // The line being spoken in a conversation: letters appear as the voice sounds; the full text is always in the page.
 const speech=new Speech();let speechStart=0,speechShown=-1,speechWho='',talkAim:{yaw:number;pitch:number;back:number}|null=null;
@@ -50,6 +50,7 @@ function paintLine(){const el=document.getElementById('line');if(!el)return;cons
  el.querySelector('.said')!.textContent=chars.slice(0,n).join('');el.querySelector('.unsaid')!.textContent=chars.slice(n).join('');const skip=document.getElementById('say-skip') as HTMLButtonElement|null;if(skip)skip.disabled=speech.done;}
 function stopSpeech(){speech.finish();STAGE.speaking=false;paintLine();}
 const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchy=matchMedia('(pointer:coarse)').matches;
 const button=(label:string,id:string,primary=false,extra='')=>`<button id="${id}" class="${primary?'primary':''}" ${extra}>${label}</button>`;
 function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.ui();fn();});}
 function note(t:string,ms=4500){$('notice').textContent=t;noticeUntil=performance.now()+ms;}
@@ -95,7 +96,7 @@ await progress.init();const hadSave=progress.status!=='New visit';applyState();p
 // view), and tell the scene who it is. Leaving the conversation puts your view back level.
 function beginTalk(id:string){STAGE.talking=id;if(talkAim)return;const who=world.area.npcs.find(n=>n.id===id);if(!who)return;const p=who.fig.root.position,dx=p.x-world.camera.position.x,dz=p.z-world.camera.position.z;
  talkAim={yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(1.4-1.65,Math.max(.6,Math.hypot(dx,dz))),back:pitch};}
-function endTalk(){if(!STAGE.talking&&!talkAim)return;STAGE.talking='';STAGE.speaking=false;speech.finish();if(talkAim){pitch=talkAim.back;talkAim=null;}world.shift={x:0,y:0};}
+function endTalk(){if(!STAGE.talking&&!talkAim)return;STAGE.talking='';STAGE.speaking=false;speech.finish();sound.duck(false);if(talkAim){pitch=talkAim.back;talkAim=null;}world.shift={x:0,y:0};}
 function resume(lock=false){if(busy||mode==='elsewhere')return;endTalk();panel.classList.remove('talk');panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();}
 const top=(right=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`)=>`<p class="eyebrow">COLLEGE TOWN <span>${right}</span></p>`;
 const BACK:Record<AreaId,string>={quad:'the quad',lab:'the lab',room:'your room',hill:'Library Hill',library:'the library',party:'the party',commons:'the Commons',apartment:'your apartment'};
@@ -105,14 +106,14 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
  if(next!=='npc')endTalk();panel.classList.toggle('talk',next==='npc');
  const s=progress.state;
  if(next==='title'){const returning=hadSave||progress.revision||s.items.length||s.talked.length||s.player.area!=='quad';backdrop=true;world.enter('quad');document.body.dataset.area='quad';
-  panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('How to play','guide-btn')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels and ten Campus Life activities. Your visit stays in this browser.</p>`;
+  panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('How to play','guide-btn')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels, ten Campus Life activities and three hands-on ones. Your visit stays in this browser.</p>`;
   bind('enter',()=>{if(firstTime()){guideFirst=true;open('guide');}else resume(false);});bind('guide-btn',()=>open('guide'));bind('settings',()=>open('settings'));bind('backup',()=>open('backup'));}
  if(next==='guide'){const first=guideFirst;guideFirst=false;if(first)markGuided();
   panel.innerHTML=top('HOW TO PLAY')+`<h1 id="panel-title">${first?'Welcome to College Town.':'How to play'}</h1><p class="intro">There’s nothing to pass and nowhere you have to be. Wander, notice things, and follow whatever looks interesting.</p>
   <div class="guide"><div><h3>Getting around</h3><p><b>Computer:</b> W A S D to walk, drag (or arrow keys) to look, E or a click to use what you’re facing, J for your journal, Escape for the menu.</p><p><b>Phone or tablet:</b> the stick on the left walks (or put your thumb anywhere in the lower left), drag the scene to look, and tap something nearby, or the action button, to use it. Landscape gives you more room.</p></div>
   <div><h3>Three levels</h3><p>The Old Quad on an autumn afternoon, Library Hill at dusk, and Centennial Night. Wait at the Night Bus stop to ride between them, any time. Doors lead inside.</p></div>
-  <div><h3>Stories and keepsakes</h3><p>Each level has an optional mystery and six keepsakes to find (two of them rare). Talk to people; they notice things too. The journal’s <b>Where next</b> tab always says what’s open and how to get there.</p></div>
-  <div><h3>Campus Life</h3><p>Ten activities around campus: the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room. Each earns a badge and a decoration for Room 2B.</p></div>
+  <div><h3>Stories and keepsakes</h3><p>Each level has an optional mystery and six keepsakes to find (two of them rare). Talk to people; they notice things too. Neighbors speak in musical voices while their words appear: tap the line to skip ahead, or have them say it again. The journal’s <b>Where next</b> tab always says what’s open and how to get there.</p></div>
+  <div><h3>Things to do</h3><p>Ten Campus Life activities (the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room), each with a badge and a decoration for Room 2B. Plus three hands-on ones: Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round, each with a keepsake.</p></div>
   <div><h3>Your room</h3><p>Room 2B in Halvard Hall is yours: arrange furniture, show off keepsakes, repaint the wall, and change your look at the mirror.</p></div>
   <div><h3>Saving</h3><p>Your visit saves itself in this browser. Browsers can clear saved data, so download a backup from the menu now and then. Play in one tab at a time.</p></div></div>
   <div class="buttons">${first?button('Let’s go','start-play',true):back()}${button('Controls & comfort','settings')}</div>`;
@@ -327,7 +328,7 @@ function interact(chosen?:Target|null){if(!input.active||travelling)return;const
  else if(['shelf','board','planner','mirror','collection','kiosk','microfilm','sundial','stone','telescope','fountain','exhibit','stage','photo','certificate'].includes(id))open(id);
  else open('flavor',id);}
 world.onBurst=()=>{STAGE.cheer++;if(mode==='play')sound.pop();};
-STAGE.onQuack=()=>{if(mode==='play')sound.quack();};STAGE.onMallard=()=>{if(mode==='play')note('The campus mallard regards you with the patience of a tenured professor.',6000);};
+STAGE.onQuack=()=>{if(mode==='play')sound.quack();};STAGE.onMallard=()=>{if(mode==='play'&&performance.now()>noticeUntil)note('The campus mallard regards you with the patience of a tenured professor.',6000);};
 sound.setMusic(audioPrefs.music/100);sound.setVoice(audioPrefs.voice/100);
 input.onPause=()=>open('pause');input.onInteract=()=>interact();input.onTap=(x,y)=>{const t=world.pickAt(x,y);if(t)interact(t);};input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');
 bind('tray-btn',()=>{if(mode==='play')open('act','cafe');});bind('pause',()=>open('pause'));bind('journal-btn',()=>open('journal'));bind('action',()=>interact());bind('quick-backup',download);bind('retry',()=>{if(progress.protectedSave)note('Stored data was left untouched. Use a valid backup in the restore menu, or keep a backup of this temporary visit.');else void progress.save();});
@@ -349,7 +350,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
  const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(len<.01&&Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
  const cp=world.camera.position,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
- world.camera.rotation.set(pitch,yaw,0);const target=world.pick();$('prompt').hidden=!target;$('prompt').textContent=target?`E  ·  ${target.label}`:'';$('action').hidden=!target;$('action').textContent=target?target.label:'';saveClock+=dt;if(saveClock>1){saveClock=0;checkpoint();}
+ world.camera.rotation.set(pitch,yaw,0);const target=world.pick();$('prompt').hidden=!target;$('prompt').textContent=target?(touchy?target.label:`E  ·  ${target.label}`):'';$('action').hidden=!target;$('action').textContent=target?target.label:'';saveClock+=dt;if(saveClock>1){saveClock=0;checkpoint();}
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);
  const tape=mode==='play'&&world.area.id==='hill'&&progress.state.case2.includes('feet'),tapeText=tape?`📏 ${Math.hypot(world.camera.position.x,world.camera.position.z+2).toFixed(1)} m from the sundial`:'';if($('measure').textContent!==tapeText){$('measure').textContent=tapeText;$('measure').hidden=!tape;}
@@ -358,7 +359,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  if(mode==='npc'){
   if(talkAim){const k=reduced()?1:1-Math.exp(-dt*7);yaw=wrap(yaw+Math.atan2(Math.sin(talkAim.yaw-yaw),Math.cos(talkAim.yaw-yaw))*k);pitch+=(talkAim.pitch-pitch)*k;}
   if(!speech.done){const v=VOICES[speechWho]??VOICES.theo;if(speech.tick((now-speechStart)/1000,(b,d)=>sound.blip(b,v.wave,v.soft,d)))STAGE.mouth=1;paintLine();}
-  STAGE.speaking=speech.speaking;
+  STAGE.speaking=speech.speaking;sound.duck(!speech.done);
   const r=panel.getBoundingClientRect(),side=r.height>innerHeight*.9&&r.width<innerWidth*.9;world.shift=side?{x:r.width/innerWidth/2,y:0}:{x:0,y:Math.min(.32,r.height/innerHeight/2)};
  }
  STAGE.mouth=Math.max(0,STAGE.mouth-dt*7);world.easeShift(dt,reduced());

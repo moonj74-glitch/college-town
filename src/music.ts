@@ -24,10 +24,10 @@ export const BARS=32,BEATS=BARS*4;
 interface Style {bpm:number;key:number;lead:Inst;leadGain:number;octave:number;staccato?:number;sparse?:boolean;comp:'arp'|'stabs'|'pad'|'bossa'|'oompah';compGain:number;bass:number}
 export const STYLES:Record<Tune,Style>={
  quad:{bpm:84,key:5,lead:'pluck',leadGain:.5,octave:0,comp:'arp',compGain:.15,bass:.3},
- lab:{bpm:100,key:7,lead:'pluck',leadGain:.46,octave:0,staccato:.5,comp:'stabs',compGain:.09,bass:.26},
- home:{bpm:70,key:3,lead:'ep',leadGain:.4,octave:0,comp:'pad',compGain:.085,bass:.2},
- commons:{bpm:92,key:-3,lead:'pluck',leadGain:.44,octave:12,comp:'bossa',compGain:.1,bass:.27},
- hill:{bpm:66,key:2,lead:'bell',leadGain:.3,octave:12,comp:'pad',compGain:.1,bass:.16},
+ lab:{bpm:100,key:7,lead:'pluck',leadGain:.54,octave:0,staccato:.5,comp:'stabs',compGain:.105,bass:.3},
+ home:{bpm:70,key:3,lead:'ep',leadGain:.34,octave:0,comp:'pad',compGain:.06,bass:.17},
+ commons:{bpm:92,key:-3,lead:'pluck',leadGain:.5,octave:12,comp:'bossa',compGain:.11,bass:.3},
+ hill:{bpm:66,key:2,lead:'bell',leadGain:.27,octave:12,comp:'pad',compGain:.072,bass:.14},
  library:{bpm:58,key:1,lead:'ep',leadGain:.22,octave:0,sparse:true,comp:'pad',compGain:.055,bass:0},
  party:{bpm:120,key:7,lead:'reed',leadGain:.2,octave:0,comp:'oompah',compGain:.1,bass:.3},
 };

@@ -12,12 +12,12 @@ export interface VoiceProfile {
 }
 // Six distinct voices: pitch, speed, colour and wander all differ.
 export const VOICES:Record<string,VoiceProfile>={
- gus:{base:110,wave:'sawtooth',rate:26,span:4,formant:.82,soft:1300,gain:.5},   // low, warm, unhurried
- theo:{base:220,wave:'triangle',rate:34,span:7,formant:1.12,soft:3200,gain:1},  // bright, quick, bouncy
- rosa:{base:185,wave:'sawtooth',rate:30,span:3,formant:1,soft:1700,gain:.46},   // steady, practical
- ines:{base:156,wave:'triangle',rate:25,span:5,formant:.9,soft:2200,gain:1},    // soft, measured
- sam:{base:262,wave:'square',rate:35,span:6,formant:1.22,soft:2400,gain:.34},   // light, eager
- dev:{base:131,wave:'triangle',rate:28,span:6,formant:.94,soft:2600,gain:1.05}, // relaxed, sing-song
+ gus:{base:110,wave:'sawtooth',rate:26,span:4,formant:.82,soft:1300,gain:1.95},  // low, warm, unhurried
+ theo:{base:208,wave:'triangle',rate:34,span:7,formant:1.12,soft:3200,gain:1.15},// bright, quick, bouncy
+ rosa:{base:196,wave:'sawtooth',rate:30,span:3,formant:1,soft:1700,gain:1.7},    // steady, practical
+ ines:{base:147,wave:'triangle',rate:25,span:5,formant:.9,soft:2200,gain:1.8},   // soft, measured
+ sam:{base:294,wave:'square',rate:35,span:5,formant:1.22,soft:2400,gain:.8},     // light, eager
+ dev:{base:131,wave:'triangle',rate:28,span:6,formant:.94,soft:2600,gain:1.8},   // relaxed, sing-song
 };
 export interface Blip {t:number;freq:number;to:number;formant:number;dur:number;gain:number}
 export interface Plan {times:number[];blips:Blip[];total:number}
