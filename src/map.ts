@@ -24,12 +24,12 @@ const ORDER:PinKind[]=['way','person','do','place'];
 // Where something is from where you stand and face: “9 m, ahead to the left”.
 export function bearing(dx:number,dz:number,yaw:number){const dist=Math.hypot(dx,dz);if(dist<1.5)return {dist,dir:'right here'};
  const s=Math.sin(yaw),c=Math.cos(yaw),ahead=-dx*s-dz*c,side=dx*c-dz*s,a=Math.atan2(side,ahead)*180/Math.PI,m=Math.abs(a),hand=a>0?'right':'left';
- const dir=m<25?'straight ahead':m<65?`ahead to the ${hand}`:m<115?`to your ${hand}`:m<155?`behind you to the ${hand}`:'behind you';return {dist,dir};}
+ const dir=m<14?'straight ahead':m<65?`ahead to the ${hand}`:m<115?`to your ${hand}`:m<155?`behind you to the ${hand}`:'behind you';return {dist,dir};}
 
 function describe(t:MapTarget,s:Save):{kind:PinKind;name:string;note:string}|null{const id=t.id;
  if(id.startsWith('door:')){const to=id.slice(5) as AreaId;return {kind:'way',name:PLACE_NAME[to]??t.label,note:to==='apartment'?'Across the street':'Door'};}
  if(id==='bus')return {kind:'way',name:'Night Bus stop',note:'Rides to the other levels'};
- if(id.startsWith('npc:')){const who=id.slice(4) as NpcId,r=ROLES[who];if(!r)return null;return s.talked.includes(who)?{kind:'person',name:r.name,note:r.role}:{kind:'person',name:'Someone you haven’t met',note:r.where.replace(/\.$/,'')};}
+ if(id.startsWith('npc:')){const who=id.slice(4) as NpcId,r=ROLES[who];if(!r)return null;return s.talked.includes(who)?{kind:'person',name:r.name,note:r.role}:{kind:'person',name:'Not met yet',note:r.where.replace(/\.$/,'')};}
  if(id.startsWith('act:')){const key=id.slice(4);
   if((ACT_IDS as readonly string[]).includes(key)){const d=ACTS[key as ActId],a=s.acts[key as ActId];return {kind:'do',name:d.name,note:a.done?`Badge earned: ${d.badge}`:a.plays?'Tried, no badge yet':'Not tried yet'};}
   if((HAND_IDS as readonly string[]).includes(key)){const d=HANDS[key as HandId];return {kind:'do',name:d.name,note:s.keeps.includes(d.keep)?'Keepsake earned':'Not tried yet'};}

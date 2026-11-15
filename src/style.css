@@ -128,6 +128,6 @@ dialog.talk .buttons{margin-top:8px}
 .legend em.way{background:#b8782c}.legend em.person{background:#2c6a59}.legend em.do{background:#6f5a9c}
 .legend span{grid-column:2;font-size:.8rem;line-height:1.4;color:#5f6f63}
 .map-town{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:6px 16px;align-items:start}
-.map-town .where-next{margin:0}
+.map-town .where-next{margin:0}.map-town .where-next i{white-space:nowrap}
 .town{display:block;width:100%;max-width:360px;margin:0 auto}
 @media(max-width:700px){.map-town{grid-template-columns:1fr}}

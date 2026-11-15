@@ -30,12 +30,12 @@ describe('the plan of a place',()=>{
   const ways=p.pins.filter(q=>q.kind==='way').map(q=>q.name);expect(ways).toEqual(expect.arrayContaining(['The Make Lab','Room 2B, Halvard Hall','The Student Commons','Apartment 3B, Maple Street','Night Bus stop']));
   expect(p.pins.filter(q=>q.kind==='do').map(q=>q.name)).toEqual(expect.arrayContaining(['Oddities Trail','Campus Ecology','Theo’s Mini Zine','Dev’s Beanery Round']));});
  it('keeps strangers anonymous until you have met them, and shows what you have earned',()=>{
-  let s:Save=fresh();let people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name)).toEqual(['Someone you haven’t met','Someone you haven’t met']);expect(people[0].note).not.toMatch(/Theo|Rosa/);
-  s=met(s,'theo');people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name).sort()).toEqual(['Someone you haven’t met','Theo Park']);
+  let s:Save=fresh();let people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name)).toEqual(['Not met yet','Not met yet']);expect(people.map(q=>q.note).sort()).toEqual(['Someone at the art club table','Someone fixing a lamp']);
+  s=met(s,'theo');people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name).sort()).toEqual(['Not met yet','Theo Park']);
   const eco=(x:Save)=>plan(area('quad'),x,you).pins.find(q=>q.name==='Campus Ecology')!.note;expect(eco(s)).toBe('Not tried yet');
   s={...s,acts:{...s.acts,ecology:{plays:1,best:80,done:true,flags:[]}},keeps:['framed-zine']};expect(eco(s)).toBe('Badge earned: Field Notes');expect(plan(area('quad'),s,you).pins.find(q=>q.name==='Theo’s Mini Zine')!.note).toBe('Keepsake earned');});
  it('says how far and which way each thing is, and closed doors at the party say so',()=>{
-  const p=plan(area('quad'),fresh(),you),lab=p.pins.find(q=>q.name==='The Make Lab')!;expect(Math.round(lab.dist)).toBe(20);expect(lab.dir).toBe('straight ahead');
+  const p=plan(area('quad'),fresh(),you),lab=p.pins.find(q=>q.name==='The Make Lab')!;expect(Math.round(lab.dist)).toBe(20);expect(lab.dir).toBe('ahead to the left');expect(p.pins.find(q=>q.name==='The Student Commons')!.dir).toBe('straight ahead');expect(p.pins.find(q=>q.name==='Room 2B, Halvard Hall')!.dir).toBe('ahead to the right');
   expect(p.pins.find(q=>q.name==='Night Bus stop')!.dir).toBe('to your right');
   const night=plan(area('party'),fresh(),you).pins;expect(night.filter(q=>q.note==='Closed for the party').map(q=>q.name).sort()).toEqual(['Halvard Hall','The Make Lab','The Student Commons']);expect(night.filter(q=>q.kind==='person').length).toBe(6);});
  it('keeps every pin inside the picture and eases crowded pins apart so each number can be read',()=>{
