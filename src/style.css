@@ -116,3 +116,18 @@ dialog.talk .buttons{margin-top:8px}
 @media(max-height:500px){dialog.talk{margin:0 0 0 auto;width:54vw;max-width:54vw;height:100dvh;max-height:100dvh;border-radius:16px 0 0 16px;border-bottom:1px solid #bfb897;border-right:0}}
 /* On a narrow screen the title bar would sit across the speaker's face. */
 @media(max-width:600px){body[data-mode=npc] .hud{visibility:hidden}}
+
+/* v0.12: the campus map. */
+.plan{display:block;width:100%;max-height:56vh;border:1px solid #d2ccb2;border-radius:10px;background:#e4dcc3;margin:10px 0}
+.plan text,.town text{font-family:Arial,Helvetica,sans-serif}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;margin:10px 0}
+.legend h3{font:1rem Georgia,serif;margin:8px 0 6px}
+.legend ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.legend li{display:grid;grid-template-columns:1.9em 1fr;column-gap:8px;align-items:start;font-size:.9rem}
+.legend em{grid-row:span 2;font-style:normal;font-weight:700;font-size:.8rem;color:#fffaf0;background:#5f6f63;border-radius:50%;width:1.9em;height:1.9em;display:grid;place-items:center}
+.legend em.way{background:#b8782c}.legend em.person{background:#2c6a59}.legend em.do{background:#6f5a9c}
+.legend span{grid-column:2;font-size:.8rem;line-height:1.4;color:#5f6f63}
+.map-town{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:6px 16px;align-items:start}
+.map-town .where-next{margin:0}
+.town{display:block;width:100%;max-width:360px;margin:0 auto}
+@media(max-width:700px){.map-town{grid-template-columns:1fr}}

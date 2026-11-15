@@ -1,0 +1,69 @@
+// v0.12: the campus map. Plans are built from the same data the town uses (bounds, obstacles and the
+// things you can use), so these fixtures are real layouts captured from the running game.
+import { describe, it, expect } from 'vitest';
+import { bearing, plan, planSVG, spread, town, townSVG, PLACES, PEOPLE_AT, PLACE_NAME, type MapArea } from '../src/map';
+import { fresh, collect, met, type Save } from '../src/state';
+import { FINDABLES, ACT_IDS, HAND_IDS, NPCS, AREAS } from '../src/content';
+
+const RAW={"quad":{"id":"quad","bounds":[-15,15,-7.2,13],"obstacles":[[-12,-7.3,2.2,0.6],[-4,-7.3,2.2,0.6],[4.6,-6.9,2.6,0.5],[-10,1.3,2.2,0.7],[0.5,-1.5,2.4,2.4],[6.4,1,2.5,0.8],[-4,9.6,2.3,0.8],[-3.6,-1.4,0.8,2.3],[3.8,6.2,1.6,0.6],[-2.6,6.2,1.6,0.6],[14.6,2.5,0.5,2.2],[12.1,3.4,0.9,2],[-10.6,9.2,0.9,0.6],[-14.65,-2.55,0.4,0.6],[-6.8,6.6,0.8,0.5],[-5.6,5.7,0.6,0.4]],"circles":[[-13.2,-3,0.6],[-13.2,1.3,0.6],[-6,6,0.25],[7,6,0.25],[-5,-5.6,0.25],[6,-5.6,0.25],[-12.3,10.2,0.45],[13.2,8.4,0.45],[13.4,-5.3,0.4],[-3,13.2,0.35],[-14.6,-6.2,0.35],[-15.25,-1.4,0.4],[13.15,3.3,0.4],[-5.2,6.7,0.4]],"t":[["door:lab","Enter the Make Lab",-8,-7.7,1],["door:room","Go up to Room 2B",8.5,-7.7,1],["cafe","Peek into the Beanery",-15.6,-0.4,1],["shelf","Your discovery shelf",-10,1.6,1],["statue","Look at the statue",0.5,-0.8,1],["board","Read the notice board",14.5,2.5,1],["bus","Wait for the Night Bus",9,13.2,1],["door:commons","Go through to the Student Commons",0.5,-7.8,1],["door:apartment","Cross to your apartment on Maple Street",-6,13.2,1],["act:oddities","Look at the chess game",-13.2,1.3,1],["odd:receipts","Ask at the Beanery counter",-15.5,2.8,1],["act:ecology","Open the ecology field kit",-10.6,9.2,1],["act:zine","Make a zine cover at the art table",11.9,2.7,1],["act:cafe","Help Dev at the Beanery window",-15.25,-1.4,1],["find:quad-rubber-duck","Pick up the rubber duck",6.4,1.75,1],["find:brass-bus-token","Pick up the brass bus token",10.3,12.4,1],["find:ginkgo-leaf","Pick up the golden ginkgo leaf",-11.2,11.2,1],["find:chess-pawn","Pick up the runaway chess pawn",-13,1.55,1],["find:hollis-pin","Pick up the 1962 hollis society pin",0.85,-2.62,1],["npc:theo","Talk with Theo",13.15,3.3,1],["npc:rosa","Talk with Rosa",-5.2,6.7,1]]},"room":{"id":"room","bounds":[-2.75,2.75,-2.25,2.25],"obstacles":[[-2.4,0.1,1.2,2.2],[1.6,-2.1,1.6,0.8],[1.6,-1.35,0.55,0.55],[2.72,-0.95,0.6,1.2],[-2.11,-2.33,1.86,0.34]],"circles":[[1.1,-0.8,0.36],[-0.9,1.2,0.36]],"t":[["bed","Flop onto the bed",-2.4,0.3,1],["planner","Arrange your room",1.4,-2,1],["mirror","Change your look",2.85,0.7,1],["collection","Look at your collection",-2.11,-2.2,1],["door:quad","Back to the quad",1.5,2.35,1],["window","Look out the window",0,-2.4,1],["certificate","Read your certificate",-1.2,2.4,0],["photo","Look at the group photo",-2.95,0.1,0]]},"hill":{"id":"hill","bounds":[-14,14,-7.6,12.4],"obstacles":[[0,-9.5,20,1.6],[9.5,1.2,2.6,7],[6.65,-5.4,0.1,3],[10.55,-5.4,0.1,3],[8.6,-6.85,4,0.1],[9.9,-4.6,0.75,0.5],[-2.6,1.4,0.8,2.1],[2.6,1.4,0.8,2.1],[-7.5,6.1,2.3,0.8],[-3.2,-7,1.6,0.6],[3.2,-7,1.6,0.6],[2.3,-3.9,0.6,0.4]],"circles":[[0,-2,0.75],[-7.5,3,2.05],[7.2,1,0.25],[7.2,2.6,0.25],[8.6,-5.6,0.5],[-6,-4.5,0.78],[-6.4,12.1,0.1],[-3.5,-6,0.25],[3.5,-6,0.25],[-11,1,0.25],[4,6.5,0.25],[-4,7,0.25],[11.5,-1.5,0.25],[-12.4,-4.4,0.42],[12.5,8.6,0.42],[-12.5,9,0.42],[4.6,11.2,0.42],[7.3,0,0.4],[1.6,-3.3,0.4]],"t":[["door:library","Enter the Hollis Library",0,-9.4,1],["sundial","Look at the sundial",0,-2,1],["stone","Look closely at the paving",0,4.1,1],["fountain","Look into the fountain",-7.5,3,1],["telescope","Look through the telescope",8.6,-5.6,1],["kiosk","Read the kiosk",-6,-3.8,1],["bus","Wait for the Night Bus",-8.5,12,1],["find:paper-crane","Pick up the paper crane",-5.62,3.5,1],["find:fortune-slip","Pick up the fortune slip",8.05,2.75,1],["find:lens-cap","Pick up the brass lens cap",7.2,-4.3,1],["find:star-chart","Pick up the pocket star chart",9.9,-4.6,1],["npc:dev","Talk with Dev",7.3,0,1],["npc:rosa","Talk with Rosa",1.6,-3.3,1]]},"party":{"id":"party","bounds":[-15,15,-7.2,13],"obstacles":[[-12,-7.3,2.2,0.6],[-4,-7.3,2.2,0.6],[4.6,-6.9,2.6,0.5],[-10,1.3,2.2,0.7],[0.5,-1.5,2.4,2.4],[6.4,1,2.5,0.8],[-4,9.6,2.3,0.8],[-3.6,-1.4,0.8,2.3],[3.8,6.2,1.6,0.6],[-2.6,6.2,1.6,0.6],[14.6,2.5,0.5,2.2],[12.1,3.4,0.9,2],[-10.6,9.2,0.9,0.6],[0.5,9.4,4.6,2.6],[4.7,7.9,0.7,0.5],[-11.4,5.2,0.8,2.2]],"circles":[[-13.2,-3,0.6],[-13.2,1.3,0.6],[-6,6,0.25],[7,6,0.25],[-5,-5.6,0.25],[6,-5.6,0.25],[-12.3,10.2,0.45],[13.2,8.4,0.45],[13.4,-5.3,0.4],[-3,13.2,0.35],[-14.6,-6.2,0.35],[-1,0.6,0.25],[-7.2,-5,0.4],[13.15,3.3,0.4],[-3.4,7.4,0.4],[3.4,7.5,0.4],[2.6,1.2,0.4],[-12.3,5.2,0.4]],"t":[["closed-lab","The Make Lab",-8,-7.7,1],["closed-room","Halvard Hall",8.5,-7.7,1],["cafe","Peek into the Beanery",-15.6,-0.4,1],["shelf","Your discovery shelf",-10,1.6,1],["statue","Look at the statue",0.5,-0.8,1],["board","Read the notice board",14.5,2.5,1],["bus","Wait for the Night Bus",9,13.2,1],["closed-commons","The Student Commons",0.5,-7.8,1],["stage","The New Capsule",0.5,8.2,1],["mallard","Look at the mallard",-1,0.6,1],["npc:gus","Talk with Gus",-7.2,-5,1],["npc:theo","Talk with Theo",13.15,3.3,1],["npc:rosa","Talk with Rosa",-3.4,7.4,1],["npc:ines","Talk with Ines",3.4,7.5,1],["npc:sam","Talk with Sam",2.6,1.2,1],["npc:dev","Talk with Dev",-12.3,5.2,1],["find:centennial-button","Pick up the centennial button",-2.2,7.7,1],["find:confetti-star","Pick up the foil confetti star",1.4,-0.45,1],["find:kazoo","Pick up the kazoo",-13,-2.8,1],["find:party-hat","Pick up the paper party hat",5.7,1.25,1],["find:ticket-1926","Pick up the 1926 opening-day ticket",14.95,3.2,1],["find:drake-feather","Pick up the curled drake feather",-1.4,1.1,1]]}} as unknown as Record<string,{id:string;bounds:[number,number,number,number];obstacles:number[][];circles:number[][];t:[string,string,number,number,number][]}>;
+const area=(id:string):MapArea=>{const r=RAW[id];return {id:r.id as MapArea['id'],bounds:r.bounds,obstacles:r.obstacles,circles:r.circles,targets:r.t.map(([tid,label,x,z,on])=>({id:tid,label,pos:{x,z},enabled:()=>!!on}))};};
+const you={x:0,z:11,yaw:0};
+
+describe('where things are from where you stand',()=>{
+ it('describes ahead, behind, left and right from the way you face',()=>{
+  expect(bearing(0,-10,0)).toEqual({dist:10,dir:'straight ahead'});expect(bearing(10,0,0).dir).toBe('to your right');expect(bearing(-10,0,0).dir).toBe('to your left');expect(bearing(0,10,0).dir).toBe('behind you');
+  expect(bearing(5,-5,0).dir).toBe('ahead to the right');expect(bearing(-5,5,0).dir).toBe('behind you to the left');expect(bearing(.5,.5,2).dir).toBe('right here');
+  /* Facing west, north is on your right and the way you face is still “straight ahead”. */
+  expect(bearing(-10,0,Math.PI/2).dir).toBe('straight ahead');expect(bearing(0,-10,Math.PI/2).dir).toBe('to your right');expect(bearing(0,10,Math.PI/2).dir).toBe('to your left');});
+});
+
+describe('the plan of a place',()=>{
+ it('never shows keepsakes still to be found, clue spots, or the stone that answers the capsule case',()=>{
+  for(const id of ['quad','hill','party']){const p=plan(area(id),fresh(),you),svg=planSVG(p),names=p.pins.map(q=>q.name).join('|');
+   expect(p.pins.length).toBeGreaterThan(5);expect(names).not.toMatch(/Pick up|paving|receipt|counter/i);expect(svg).not.toMatch(/Pick up|rubber duck|paving/i);
+   expect(p.pins.length).toBe(RAW[id].t.filter(t=>t[4]&&!t[0].startsWith('find:')&&!t[0].startsWith('odd:')&&t[0]!=='stone').length);}});
+ it('leaves out what is not there yet: the certificate and the group photo in Room 2B',()=>{
+  const names=plan(area('room'),fresh(),{x:1.5,z:1.9,yaw:0}).pins.map(q=>q.name);expect(names).toContain('Mirror');expect(names).toContain('The Old Quad');expect(names).not.toContain('Your certificate');expect(names).not.toContain('Group photo');});
+ it('numbers ways out first, then people, things to do and places; doors are named for where they lead',()=>{
+  const p=plan(area('quad'),fresh(),you);expect(p.pins.map(q=>q.n)).toEqual(p.pins.map((_,i)=>i+1));
+  const kinds=p.pins.map(q=>q.kind),rank={way:0,person:1,do:2,place:3};expect(kinds.map(k=>rank[k])).toEqual([...kinds.map(k=>rank[k])].sort((a,b)=>a-b));
+  const ways=p.pins.filter(q=>q.kind==='way').map(q=>q.name);expect(ways).toEqual(expect.arrayContaining(['The Make Lab','Room 2B, Halvard Hall','The Student Commons','Apartment 3B, Maple Street','Night Bus stop']));
+  expect(p.pins.filter(q=>q.kind==='do').map(q=>q.name)).toEqual(expect.arrayContaining(['Oddities Trail','Campus Ecology','Theo’s Mini Zine','Dev’s Beanery Round']));});
+ it('keeps strangers anonymous until you have met them, and shows what you have earned',()=>{
+  let s:Save=fresh();let people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name)).toEqual(['Someone you haven’t met','Someone you haven’t met']);expect(people[0].note).not.toMatch(/Theo|Rosa/);
+  s=met(s,'theo');people=plan(area('quad'),s,you).pins.filter(q=>q.kind==='person');expect(people.map(q=>q.name).sort()).toEqual(['Someone you haven’t met','Theo Park']);
+  const eco=(x:Save)=>plan(area('quad'),x,you).pins.find(q=>q.name==='Campus Ecology')!.note;expect(eco(s)).toBe('Not tried yet');
+  s={...s,acts:{...s.acts,ecology:{plays:1,best:80,done:true,flags:[]}},keeps:['framed-zine']};expect(eco(s)).toBe('Badge earned: Field Notes');expect(plan(area('quad'),s,you).pins.find(q=>q.name==='Theo’s Mini Zine')!.note).toBe('Keepsake earned');});
+ it('says how far and which way each thing is, and closed doors at the party say so',()=>{
+  const p=plan(area('quad'),fresh(),you),lab=p.pins.find(q=>q.name==='The Make Lab')!;expect(Math.round(lab.dist)).toBe(20);expect(lab.dir).toBe('straight ahead');
+  expect(p.pins.find(q=>q.name==='Night Bus stop')!.dir).toBe('to your right');
+  const night=plan(area('party'),fresh(),you).pins;expect(night.filter(q=>q.note==='Closed for the party').map(q=>q.name).sort()).toEqual(['Halvard Hall','The Make Lab','The Student Commons']);expect(night.filter(q=>q.kind==='person').length).toBe(6);});
+ it('keeps every pin inside the picture and eases crowded pins apart so each number can be read',()=>{
+  for(const id of Object.keys(RAW)){const p=plan(area(id),fresh(),you),[vx,vz,vw,vh]=p.view;
+   for(const q of p.pins){expect(q.px).toBeGreaterThanOrEqual(vx+p.r-1e-6);expect(q.px).toBeLessThanOrEqual(vx+vw-p.r+1e-6);expect(q.pz).toBeGreaterThanOrEqual(vz+p.r-1e-6);expect(q.pz).toBeLessThanOrEqual(vz+vh-p.r+1e-6);
+    /* A pin is never moved far from the thing it stands for. */ expect(Math.hypot(q.px-q.x,q.pz-q.z)).toBeLessThan(p.r*4);}
+   for(let i=0;i<p.pins.length;i++)for(let j=i+1;j<p.pins.length;j++)expect(Math.hypot(p.pins[i].px-p.pins[j].px,p.pins[i].pz-p.pins[j].pz),`${id}: pins ${i+1} and ${j+1}`).toBeGreaterThan(p.r*1.8);}});
+ it('spreads pins that share a spot without sending anything outside the box',()=>{
+  const pins=[{px:0,pz:0},{px:0,pz:0},{px:.1,pz:0}];spread(pins,1,[-2,2,-2,2]);for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)expect(Math.hypot(pins[i].px-pins[j].px,pins[i].pz-pins[j].pz)).toBeGreaterThan(.9);
+  for(const p of pins){expect(Math.abs(p.px)).toBeLessThanOrEqual(2);expect(Math.abs(p.pz)).toBeLessThanOrEqual(2);}});
+ it('draws one numbered pin for each thing, an arrow for you turned the way you face, and nothing unsafe',()=>{
+  const p=plan(area('hill'),fresh(),{x:-6.5,z:10.2,yaw:Math.PI/2}),svg=planSVG(p);
+  expect((svg.match(/class="pin /g)??[]).length).toBe(p.pins.length);for(const q of p.pins)expect(svg).toContain(`>${q.n}</text>`);
+  expect(svg).toContain('rotate(-90)');expect(svg).toContain('translate(-6.5 10.2)');expect(svg).not.toMatch(/NaN|undefined|Infinity|<script/);expect(svg.startsWith('<svg class="plan" viewBox="')).toBe(true);});
+});
+
+describe('the whole town',()=>{
+ it('lists all eight places, with every keepsake and every activity counted exactly once',()=>{
+  const t=town(fresh(),'quad');expect(t.map(p=>p.id)).toEqual(PLACES);expect(new Set(PLACES)).toEqual(new Set(Object.keys(AREAS)));
+  expect(t.reduce((n,p)=>n+p.finds[1],0)).toBe(FINDABLES.length);expect(t.reduce((n,p)=>n+p.finds[0],0)).toBe(0);expect(t.reduce((n,p)=>n+p.todo.length,0)).toBe(ACT_IDS.length+HAND_IDS.length);
+  for(const p of t){expect(p.name).toBe(PLACE_NAME[p.id]);expect(p.here).toBe(p.id==='quad');expect(!!p.way).toBe(p.id!=='quad');}});
+ it('counts what you have found and who you have met, and follows each story',()=>{
+  let s:Save=collect(fresh(),'quad-rubber-duck');s=met(s,'rosa');s={...s,case:['started'],case3:['started','sealed']};const t=Object.fromEntries(town(s,'library').map(p=>[p.id,p]));
+  expect(t.quad.finds[0]).toBe(1);expect(t.quad.people).toEqual([{name:'Theo Park',met:false},{name:'Rosa Delgado',met:true}]);expect(t.hill.people.find(p=>p.name==='Rosa Delgado')!.met).toBe(true);
+  expect(t.quad.story).toEqual({title:'The Goose That Wasn’t',state:'in progress'});expect(t.hill.story!.state).toBe('not started');expect(t.party.story!.state).toBe('finished');expect(t.lab.story).toBeNull();
+  expect(t.library.here).toBe(true);expect(t.quad.way).toMatch(/Night Bus to the Old Quad/);expect(t.hill.way).toMatch(/Library Hill/);});
+ it('knows where each neighbor can be found, and everyone comes to the party',()=>{
+  expect(PEOPLE_AT.party.slice().sort()).toEqual([...NPCS].sort());for(const n of NPCS)expect(PLACES.some(p=>p!=='party'&&PEOPLE_AT[p].includes(n)),n).toBe(true);});
+ it('draws the route diagram with the place you are in picked out',()=>{
+  const svg=townSVG('library');expect((svg.match(/class="node/g)??[]).length).toBe(8);expect((svg.match(/class="node on"/g)??[]).length).toBe(1);expect(svg).toMatch(/class="node on"><rect[^>]*><\/rect>|class="node on"><rect[^>]*\/><text[^>]*>Hollis Library/);expect((svg.match(/stroke-dasharray/g)??[]).length).toBe(2);});
+});
