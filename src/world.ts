@@ -6,9 +6,9 @@ import { buildParty } from './areas3';
 import { buildCommons, buildApartment } from './areas4';
 import type { AreaId } from './content';
 import type { Save } from './state';
-import { orderModel, trayModel, ORDER_SLOT } from './models';
+import { orderModel, trayModel } from './models';
 import { STAGE } from './life';
-import { ORDER_IDS } from './content';
+import { ORDER_IDS, ORDER_SLOT } from './content';
 export type { Target };
 export class World {
  camera=new T.PerspectiveCamera(68,1,.1,320);renderer:T.WebGLRenderer;effect:OutlineEffect;

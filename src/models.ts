@@ -180,8 +180,6 @@ export function displayModel(id:string,findable:(id:string)=>T.Group){
  box=size();const c=box.getCenter(new T.Vector3());tilt.position.set(-c.x,-box.min.y,-c.z);g.name='keepsake:'+id;return g;}
 // The campus mallard: a drake with a green head, a white collar and one curled tail feather.
 // Dev's round (v0.12): the tray you carry, and one small model for each of the six orders.
-// Slots are by person, so the tray looks the same however the orders were drawn.
-export const ORDER_SLOT:Record<string,number>={'t-cortado':-1,'t-bun':-1,'r-tea':0,'r-soup':0,'g-coffee':1,'g-scone':1};
 export function orderModel(id:string){const p=new Paint();
  switch(id){
   case 't-cortado':p.cyl(.03,.065,'#8a5a3c',0,.033,0,{},.034,12);p.cyl(.033,.012,'#f6efe0',0,.071,0,{},.033,12);break;

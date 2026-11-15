@@ -266,6 +266,8 @@ export const ORDERS:Order[]=[
  {id:'g-scone',to:'gus',item:'blueberry scone',card:'For the professor who labels everything, even the scones.',thanks:'“A scone! I will label it ‘scone’ and then eat it immediately.”'},
 ];
 export const ORDER_IDS=ORDERS.map(o=>o.id);
+// Where each order sits on the tray you carry: one place per person, left to right.
+export const ORDER_SLOT:Record<string,number>=Object.fromEntries(ORDERS.map(o=>[o.id,CAFE_PEOPLE.indexOf(o.to as typeof CAFE_PEOPLE[number])-1]));
 // Theo's Mini Zine: bounded choices, saved with your visit. Player text is always drawn as text.
 export const ZINE_KIT={templates:['Quad Gazette','Field Notes','Night Bus Weekly'],bgs:['#f4ecd8','#e9d39a','#9bb6cf','#d49a7a','#b7d1a8','#2f453d'],stickers:['Duck','Star','Ginkgo leaf','Bus','Lamp','Mug','Book','Swirl'],maxStickers:8,title:24,caption:60} as const;
 

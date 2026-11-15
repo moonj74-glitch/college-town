@@ -131,3 +131,9 @@ dialog.talk .buttons{margin-top:8px}
 .map-town .where-next{margin:0}.map-town .where-next i{white-space:nowrap}
 .town{display:block;width:100%;max-width:360px;margin:0 auto}
 @media(max-width:700px){.map-town{grid-template-columns:1fr}}
+/* v0.12: the first-day list. */
+.firstday{border:2px solid #bd863f;border-radius:10px;background:#fffaf0;padding:10px 14px;margin:10px 0 14px}
+.firstday h3{font:1.1rem Georgia,serif;margin:2px 0 8px}.firstday h3 i{font:700 .68rem Arial,sans-serif;letter-spacing:.08em;background:#234942;color:#fffaf0;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle;font-style:normal}
+.firstday ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.firstday li{display:grid;grid-template-columns:1.4em 1fr;font-size:.92rem}.firstday li.done span{color:#5f6f63;text-decoration:line-through;text-decoration-color:#9aa59a}
+.firstday li b{color:#2c6a59}.firstday small{display:block;font-size:.8rem;color:#5f6f63}
+.firstday .fine{margin:10px 0 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.firstday .fine button{min-height:36px;padding:6px 12px;font-size:.82rem}

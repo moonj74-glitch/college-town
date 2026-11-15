@@ -91,7 +91,7 @@ export function npcLife(npcs:Npc[],cam:T.Camera,t:number,dt:number,reduced:boole
   if(kind==='party'&&STAGE.cheer!==n.seen){n.seen=STAGE.cheer;if(!reduced&&(STAGE.cheer*7+Math.round(ph*3))%3===0)n.cheerT=1.3;}
   let target:Pose;
   if(chatting){target=talking(t,speaking&&!reduced?1:0,ph);n.waveT=0;}
-  else if(reduced)target=REST;
+  else if(reduced)target=n.extra?activity(kind,0,ph):REST;
   else{target=kind==='lamp'?(d>=6&&lampUp(t,ph)?reach(t):BELT):activity(kind,t,ph);
    if(n.cheerT&&n.cheerT>0){target=cheer(1-n.cheerT/1.3,target);n.cheerT-=dt;}
    else if(n.waveT&&n.waveT>0){target=wave(1-n.waveT/1.5,target);n.waveT-=dt;}}
