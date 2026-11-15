@@ -289,7 +289,7 @@ export function buildLab(shared:Shared):Area{
   else{for(let i=0;i<6;i++)p.box(.92,.005,.054,'#fbf7ee',0,.02,-.09+i*.036,{rx:(i%2?1:-1)*.72});
    if(k===3)for(const x of [-.2,0,.2])p.cyl(.03,.2,'#efe2c2',x,-.012,0,{rx:Math.PI/2,rz:Math.PI/6},.03,3);
    for(let i=0;i<washers;i++)p.cyl(.03,.008,i%2?'#b9b4a6':'#d6d1c3',0,.044+i*.008,0,{},.03,10);}
-  const m=p.mesh();m.position.set(-3.6,1.05,2);m.visible=!k;s.add(m);return m;});
+  const m=p.mesh();m.name='bridge-sheet:'+k;m.position.set(-3.6,1.05,2);m.visible=!k;s.add(m);return m;});
  let sheet=0;
  a.sync=(sv:Save)=>{const f=sv.hands.bridge.flags,want=f.includes('brief3')?3:f.includes('brief2')?2:f.includes('brief1')?1:0;let changed=false;
   if(want!==sheet){sheets[sheet].visible=false;sheets[want].visible=true;sheet=want;changed=true;}
