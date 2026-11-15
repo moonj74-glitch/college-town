@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Builder, Paint, mat, tex, sign } from './gfx';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
 import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
-import { base, addNpc, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared } from './areas';
+import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared } from './areas';
 import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
 
@@ -70,6 +70,13 @@ export function buildCommons(_shared:Shared):Area{
  for(const [x,z] of [[-2.4,.6],[1.6,1.2]]){b.cyl(.6,.05,'#e9e1cf',x,.76,z,{},.6,18);b.cyl(.05,.74,'#2f453d',x,.37,z);for(const d of [-.85,.85]){b.box(.42,.05,.42,'#2f6e5c',x+d,.45,z);b.box(.05,.5,.42,'#2f6e5c',x+d+(d>0?.2:-.2),.72,z);}a.circles.push([x,z,.75]);}
  b.box(2.2,.45,.9,'#c6683f',-2,.23,3.2);b.box(2.2,.5,.2,'#c6683f',-2,.6,3.6);a.obstacles.push([-2,3.3,2.3,1]);
  for(const x of [-3,3]){b.cyl(.01,.9,'#2f2f2f',x,3.85,0);b.cone(.32,.25,'#2f453d',x,3.3,0,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.4,outline:false}),x,3.18,0,{cast:false});}
+ // v0.12: students about the place. Two study at the west table (a laptop and a book), one has a drink
+ // at the east table, one reads on the couch, and two chat in the corner behind the counseling desk.
+ addExtra(a,0,-3.25,.6,Math.PI/2,'type',{seat:true});b.box(.34,.02,.24,'#9aa3a0',-2.78,.795,.6);b.box(.02,.22,.34,mat('#cfe6e6',{emissive:'#9ad1c9',emissiveIntensity:.45}),-2.6,.9,.6,{rz:-.2,cast:false});
+ addExtra(a,1,-1.55,.6,-Math.PI/2,'read',{seat:true,prop:'book',tint:'#3f5b8f'});
+ addExtra(a,2,2.45,1.2,-Math.PI/2,'sip',{seat:true,prop:'cup',tint:'#c6683f'});b.box(.26,.03,.2,'#e9c46a',1.75,.8,1.3,{ry:.4});
+ addExtra(a,3,-2.6,3.05,Math.PI,'read',{seat:true,prop:'book',tint:'#2f6e5c'});
+ addExtra(a,4,-5.5,-3.55,1.1,'chat');addExtra(a,5,-4.55,-3.2,1.1-Math.PI,'chat',{prop:'cup'});
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
  void ade;a.update=(dt,t,cam,reduced)=>npcLife(a.npcs,cam,t,dt,reduced);
  return a;

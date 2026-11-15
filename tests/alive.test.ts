@@ -35,7 +35,7 @@ describe('music',()=>{
 
 const inLimits=(p:Pose)=>{for(const a of [p.l,p.r])for(const k of ['fwd','out','bend','twist'] as const){expect(a[k]).toBeGreaterThanOrEqual(LIMITS[k][0]);expect(a[k]).toBeLessThanOrEqual(LIMITS[k][1]);}};
 describe('living figures',()=>{
- it('every activity keeps arms within natural limits, and busy ones actually move',()=>{for(const kind of ['idle','sketch','lamp','tinker','stir','sort','write','type','party'] as Kind[]){let moved=false;const p0=activity(kind,0,.3);
+ it('every activity keeps arms within natural limits, and busy ones actually move',()=>{for(const kind of ['idle','sketch','lamp','tinker','stir','sort','write','type','party','read','chat','sip'] as Kind[]){let moved=false;const p0=activity(kind,0,.3);
   for(let t=0;t<40;t+=.13){const p=activity(kind,t,.3);inLimits(p);if(JSON.stringify(p)!==JSON.stringify(p0))moved=true;}expect(moved,kind).toBe(true);}
   for(const k of Object.values(BUSY))expect(activity(k,1)).toBeTruthy();});
  it('a wave raises the right arm and comes back down; a cheer raises both; talking moves only while speaking',()=>{for(let k=0;k<=1;k+=.05){inLimits(wave(k,REST));inLimits(cheer(k,REST));}

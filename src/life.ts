@@ -17,7 +17,7 @@ export interface Pose {l:Arm;r:Arm}
 export const LIMITS={fwd:[-.7,2.9],out:[0,2.6],bend:[0,2.5],twist:[-1,1]} as const;
 const arm=(fwd=0,out=0,bend=.16,twist=0):Arm=>({fwd,out,bend,twist});
 export const REST:Pose={l:arm(),r:arm()};
-export type Kind='idle'|'sketch'|'lamp'|'tinker'|'stir'|'sort'|'write'|'type'|'party';
+export type Kind='idle'|'sketch'|'lamp'|'tinker'|'stir'|'sort'|'write'|'type'|'party'|'read'|'chat'|'sip';
 // What each neighbor is busy with, by place.
 export const BUSY:Record<string,Kind>={'quad:theo':'sketch','quad:rosa':'lamp','lab:gus':'tinker','quad:dev':'stir','hill:dev':'stir','hill:rosa':'idle','library:ines':'sort','library:sam':'write','commons:adeyemi':'type'};
 const {sin,cos,PI}=Math;
@@ -34,6 +34,12 @@ export function activity(kind:Kind,t:number,ph=0):Pose{
   case 'sort':return {l:arm(.6,0,1),r:arm(.7,0,1+.25*Math.max(0,sin(t*5.2)))};
   case 'write':return {l:arm(.5,0,1),r:arm(.7,0,1.1+.05*sin(t*12),.08*sin(t*9))};
   case 'type':return {l:arm(.6,0,1.15+.06*sin(t*9)),r:arm(.6,0,1.15+.06*sin(t*9+PI))};
+  // Extras (v0.12). Reading: a book held in both hands, and a page turned now and then.
+  case 'read':{const turn=(t*.13+ph)%1>.9?sin(((t*.13+ph)%1-.9)*10*PI):0;return {l:arm(.55,0,1.3),r:arm(.55+.12*turn,.02,1.3-.35*turn,-.25*turn)};}
+  // Chatting: hands move in spells, as if taking turns.
+  case 'chat':{const e=.5+.5*Math.tanh(3*sin(t*.45+ph));return talking(t,e,ph);}
+  // A cup held at the chest and lifted for a sip every so often.
+  case 'sip':{const k=(t*.1+ph)%1,up=k>.82?sin((k-.82)/.18*PI):0;return {l:arm(.3,0,.9),r:arm(.5+.55*up,.02,1.15+1.05*up,.1*up)};}
   case 'party':return {l:arm(.15,.1,.5+.1*sin(t*2+ph)),r:arm(.15,.1,.5+.1*sin(t*2+ph+1.4))};
   default:return {l:arm(.05*sin(t*1.1+ph)),r:arm(.05*sin(t*1.1+ph+2))};
  }
@@ -65,20 +71,23 @@ function face(rig:Rig,st:{blink:number},t:number,speaking:boolean,mouth:number,r
 }
 
 // ---- Neighbors ----
-export interface Npc {id:string;fig:Figure;yaw:number;kind?:Kind;cur?:Pose;waveT?:number;cool?:number;near?:boolean;cheerT?:number;seen?:number;blink?:number}
+export interface Npc {id:string;fig:Figure;yaw:number;extra?:boolean;kind?:Kind;cur?:Pose;waveT?:number;cool?:number;near?:boolean;cheerT?:number;seen?:number;blink?:number}
 export function npcLife(npcs:Npc[],cam:T.Camera,t:number,dt:number,reduced:boolean){
  for(const n of npcs){
   const p=n.fig.root.position,dx=cam.position.x-p.x,dz=cam.position.z-p.z,d=Math.hypot(dx,dz),ph=p.x*1.7+p.z,chatting=STAGE.talking===n.id,speaking=chatting&&STAGE.speaking;
   // The head follows you nearby; far off, people glance around (Rosa looks up at her lamp).
-  let want=0,tilt=0;if(d<6||chatting){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(sin(want),cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
-  else if(!reduced){want=sin(t*.23+ph)*.55*(sin(t*.11+ph)>0?1:.2);if(n.id==='rosa'&&lampUp(t,ph))tilt=-.45;}
+  // Extras mind their own business until you are right beside them.
+  const busy=n.kind==='read'||n.kind==='type'||n.kind==='write',reachOf=n.extra?2.3:6;
+  let want=0,tilt=0;if(d<reachOf||chatting){want=Math.atan2(dx,dz)-n.fig.root.rotation.y;want=Math.atan2(sin(want),cos(want));want=Math.max(-1.1,Math.min(1.1,want));}
+  else if(!reduced){want=sin(t*.23+ph)*.55*(sin(t*.11+ph)>0?1:.2)*(n.extra?.3:1);if(n.id==='rosa'&&lampUp(t,ph))tilt=-.45;if(n.extra&&busy)tilt=.3;}
+  else if(n.extra&&busy)tilt=.3;
   if(speaking&&!reduced)tilt+=.05*sin(t*7);
   n.fig.head.rotation.y+=(want-n.fig.head.rotation.y)*.06;n.fig.head.rotation.x+=(tilt-n.fig.head.rotation.x)*.05;
   if(!reduced)n.fig.body.scale.y=1+sin(t*1.7+p.x)*.008;
   const rig=n.fig.rig;if(!rig)continue;
   const kind=n.kind??'idle';n.cool=Math.max(0,(n.cool??0)-dt);
   // A wave the first time you walk up (and again after a while away).
-  const close=d<4.2;if(close&&!n.near&&!n.cool&&!reduced&&!chatting){n.waveT=1.5;n.cool=25;}if(close)n.near=true;else if(d>6.5)n.near=false;
+  const close=d<(n.extra?2.3:4.2);if(close&&!n.near&&!n.cool&&!reduced&&!chatting){n.waveT=1.5;n.cool=25;}if(close)n.near=true;else if(d>6.5)n.near=false;
   if(kind==='party'&&STAGE.cheer!==n.seen){n.seen=STAGE.cheer;if(!reduced&&(STAGE.cheer*7+Math.round(ph*3))%3===0)n.cheerT=1.3;}
   let target:Pose;
   if(chatting){target=talking(t,speaking&&!reduced?1:0,ph);n.waveT=0;}

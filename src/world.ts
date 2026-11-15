@@ -6,21 +6,27 @@ import { buildParty } from './areas3';
 import { buildCommons, buildApartment } from './areas4';
 import type { AreaId } from './content';
 import type { Save } from './state';
+import { orderModel, trayModel, ORDER_SLOT } from './models';
+import { STAGE } from './life';
+import { ORDER_IDS } from './content';
 export type { Target };
 export class World {
  camera=new T.PerspectiveCamera(68,1,.1,320);renderer:T.WebGLRenderer;effect:OutlineEffect;
  shared:Shared={owned:new Set(),flags:new Set()};areas:Partial<Record<AreaId,Area>>;area:Area;private last?:Save;
  // Level 2 areas are built the first time someone travels there, keeping startup quick.
  private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared),party:()=>buildParty(this.shared),commons:()=>buildCommons(this.shared),apartment:()=>buildApartment(this.shared)};interaction:Target|null=null;
- onBurst?:()=>void;private ray=new T.Raycaster();private frameCost=0;private frameCount=0;quality=1;
+ onBurst?:()=>void;private ray=new T.Raycaster();private tray=new T.Group();private trayItems=new Map<string,T.Object3D>();carrying=false;private frameCost=0;private frameCount=0;quality=1;
  constructor(public canvas:HTMLCanvasElement){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
   this.effect=new OutlineEffect(this.renderer,{defaultThickness:.0028,defaultColor:[.16,.2,.18],defaultAlpha:.7});
   this.areas={};for(const id of ['quad','lab','room'] as AreaId[])this.get(id);this.area=this.get('quad');
+  // The tray you carry on Dev's round rides with the camera, low in the view. It can't be picked or block picking.
+  this.tray.add(trayModel());for(const id of ORDER_IDS){const m=orderModel(id);m.position.set(ORDER_SLOT[id]*.14,.008,0);m.visible=false;this.tray.add(m);this.trayItems.set(id,m);}
+  this.tray.rotation.x=.42;this.tray.visible=false;this.tray.traverse(o=>{(o as T.Mesh).raycast=()=>{};});this.camera.add(this.tray);this.area.scene.add(this.camera);
   this.camera.position.set(0,1.65,11);this.camera.rotation.order='YXZ';this.resize();this.renderer.shadowMap.needsUpdate=true;
  }
  get(id:AreaId):Area{let a=this.areas[id];if(!a){a=this.areas[id]=this.builders[id]();a.onBurst=()=>this.onBurst?.();if(this.last)a.sync(this.last);}return a;}
- enter(id:AreaId){if(this.area.id!==id){this.area=this.get(id);this.renderer.shadowMap.needsUpdate=true;}}
+ enter(id:AreaId){if(this.area.id!==id){this.area=this.get(id);this.renderer.shadowMap.needsUpdate=true;}if(this.camera.parent!==this.area.scene)this.area.scene.add(this.camera);}
  walkable(x:number,z:number){return this.inBounds(x,z)&&this.overlap(x,z)===0;}
  inBounds(x:number,z:number){const [x0,x1,z0,z1]=this.area.bounds;return x>x0&&x<x1&&z>z0&&z<z1;}
  // How far a point sits inside obstacles. A decoration placed where you stand must never trap you.
@@ -46,8 +52,10 @@ export class World {
    const slop=t.small?Math.max(36,.16*pxPerM):Math.max(46,.32*pxPerM);if(d>slop)continue;
    const score=d/slop+flat*.05;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
   return hit;}
- sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
- update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);}
+ sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);this.carrying=s.cafe.tray.length>0;for(const [id,m] of this.trayItems)m.visible=s.cafe.tray.includes(id);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
+ update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);this.placeTray();}
+ // Keep the tray at the bottom of the picture whatever the field of view or the shape of the screen.
+ private placeTray(){const on=this.carrying&&STAGE.present;this.tray.visible=on;if(!on)return;const d=.3,h=Math.tan(this.camera.fov*Math.PI/360)*d,k=Math.max(.6,Math.min(1,this.camera.aspect/1.3))*d/.62*.66;this.tray.position.set(0,-h*.84,-d);this.tray.scale.setScalar(k);}
  resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);this.applyShift();}
  // While a conversation panel is docked along the bottom (or the side, on a wide short screen), the
  // picture's centre moves into the space that is left, so the person you are talking with stays in view.

@@ -13,7 +13,9 @@ export interface Figure {root:T.Group;body:T.Group;head:T.Group;rig?:Rig}
 // Each moving part is one painted mesh. Statues keep a plain stone face and no joints.
 const tone=(hex:string,f:number)=>{const c=new T.Color(hex);c.offsetHSL(0,0,f);return '#'+c.getHexString();};
 const blush=(skin:string)=>'#'+new T.Color(skin).lerp(new T.Color('#ff7f7f'),.42).getHexString();
-export function person(l:Look,o:{legs?:boolean;cast?:boolean;far?:boolean}={}):Figure{
+// How far a seated figure is lowered so it rests on a chair seat about 0.46 m high.
+export const SEAT_DROP=.22;
+export function person(l:Look,o:{legs?:boolean;cast?:boolean;far?:boolean;seat?:boolean}={}):Figure{
  const root=new T.Group(),body=new T.Group(),head=new T.Group();root.add(body);body.add(head);head.position.y=1.47;
  // Detail chosen to look round at talking distance without costing slower phones; statues are seen from further off.
  // Passers-by (far) are usually seen from a distance and get a lighter build.
@@ -24,6 +26,8 @@ export function person(l:Look,o:{legs?:boolean;cast?:boolean;far?:boolean}={}):F
  const leg=(p:Paint,a:number,x:number,y:number)=>{p.capsule(.088,.5,c(l.bottom),x,y-.33,0,{},cap);p.sphere(.092,c(l.shoes),x,y-.74,.045,{scale:[.95,.62,1.5]},ROUND);};
  const b=new Paint();let legL:T.Group|undefined,legR:T.Group|undefined;
  if(o.legs&&!l.stone){for(const a of [-1,1]){const g=group(a*.105,.8,0,body),p=new Paint();leg(p,a,0,0);g.add(p.mesh(true,false));if(a>0)legL=g;else legR=g;}}
+ // seated (v0.12): thighs forward, shins down. SEAT_DROP lowers the figure onto a seat 0.46 m high.
+ else if(o.seat&&!l.stone)for(const a of [-1,1]){b.capsule(.09,.26,c(l.bottom),a*.105,.78,.2,{rx:Math.PI/2},cap);b.capsule(.082,.24,c(l.bottom),a*.105,.57,.41,{},cap);b.sphere(.092,c(l.shoes),a*.105,.34,.455,{scale:[.95,.62,1.5]},ROUND);}
  else for(const a of [-1,1])leg(b,a,a*.105,.8);
  // a smooth, slightly tapered torso
  b.lathe([[0,.74],[.16,.74],[.2,.8],[.205,.98],[.215,1.2],[.2,1.31],[.13,1.38],[0,1.4]],c(l.top),0,0,0,{scale:[1,1,.74]},seg);
@@ -175,4 +179,18 @@ export function displayModel(id:string,findable:(id:string)=>T.Group){
  box=size();const d2=box.getSize(new T.Vector3()),want=id==='framed-zine'?.27:id==='party-hat'?.17:.2;tilt.scale.setScalar(Math.min(4,want/Math.max(d2.x,d2.y,d2.z)));
  box=size();const c=box.getCenter(new T.Vector3());tilt.position.set(-c.x,-box.min.y,-c.z);g.name='keepsake:'+id;return g;}
 // The campus mallard: a drake with a green head, a white collar and one curled tail feather.
+// Dev's round (v0.12): the tray you carry, and one small model for each of the six orders.
+// Slots are by person, so the tray looks the same however the orders were drawn.
+export const ORDER_SLOT:Record<string,number>={'t-cortado':-1,'t-bun':-1,'r-tea':0,'r-soup':0,'g-coffee':1,'g-scone':1};
+export function orderModel(id:string){const p=new Paint();
+ switch(id){
+  case 't-cortado':p.cyl(.03,.065,'#8a5a3c',0,.033,0,{},.034,12);p.cyl(.033,.012,'#f6efe0',0,.071,0,{},.033,12);break;
+  case 't-bun':p.sphere(.05,'#c98a4a',0,.03,0,{scale:[1,.62,1]});p.torus(.026,.008,'#f3e6c8',0,.058,0,{rx:Math.PI/2});break;
+  case 'r-tea':p.cyl(.03,.12,'#d9a441',0,.06,0,{},.036,12);p.cyl(.004,.15,'#b8473a',.012,.11,0,{rz:-.18},.004,6);p.sphere(.016,'#f2d64b',-.012,.122,.008,{scale:[1,.4,1]});p.sphere(.016,'#f2d64b',.004,.124,-.014,{scale:[1,.4,1]});break;
+  case 'r-soup':p.cyl(.04,.06,'#efe6d6',0,.03,0,{},.05,14);p.cyl(.053,.012,'#5f8a4f',0,.066,0,{},.05,14);break;
+  case 'g-coffee':p.cyl(.036,.15,'#f3ead3',0,.075,0,{},.046,14);p.cyl(.042,.05,'#6b4a33',0,.08,0,{},.045,14);p.cyl(.048,.014,'#2f2f2f',0,.157,0,{},.044,14);break;
+  default:p.cyl(.056,.034,'#d9b98a',0,.017,0,{ry:.5},.05,3);for(const [x,z] of [[.012,.008],[-.016,.004],[0,-.02]])p.sphere(.008,'#3f4f8f',x,.036,z);
+ }
+ return p.mesh();}
+export function trayModel(){const p=new Paint();p.box(.46,.014,.27,'#b07f57',0,0,0);for(const z of [-.135,.135])p.box(.46,.022,.012,'#8a5f40',0,.012,z);for(const x of [-.23,.23])p.box(.012,.022,.27,'#8a5f40',x,.012,0);p.box(.3,.004,.16,'#f3ead3',0,.009,0,{ry:.04});return p.mesh();}
 export function mallard(){const g=new T.Group(),b=new Builder(g);b.sphere(.22,'#8a7f72',0,.2,0,{scale:[1.1,.8,1.5]});b.sphere(.19,'#d9d2c4',0,.17,.02,{scale:[1,.6,1.3]});b.sphere(.13,'#2f6e4a',0,.42,.24);b.add(new T.TorusGeometry(.085,.012,6,14),mat('#f3ead3',{outline:false}),0,.33,.22,{rx:Math.PI/2});b.box(.1,.04,.14,'#d9b23a',0,.4,.38);for(const a of [-1,1])b.sphere(.018,mat('#1f2a26',{outline:false}),a*.07,.46,.31,{cast:false});b.add(new T.TorusGeometry(.04,.013,6,12,Math.PI*1.5),mat('#2f3d36'),0,.32,-.3,{ry:Math.PI/2});b.box(.05,.03,.08,'#d9b23a',.06,.02,0);b.box(.05,.03,.08,'#d9b23a',-.06,.02,0);b.flush();return g;}

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { Builder, mat, tex, sign, skyDome, sprite } from './gfx';
 import { person, tree, bench, lampPost, planter, findableModel, brassDuck, nightBus, type Figure } from './models';
-import { V, LOOKS, base, placeFindable, npcLife, addWalkers, addNpc, blobShadow, type Area, type Shared } from './areas';
+import { V, LOOKS, base, placeFindable, npcLife, addWalkers, addNpc, addExtra, blobShadow, type Area, type Shared } from './areas';
 import type { Save } from './state';
 
 // Warm light pools under lamps: additive decals instead of real lights, cheap on phones.
@@ -126,6 +126,9 @@ export function buildLibrary(shared:Shared):Area{
   for(const z of [-1.2,1.2]){b.box(.2,.04,.12,'#c9a04a',x,.84,z);b.cyl(.015,.3,'#c9a04a',x,.98,z);b.cyl(.06,.1,mat('#2f6e4a',{emissive:'#2f6e4a',emissiveIntensity:.5}),x,1.16,z,{rx:Math.PI/2},.06,10);b.sphere(.03,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.6,outline:false}),x,1.12,z,{cast:false});}
   for(const z of [-1.6,0,1.6])for(const side of [-1,1]){b.box(.42,.05,.42,'#5a3a2a',x+side*.95,.46,z);b.box(.05,.5,.42,'#5a3a2a',x+side*1.15,.72,z);}
   a.obstacles.push([x,0,1.5,4.6]);}
+ // v0.12: three readers at the long tables, away from anything you might want to pick up.
+ addExtra(a,6,-3.55,-1.6,Math.PI/2,'read',{seat:true,prop:'book',tint:'#5a3a6a'});addExtra(a,7,-1.65,1.6,-Math.PI/2,'write',{seat:true});b.box(.3,.012,.22,'#fbf7ee',-2.15,.826,1.6,{ry:.08});
+ addExtra(a,8,3.55,-1.6,-Math.PI/2,'read',{seat:true,prop:'book',tint:'#8a6a2f'});
  b.box(.3,.06,.22,'#3f5b8f',-2.4,.84,.4,{ry:.3});b.box(.28,.05,.2,'#7a2f2f',-2.75,.83,-.5,{ry:-.2});b.box(.3,.04,.22,'#f3ead3',2.8,.83,.9,{ry:.1});
  // Archive corner: Ines's desk and the microfilm reader.
  b.box(2.2,.85,.8,wood,-5.2,.43,-4.1);b.box(2.3,.06,.9,'#7a5236',-5.2,.88,-4.1);b.box(.5,.35,.4,'#efe2c2',-4.6,1.08,-4.15);b.box(.6,.04,.4,'#f3ead3',-5.6,.92,-4.0,{ry:.2});

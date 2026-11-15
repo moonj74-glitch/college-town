@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { Builder, Paint, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
-import { npcLife, Walker, STUDENT, MALLARD, BUSY, type Npc } from './life';
+import { npcLife, Walker, STUDENT, MALLARD, BUSY, type Npc, type Kind } from './life';
 export { npcLife };
-import { person, duck, mallard, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, type Figure } from './models';
+import { person, duck, mallard, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, SEAT_DROP, type Figure, type Look } from './models';
 import { DECOR, FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
 import { campusQuad, roomCorner, showcase } from './areas4';
@@ -38,6 +38,29 @@ const STUDENTS:{look:Parameters<typeof person>[0];pack?:string}[]=[
 export function addWalkers(a:Area,who:number[],spots:[number,number][]){return who.map((i,k)=>{const st=STUDENTS[i],fig=person(st.look,{legs:true,cast:false,far:true});
  if(st.pack){const p=new Paint();p.sphere(.13,st.pack,0,1.1,-.2,{scale:[1.25,1.5,.62]});p.box(.05,.3,.02,st.pack,-.12,1.2,.15);p.box(.05,.3,.02,st.pack,.12,1.2,.15);fig.body.add(p.mesh());}
  blobShadow(fig.root,0,0,.34);a.scene.add(fig.root);return new Walker(fig.root,fig.body,fig.rig,spots,k*3+i+1,STUDENT);});}
+// Extras (v0.12): students who sit and stand about indoors, reading, typing, chatting or having a
+// drink. They do not speak, never block what you are trying to use, and mind their own business
+// until you are right beside them, when they look up and wave.
+const EXTRAS:Look[]=[
+ {skin:'#d9a37c',hair:'#241a14',style:'short',top:'#7a9e7e',bottom:'#3a3f4a',shoes:'#efe6d6'},
+ {skin:'#f1d3b8',hair:'#7a4a2a',style:'long',top:'#c98bc2',bottom:'#4a5f7a',shoes:'#3a2a20',glasses:'square'},
+ {skin:'#6f4630',hair:'#15110f',style:'curly',top:'#e6a07a',bottom:'#5a5446',shoes:'#2a2a2a'},
+ {skin:'#e6bd98',hair:'#1f1a17',style:'bun',top:'#3f6f8f',bottom:'#3a3f4a',shoes:'#efe6d6'},
+ {skin:'#a8704e',hair:'#2b1d16',style:'buzz',top:'#d6a83a',bottom:'#3a3f4a',shoes:'#efe6d6',glasses:'round'},
+ {skin:'#f0cfae',hair:'#b5532a',style:'ponytail',top:'#5f8a8a',bottom:'#5a5446',shoes:'#3a2a20'},
+ {skin:'#8d5a3b',hair:'#1f1a17',style:'long',top:'#b8473a',bottom:'#4a5f7a',shoes:'#efe6d6'},
+ {skin:'#e9c4a0',hair:'#3a2a1f',style:'curly',top:'#8b6fae',bottom:'#3a3f4a',shoes:'#2a2a2a'},
+ {skin:'#c08a6a',hair:'#2a1d18',style:'bun',top:'#efe6d6',bottom:'#5a5446',shoes:'#3a2a20',glasses:'round'},
+];
+export type ExtraProp='book'|'cup'|'none';
+export function addExtra(a:Area,i:number,x:number,z:number,ry:number,kind:Kind,o:{seat?:boolean;prop?:ExtraProp;tint?:string}={}){
+ const fig=person(EXTRAS[i%EXTRAS.length],{seat:o.seat,cast:false,far:true});fig.root.position.set(x,o.seat?-SEAT_DROP:0,z);fig.root.rotation.y=ry;
+ if(o.prop==='book'){const p=new Paint();p.box(.3,.02,.21,o.tint??'#7a2f2f',0,1.03,.33,{rx:-.55});p.box(.27,.012,.19,'#fbf7ee',0,1.04,.332,{rx:-.55});fig.body.add(p.mesh());}
+ if(o.prop==='cup'&&fig.rig){const p=new Paint();p.cyl(.036,.09,o.tint??'#f3ead3',.01,-.3,.07,{rx:.5},.042,12);fig.rig.elbowR.add(p.mesh());}
+ // Like the passers-by, extras can never hide a keepsake or a neighbor from you.
+ fig.root.traverse(m=>{(m as T.Mesh).raycast=()=>{};});
+ if(!o.seat)blobShadow(a.scene,x,z,.34);
+ a.scene.add(fig.root);a.npcs.push({id:`extra:${a.id}:${a.npcs.length}`,fig,yaw:ry,kind,extra:true});a.circles.push([x,z,.3]);return fig;}
 export function addMallard(a:Area,spots:[number,number][]){const root=new T.Group(),m=mallard();m.scale.setScalar(.8);m.traverse(o=>{o.castShadow=false;});root.add(m);blobShadow(root,0,0,.22);a.scene.add(root);return new Walker(root,m,undefined,spots,5,MALLARD);}
 export function blobShadow(scene:T.Object3D,x:number,z:number,r:number){const m=new T.Mesh(new T.CircleGeometry(r,20),mat('#000000',{basic:true,transparent:true,opacity:.18}));m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);return m;}
 export function base(id:AreaId,surface:'stone'|'wood'):Area{return {id,scene:new T.Scene(),bounds:[0,0,0,0],obstacles:[],circles:[],targets:[],spawns:{},surface,npcs:[],update(){},sync:()=>false};}
@@ -251,7 +274,7 @@ export function buildLab(shared:Shared):Area{
  for(const x of [-2.6,2.6]){b.cyl(.01,.9,'#2f2f2f',x,3.85,-1);b.cone(.3,.25,'#2f453d',x,3.3,-1,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.5,outline:false}),x,3.18,-1,{cast:false});}
  // v0.10: Gus's paper bridge table, by the pegboard.
  b.box(1.6,.06,.8,'#b07f57',-3.6,.86,2);for(const [dx,dz] of [[-.72,-.32],[.72,-.32],[-.72,.32],[.72,.32]])b.box(.06,.84,.06,'#6b4a33',-3.6+dx,.42,2+dz);
- b.box(.24,.16,.3,'#3f5b8f',-4.02,.97,2);b.box(.24,.16,.3,'#b8473a',-3.18,.97,2);b.box(.46,.006,.22,'#fbf7ee',-3.83,1.05,2,{rz:-.04});b.box(.46,.006,.22,'#fbf7ee',-3.37,1.05,2,{rz:.04});
+ b.box(.24,.16,.3,'#3f5b8f',-4.02,.97,2);b.box(.24,.16,.3,'#b8473a',-3.18,.97,2);
  b.cyl(.06,.08,'#9aa3a0',-2.98,.93,2.25,{},.06,12);for(let i=0;i<3;i++)b.cyl(.03,.008,'#c9c4b6',-2.98,.98+i*.01,2.25,{},.03,10);b.box(.3,.004,.4,'#fbf7ee',-4.2,.9,2.2,{ry:.3});
  sign(s,'PAPER BRIDGE · TRY IT',1.1,.18,-3.6,.62,2.41,{bg:'#315b50',fg:'#f5e7c3',size:70});
  a.obstacles.push([-3.6,2,1.7,.9]);a.targets.push({id:'act:bridge',label:'Try Gus’s paper bridge',pos:V(-3.6,1.1,2),reach:2.4});
@@ -259,7 +282,18 @@ export function buildLab(shared:Shared):Area{
  const gb=new Builder(gus.body);gb.box(.08,.14,.02,'#3f5b8f',.11,1.2,.17);gb.cyl(.01,.12,'#c6683f',.09,1.27,.18);gb.cyl(.01,.12,'#2f453d',.13,1.27,.18);gb.flush();blobShadow(s,-1.1,-2.5,.4);
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});
  const marble=placeFindable(a,shared,'galaxy-marble',4.25,1.11,-4.3,0,2.2);
- a.sync=()=>{const vis=!shared.owned.has('galaxy-marble');if(marble.g.visible!==vis){marble.g.visible=vis;marble.glint.visible=vis;return true;}return false;};
+ // v0.12: the sheet across the books shows the best bridge you have built: flat and sagging at first,
+ // folded once the first or second brief is met (4 or 6 washers), folded and braced after the third (10).
+ const sheets=[0,4,6,10].map((washers,k)=>{const p=new Paint();
+  if(!k){p.box(.46,.006,.22,'#fbf7ee',-.23,0,0,{rz:-.04});p.box(.46,.006,.22,'#fbf7ee',.23,0,0,{rz:.04});}
+  else{for(let i=0;i<6;i++)p.box(.92,.005,.054,'#fbf7ee',0,.02,-.09+i*.036,{rx:(i%2?1:-1)*.72});
+   if(k===3)for(const x of [-.2,0,.2])p.cyl(.03,.2,'#efe2c2',x,-.012,0,{rx:Math.PI/2,rz:Math.PI/6},.03,3);
+   for(let i=0;i<washers;i++)p.cyl(.03,.008,i%2?'#b9b4a6':'#d6d1c3',0,.044+i*.008,0,{},.03,10);}
+  const m=p.mesh();m.position.set(-3.6,1.05,2);m.visible=!k;s.add(m);return m;});
+ let sheet=0;
+ a.sync=(sv:Save)=>{const f=sv.hands.bridge.flags,want=f.includes('brief3')?3:f.includes('brief2')?2:f.includes('brief1')?1:0;let changed=false;
+  if(want!==sheet){sheets[sheet].visible=false;sheets[want].visible=true;sheet=want;changed=true;}
+  const vis=!shared.owned.has('galaxy-marble');if(marble.g.visible!==vis){marble.g.visible=vis;marble.glint.visible=vis;changed=true;}return changed;};
  a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);if(marble.glint.visible){const k=.7+.3*Math.sin(t*3);marble.glint.material.opacity=reduced?.7:k;}};
  return a;
 }
