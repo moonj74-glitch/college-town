@@ -4,7 +4,7 @@ One list of everything in the game that was invented or looked up along the way,
 
 How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
 
-Current as of v0.12.
+Current as of v0.13.
 
 ## 1. People
 
@@ -71,6 +71,7 @@ Current as of v0.12.
 - [ ] The guide and settings wording about voices, skip, replay and the volumes. (v0.11)
 - [ ] The first-day list: "Find your room." "Say hello to a neighbor." "Pick up something small that catches your eye." "Open the map in your journal." Its hints, its notices, and the closing line: "That's your first day done. The town is yours: wander wherever you like." (v0.12)
 - [ ] The map's labels and notes, such as "Not met yet", "Closed for the party", "Coffee and chess" for the Beanery, and "A very serious mallard". (v0.12)
+- [ ] "Show me the way": the button, the first-day invitation ("Something to try: Gus’s paper bridge in the Make Lab. How much can one sheet of paper hold?"), the line under the place name ("Showing the way to … · first the Make Lab door · 9 m, ahead to the left"), the names for the ways through ("the gate to the Student Commons", "the crosswalk to Maple Street", "the Halvard Hall door"), and the notices ("Follow the gold arrow…", "Here it is: … Use it whenever you are ready."). The idea came from ChatGPT’s design review; the wording is Claude Code’s. (v0.13)
 
 ## 6. Real-world facts used
 
@@ -104,6 +105,7 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] The six voice characters (musical sounds, not speech). (v0.11)
 - [ ] The theme and its seven arrangements. (v0.11)
 - [ ] The tray you carry on Dev's round and the small model for each order; the paper on Gus's table showing your best bridge. (v0.12)
+- [ ] The gold arrow and ring that mark the way. (v0.13)
 
 ## 9. Still unchecked by a person
 

@@ -30,8 +30,8 @@ const tray=page=>page.evaluate(()=>{const W=window.__CT.world,items=[...W.trayIt
 
 const ctx=await browser.newContext({viewport:{width:1280,height:800}});const page=await boot(ctx);current=page;
 
-await check('An existing visit never sees the first-day list, and the game says v0.12',async()=>{
- assert.match(await page.textContent('#level-label'),/LEVEL 1 · v0\.12/);assert.equal(await page.isVisible('#next-step'),false);
+await check('An existing visit never sees the first-day list, and the game shows its version',async()=>{
+ assert.match(await page.textContent('#level-label'),new RegExp('LEVEL 1 · v'+JSON.parse(fs.readFileSync('package.json','utf8')).version.split('.').slice(0,2).join('\\.')+'$'));assert.equal(await page.isVisible('#next-step'),false);
  await page.keyboard.press('KeyJ');await page.waitForSelector('[data-tab="next"]');assert.equal(await page.$('.firstday'),null);await resume(page);
  assert.match(await page.textContent('.key-hints'),/M\s*map/);});
 

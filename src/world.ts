@@ -7,6 +7,7 @@ import { buildCommons, buildApartment } from './areas4';
 import type { AreaId } from './content';
 import type { Save } from './state';
 import { orderModel, trayModel } from './models';
+import { mat } from './gfx';
 import { STAGE } from './life';
 import { ORDER_IDS, ORDER_SLOT } from './content';
 export type { Target };
@@ -15,7 +16,7 @@ export class World {
  shared:Shared={owned:new Set(),flags:new Set()};areas:Partial<Record<AreaId,Area>>;area:Area;private last?:Save;
  // Level 2 areas are built the first time someone travels there, keeping startup quick.
  private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared),party:()=>buildParty(this.shared),commons:()=>buildCommons(this.shared),apartment:()=>buildApartment(this.shared)};interaction:Target|null=null;
- onBurst?:()=>void;private ray=new T.Raycaster();private tray=new T.Group();private trayItems=new Map<string,T.Object3D>();carrying=false;private frameCost=0;private frameCount=0;quality=1;
+ onBurst?:()=>void;private ray=new T.Raycaster();private tray=new T.Group();private trayItems=new Map<string,T.Object3D>();carrying=false;beacon=new T.Group();private beaconAt:{x:number;y:number;z:number}|null=null;private frameCost=0;private frameCount=0;quality=1;
  constructor(public canvas:HTMLCanvasElement){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
   this.effect=new OutlineEffect(this.renderer,{defaultThickness:.0028,defaultColor:[.16,.2,.18],defaultAlpha:.7});
@@ -23,10 +24,16 @@ export class World {
   // The tray you carry on Dev's round rides with the camera, low in the view. It can't be picked or block picking.
   this.tray.add(trayModel());for(const id of ORDER_IDS){const m=orderModel(id);m.position.set(ORDER_SLOT[id]*.14,.008,0);m.visible=false;this.tray.add(m);this.trayItems.set(id,m);}
   this.tray.rotation.x=.42;this.tray.visible=false;this.tray.traverse(o=>{(o as T.Mesh).raycast=()=>{};});this.camera.add(this.tray);this.area.scene.add(this.camera);
+  // v0.13 "Show me the way": a gold arrow over the next door or the thing itself, and a ring on the ground below it.
+  const arrow=new T.Mesh(new T.ConeGeometry(.22,.46,4),mat('#f2b53a',{emissive:'#f2b53a',emissiveIntensity:.9}));arrow.rotation.x=Math.PI;arrow.name='way-arrow';
+  const ring=new T.Mesh(new T.RingGeometry(.42,.55,32),mat('#f2b53a',{basic:true,transparent:true,opacity:.55,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.name='way-ring';
+  // A soft column of light so the way reads from across the quad; it fades out near the ground.
+  const beam=new T.Mesh(new T.CylinderGeometry(.05,.11,1,10,1,true),mat('#ffd77a',{basic:true,transparent:true,opacity:.28,side:T.DoubleSide,fog:false}));beam.name='way-beam';(beam.material as T.Material).depthWrite=false;
+  this.beacon.add(arrow,ring,beam);this.beacon.visible=false;this.beacon.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});this.area.scene.add(this.beacon);
   this.camera.position.set(0,1.65,11);this.camera.rotation.order='YXZ';this.resize();this.renderer.shadowMap.needsUpdate=true;
  }
  get(id:AreaId):Area{let a=this.areas[id];if(!a){a=this.areas[id]=this.builders[id]();a.onBurst=()=>this.onBurst?.();if(this.last)a.sync(this.last);}return a;}
- enter(id:AreaId){if(this.area.id!==id){this.area=this.get(id);this.renderer.shadowMap.needsUpdate=true;}if(this.camera.parent!==this.area.scene)this.area.scene.add(this.camera);}
+ enter(id:AreaId){if(this.area.id!==id){this.area=this.get(id);this.renderer.shadowMap.needsUpdate=true;}if(this.camera.parent!==this.area.scene)this.area.scene.add(this.camera);if(this.beacon.parent!==this.area.scene)this.area.scene.add(this.beacon);}
  walkable(x:number,z:number){return this.inBounds(x,z)&&this.overlap(x,z)===0;}
  inBounds(x:number,z:number){const [x0,x1,z0,z1]=this.area.bounds;return x>x0&&x<x1&&z>z0&&z<z1;}
  // How far a point sits inside obstacles. A decoration placed where you stand must never trap you.
@@ -53,7 +60,14 @@ export class World {
    const score=d/slop+flat*.05;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
   return hit;}
  sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);this.carrying=s.cafe.tray.length>0;for(const [id,m] of this.trayItems)m.visible=s.cafe.tray.includes(id);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
- update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);this.placeTray();}
+ update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);this.placeTray();this.placeBeacon(t,reduced);}
+ // The way marker: set to a spot (a target's position) or null. It never casts a shadow or blocks picking.
+ setBeacon(p:{x:number;y:number;z:number}|null){this.beaconAt=p;}
+ private placeBeacon(t:number,reduced:boolean){const p=this.beaconAt,on=!!p&&STAGE.present;this.beacon.visible=on;if(!on||!p)return;
+  const [arrow,ring,beam]=this.beacon.children,top=Math.max(2.2,p.y+1);this.beacon.position.set(p.x,0,p.z);
+  // The arrow grows with distance (up to three times) so it stays easy to spot; close up it is its own size.
+  const far=Math.min(3,Math.max(1,Math.hypot(this.camera.position.x-p.x,this.camera.position.z-p.z)/7));arrow.scale.setScalar(far);
+  arrow.position.y=top+.2*far+(reduced?0:Math.sin(t*2.6)*.12*far);arrow.rotation.y=reduced?0:t*1.2;ring.position.y=.03;beam.scale.set(far,top,far);beam.position.y=top/2;}
  // Keep the tray at the bottom of the picture whatever the field of view or the shape of the screen.
  private placeTray(){const on=this.carrying&&STAGE.present;this.tray.visible=on;if(!on)return;const d=.3,h=Math.tan(this.camera.fov*Math.PI/360)*d,k=Math.max(.6,Math.min(1,this.camera.aspect/1.3))*d/.62*.66;this.tray.position.set(0,-h*.84,-d);this.tray.scale.setScalar(k);}
  resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);this.applyShift();}

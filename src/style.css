@@ -137,3 +137,9 @@ dialog.talk .buttons{margin-top:8px}
 .firstday ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.firstday li{display:grid;grid-template-columns:1.4em 1fr;font-size:.92rem}.firstday li.done span{color:#5f6f63;text-decoration:line-through;text-decoration-color:#9aa59a}
 .firstday li b{color:#2c6a59}.firstday small{display:block;font-size:.8rem;color:#5f6f63}
 .firstday .fine{margin:10px 0 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.firstday .fine button{min-height:36px;padding:6px 12px;font-size:.82rem}
+/* v0.13: "Show me the way". */
+.where-next .way-btn{margin-top:8px;min-height:36px;padding:6px 12px;font-size:.82rem}
+.firstday .invite{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#f6ecd2;font-size:.88rem;display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+.firstday .invite .way-btn{min-height:36px;padding:6px 12px;font-size:.82rem}
+.way-on{border:2px solid #f2b53a;border-radius:10px;background:#fff6dc;padding:8px 12px;margin:10px 0;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.way-on button{min-height:36px;padding:6px 12px;font-size:.82rem}

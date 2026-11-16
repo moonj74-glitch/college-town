@@ -1,4 +1,4 @@
-# College Town v0.12
+# College Town v0.13
 
 A small first-person college town. Level 1 is a compact square on a golden afternoon, Level 2 is Library Hill at dusk, and Level 3 is the college's hundredth-birthday party on the quad at night. Each level has neighbors to meet, six keepsakes to find and an optional story to follow. You also have a room to decorate. Nothing to pass, nowhere you have to be.
 
@@ -78,6 +78,7 @@ Every keepsake you own can be on display at once in Room 2B: the first three in 
 - The group photo from the finale hangs above your bed; look at it to see the photo and the credits again.
 - **Map (v0.12):** press M, or open the journal's Map tab. *This place* is a plan of where you are, drawn from the town itself: numbered pins for doors, people, activities and landmarks, with how far and which way each one is. *The whole town* shows all eight places, how they connect, and what is in each. Keepsakes you haven't found are never on the map.
 - **First day (v0.12):** a brand-new visit gets four optional steps (find your room, say hello, pick up a keepsake, open the map). It is kept on this device only and can be hidden at once.
+- **Show me the way (v0.13):** the journal's Where next offers "Show me the way" for the next Campus Life and hands-on activity, and a brand-new visit's first-day card invites you to Gus's paper bridge. A gold arrow then marks the next door, the Night Bus stop or the thing itself, with how far and which way under the place name. It steps aside when you arrive, stops with one button, and is never saved.
 
 ## Controls
 
@@ -87,7 +88,7 @@ Touch: the left stick walks, or put your thumb anywhere in the lower left and th
 
 ## Play without installing anything
 
-Open `College-Town.html` (from `College-Town-v0.12-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
+Open `College-Town.html` (from `College-Town-v0.13-single-file.zip`, or build it with `npm run build:single`) by double-clicking it. It runs from your computer with no server. Your visit saves in that browser.
 
 To put it on a phone, host the built site (`dist/` or the built-site ZIP) on any static web host, open it on the phone, and choose "Add to Home Screen". Once it has been opened, it works offline.
 
@@ -112,7 +113,7 @@ The production files are in `dist/`. `base: './'` permits serving the directory 
 
 ## Test the built site on your own devices
 
-Extract `College-Town-v0.12-built-site.zip`. It contains only `college-town-site/`.
+Extract `College-Town-v0.13-built-site.zip`. It contains only `college-town-site/`.
 
 On a computer with Python 3, run from the extracted ZIP's parent directory:
 
@@ -142,6 +143,8 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 - `node tests/hands.mjs`: v0.10 browser checks: a schema 5 save upgrading from storage, each hands-on activity from discovery to keepsake, the café round across areas with a reload mid-round, all 21 keepsakes displayed apart and readable, display controls, replays, the room exit, export and fresh-profile restore, refused invalid imports, two tabs and the phone layout (touch emulation).
 - `node tests/alive.mjs`: v0.11 browser checks: neighbors moving, waving and blinking; the docked conversation with the speaker in view; typed captions, skip and say-again; a voice for every neighbor; a tune for every place; the two new volumes; walking students and the mallard; reduced motion; cheering at the party; pausing sound when hidden; and loudness measured offline (nothing clips, voices match). Audio is checked by schedule and measurement, not by ear.
 - `node tests/town.mjs`: v0.12 browser checks: the map (no keepsakes on it, every usable thing pinned, who is where matching each place), students indoors (nothing blocked), the carried tray, the bridge on Gus's table, the first-day list, and phone emulation.
+- `node tests/way.mjs`: v0.13 browser checks: following the gold marker through real doors (and the Night Bus) to every Campus Life and hands-on activity, arrival, stopping, the first-day invitation, nothing saved, and phone emulation.
+- `node tests/desktop.mjs`: the single-file build opened from disk on this computer's installed Microsoft Edge and on Playwright's own Gecko and WebKit builds (these are not the installed Firefox, and not Safari). Run `npm run build:single` first.
 - `node tests/controls.mjs`: browser checks for tap and click to use, dragging never using anything, reach, easing to a stop, collisions, the floating touch stick and a phone tap (touch emulation, not a real phone).
 - `node tests/performance.mjs`: a five-minute scripted walk on the production preview. Run `npm run build` first.
 - Results are recorded in `verification/` and summarized in `CLAUDE.md`.
