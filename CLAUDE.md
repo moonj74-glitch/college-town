@@ -1,6 +1,6 @@
-# College Town v0.11 — the town comes alive
+# College Town v0.12 — finding your way, and more to see
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,48 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.12 finding your way, and more to see (Claude Code, 2026-11-15 to 2026-11-16)
+
+**Request and scope.** Jason: “if you can improve this in any way, please do now”, then “finish up what you were working on and come to a good stopping point”. Claude Code took steps 4–6 of the plan recorded under v0.11 “Next, proposed and not started”.
+- College Town only. No new levels, stories or activities; no paid services; nothing deployed.
+- Started from `5587770` (v0.11.0). **The save format is unchanged (schema 6).**
+
+**Campus map** (`src/map.ts`; journal Map tab, or M).
+- *This place:* a plan drawn from the area’s own bounds, obstacles and usable things, so it cannot drift from the town. Numbered pins for ways out, people, things to do and landmarks; the legend says how far and which way each is from where you face; an arrow shows you; north is up.
+- Never shown: keepsakes not yet found, the Oddities clue spots, and the capsule’s paving stone. People you haven’t met appear as “Not met yet”. Badges and earned keepsakes show beside activities. At the party, closed doors say so.
+- *The whole town:* all eight places, the doors and Night Bus between them, and for each place: keepsakes found, people, activities, the story’s state and how to get there.
+- The SVG is decorative to screen readers; the legend and the list carry the same information as text.
+
+**First-day list** (`src/firstday.ts`).
+- Starts only when the guide opens by itself on a brand-new visit. Four optional steps: find your room, say hello to a neighbor, pick up a keepsake, open the map. Shown under the place name and as a card on Where next, with a short notice as each is done, then a closing notice. “Hide this list” turns it off at once.
+- Kept in `localStorage` (`college-town-firstday`), never in the save. Existing visits never see it. A case you have started takes the line under the place name first.
+
+**More to see.**
+- Nine students indoors who do not speak: six in the Student Commons (two studying, one with a drink, one reading on the couch, two chatting) and three at the library tables. A seated build and reading, chatting and sipping poses were added. They mind their own business until you are beside them (about 2.3 m), then look up and wave; with reduced motion they hold their pose. They cannot be picked or hide anything, and every door, activity, person and keepsake in both rooms stays reachable (checked).
+- Dev’s round: the tray you carry is in view at the bottom of the screen, showing exactly the orders still on it (one small model per order). It follows you indoors, hides on the title screen, comes back after a reload, and cannot be picked or block a sight line.
+- Gus’s table shows the best paper bridge you have built: a sagging flat sheet, then a folded one with washers, then folded and braced.
+
+**Review sheet.** `REVIEW_SHEET.md` gathers every invented detail and every real-world fact from v0.2 to v0.12 as a checklist for Jason, including the open question about his full name in the credits.
+
+**Small changes.** The guide, settings and on-screen key hints mention M for the map. Version 0.12.0; the offline cache is renamed.
+
+**Details invented in v0.12 (Jason should review):** the nine indoor students and their looks; the first-day wording and notices; the map’s labels (“Not met yet”, “Coffee and chess”, “A very serious mallard” and the like); the six order models on the tray.
+
+**Verification (v0.12, Linux cloud container, Node 22.22.0, headless Chromium 153.0.8010.12 with SwiftShader):**
+- **Type check and production build:** PASS. `assets/index-BTYle53h.js` 989.95 kB (gzip 295.36 kB), `assets/index-B77-xmBx.css` 27.49 kB.
+- **`npm test`:** 112/112 PASS. The earlier 90 (one widened to the new poses) plus 22 new: 13 for the map (built from real layouts captured from the game: bearings, no keepsakes or clue spots, numbering order, strangers stay anonymous, pins inside the picture and apart, the town overview) and 9 for the first-day list, the indoor students and the tray slots.
+- **Earlier browser suites, unchanged, all with no page errors:** `browser.mjs` 26/26, `campus.mjs` 20/20, `controls.mjs` 10/10, `hands.mjs` 13/13, `alive.mjs` 15/15.
+- **`node tests/town.mjs` (new):** 13/13 PASS, no page errors: an existing visit never sees the list; the map pins everything usable and nothing hidden, keeps up with people met and badges, and has a plan for each place; the whole-town view, with the table of who is where checked against every place; students in both rooms with every target still usable and no sight line blocked; students keep to themselves, wave up close, hold still with reduced motion; the tray (contents, picking, indoors, title screen, reload, putting it down); the bridge sheets; the save still schema 6 with the same fields; a brand-new visit’s list from start to finish and not coming back; hiding the list; phone touch emulation (no sideways scrolling, no tiny buttons, tray smaller).
+- **Single-file build:** `dist-single/College-Town.html` (1,018,342 bytes). Opened from disk, it showed “LEVEL 1 · v0.12”, said “Saved” after a walk, and held schema 6 after a reload. No page errors, no test hooks.
+- **Packages:**
+  - `College-Town-v0.12-built-site.zip`, SHA-256 `1adc8c75d640eaffc598666bad14ec03ffd9b310f93754408402002faaee2eba`;
+  - `College-Town-v0.12-single-file.zip`, SHA-256 `6ec54216a1a77bd6f2b86b3383cc4dc50668833e899dd4019954fa44adf587b2`.
+- **Screenshots** of the map (desktop and phone), the town view, the Commons and library students, the tray, the bridge and the first-day card were checked by eye.
+- **NOT DONE in v0.12:** the independent review agent stopped at a usage limit before reporting, so this release has no independent review. The five-minute performance route was not re-run; v0.12 adds nine seated figures indoors and nothing outdoors, so the quad route would not show them anyway.
+- **NOT TESTED:** a real iPhone or Android phone, Safari, Firefox, a real screen reader, listening to the audio, and a human playtest.
+
+Evidence is in `verification/v0.12/`.
 
 ## Built — v0.11 the town comes alive (Claude Code, 2026-11-13)
 
@@ -675,6 +717,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-11 (Claude Code):** v0.10 is committed on `stage1-prototype`. Still no deployment. `CURRENT_WORK.md` is the short working record.
 
 **Update 2026-11-13 (Claude Code):** v0.11 is committed on `stage1-prototype`. Still no deployment.
+
+**Update 2026-11-16 (Claude Code):** v0.12 is committed on `stage1-prototype`. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 

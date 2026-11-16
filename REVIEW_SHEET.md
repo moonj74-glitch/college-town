@@ -1,0 +1,112 @@
+# College Town: review sheet
+
+One list of everything in the game that was invented or looked up along the way, so Jason can approve it, change it or strike it in one pass. It is gathered from the "Details invented" and "Facts used" notes in `CLAUDE.md`, which stays the full record. The version in brackets is where each item first appeared.
+
+How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
+
+Current as of v0.12.
+
+## 1. People
+
+**From Jason's plan (with ChatGPT), with these additions by Claude Code**
+- [ ] Gus Albright stands inside the Make Lab, not in front of it. (v0.2)
+- [ ] Gus mentions Priya, a first-year who is building the cardboard robot. (v0.2) She is also one of the two chess players in the Oddities Trail. (v0.7)
+- [ ] Theo Park's community college is "Lakeshore Community College". He pulls espresso at the Beanery three mornings a week. (v0.2)
+- [ ] Rosa Delgado's apprenticeship is four years with night classes, found through a cousin. She spotted cedar waxwings in the ginkgo. (v0.2)
+- [ ] Rosa works an evening shift moving lamp timers and likes bats. She shows the 1988 facilities log; she did not write it. (v0.3)
+
+**Created by Claude Code**
+- [ ] Ines Okoro, archivist. She started as a student shelving books. (v0.3)
+- [ ] Sam Whitfield, Writing Center tutor and history grad student who avoids "the d-word". (v0.3) Sam's toast at the party. (v0.5)
+- [ ] Dev Raman runs the Night Owl noodle truck, studied two years of mechanical engineering, wired his own truck, and is a stargazer. His fortune cookie says "Notice first." (v0.3)
+- [ ] Dev covers the Beanery's afternoon window before the noodle truck opens. (v0.10)
+- [ ] Ms. Adeyemi, the counselor. Kit, the other chess player. Jordan, the roommate. Mr. Pruitt, the landlord. Kai, the friend who needs support in the Wellness week. (v0.7)
+- [ ] Prof. Hollis signs as "M. Hollis". Dean, a mallard drake who wandered into the lab in 1962. (v0.3)
+- [ ] Five unnamed students who walk the quad and Library Hill, and their looks. (v0.11)
+- [ ] Nine unnamed students indoors, and their looks: six in the Student Commons (two studying, one with a drink, one reading on the couch, two chatting) and three reading or writing in the library. They do not speak. (v0.12)
+- [ ] The mallard on the quad by day, and its notice: "The campus mallard regards you with the patience of a tenured professor." (v0.11) The very serious mallard at the party. (v0.5)
+
+## 2. Places, names and dates
+
+- [ ] The college was founded in 1926, so 2026 is its centennial. (v0.3)
+- [ ] The library is the "Hollis Library". (v0.3)
+- [ ] The statue plaque adds "Founder of the Make Lab · 'Notice first.'" The Make Lab sign says "EST. 1962". The statue was dedicated in 1971. (v0.2, v0.3)
+- [ ] The rare pin is a "1962 Hollis Society" pin. (v0.2)
+- [ ] The Quad Courier, the 1962 student paper, and its wording. (v0.3)
+- [ ] The 1988 steps renovation, when the sundial moved 20 feet north. (v0.3)
+- [ ] The noodle truck is called the Night Owl. (v0.3)
+- [ ] The Student Commons and Maple Street (Apartment 3B). Northgate State, in the award letters. (v0.7)
+- [ ] The Commons posters: Writing Center, Night Market, Wellness walk-in hours 4–7 pm. (v0.8)
+
+## 3. Stories
+
+**The Goose That Wasn't**
+- [ ] The "goose" claim traces to Rosa's old bird-walk map. Who drew the label is never determined. (v0.2)
+- [ ] The case closes with Rosa's note plus the ink test, or with the reveal. At least two statue features are needed before Rosa shares her note. (v0.2)
+
+**The Hollis Time Capsule**
+- [ ] What is in the capsule: a class photo, a slide rule, twelve letters and a brass duck. Hollis's letter about Dean. (v0.3)
+- [ ] The three student letters and their signers: Ruth, class of '64, on the clanking Halvard radiator; a hungry engineering student hoping for flying cars; J.T., whose first Make Lab radio only picks up the weather. (v0.4)
+- [ ] The brass plate on the statue: "& DEAN, A VERY SERIOUS DUCK · 1962, added by Facilities." (v0.4)
+
+**The New Capsule**
+- [ ] The party itself, and what each neighbor would add to the capsule. (v0.5)
+- [ ] The rare 1926 opening-day ticket. (v0.5)
+- [ ] Ines's line about your note ("A visitor's note about…"). (v0.6)
+- [ ] The credits wording. **Please confirm you want your full name, "Jason Moon", in the credits.** (v0.5)
+
+## 4. Activities: wording and numbers
+
+- [ ] Campus Life: the six student files; the award letters and every amount of money; the nine apartment events; the pop-up events and twists; all activity wording. (v0.7)
+- [ ] Paper bridge: the three briefs (4 washers over 12 cm, 6 over 16 cm, 10 over 20 cm) and the model's numbers (stiffness 1, 8 and 20; folding at 3 cm). The numbers are invented and the panel says the model is simplified. (v0.10)
+- [ ] Beanery round: the six orders and their cards. (v0.10)
+- [ ] Mini zine: the three starter covers and eight stickers. (v0.10)
+- [ ] The three earned keepsakes (paper bridge model, framed zine, Beanery mug), and Theo's and Gus's new lines. (v0.10)
+
+## 5. Words on screen
+
+- [ ] The next-step line and the journal's "Where next" wording. (v0.6)
+- [ ] The guide and the "With honors" certificate. (v0.8)
+- [ ] The guide's wording about tapping. (v0.9)
+- [ ] The guide and settings wording about voices, skip, replay and the volumes. (v0.11)
+- [ ] The first-day list: "Find your room." "Say hello to a neighbor." "Pick up something small that catches your eye." "Open the map in your journal." Its hints, its notices, and the closing line: "That's your first day done. The town is yours: wander wherever you like." (v0.12)
+- [ ] The map's labels and notes, such as "Not met yet", "Closed for the party", "Coffee and chess" for the Beanery, and "A very serious mallard". (v0.12)
+
+## 6. Real-world facts used
+
+These need a check. The history items should get the qualified review that `CLAUDE.md` asks for.
+
+**Checked online during the build**
+- [ ] One international foot is exactly 0.3048 m, so 20 ft is 6.096 m; fixed by the 1959 international yard and pound agreement. Source checked: Wikipedia, "Foot (unit)". (v0.3)
+- [ ] Aging wood-pulp paper gives off vanillin and benzaldehyde, part of the "old book smell". Source checked: Science History Institute, *Distillations*. (v0.3)
+
+**From general knowledge, not re-checked**
+- [ ] Galileo observed Jupiter's four largest moons in January 1610. Bats are mammals and many eat insects. Moths gather at lamps on autumn evenings. Slide rules were common before pocket calculators. (v0.3)
+- [ ] Firework colors: red from strontium, green from barium, blue from copper compounds, yellow from sodium. (v0.5)
+- [ ] Food safety: poultry 165°F, egg dishes 160°F, reheated leftovers 165°F, refrigerate within 2 hours, the 40–140°F danger zone, don't wash raw poultry (USDA FSIS); 20 seconds of handwashing (CDC); MyPlate proportions (USDA). (v0.7)
+- [ ] Health: adults need at least 7 hours of sleep (CDC); 150 minutes of moderate activity a week (U.S. Physical Activity Guidelines, 2018); the 988 Suicide & Crisis Lifeline (launched 2022). (v0.7)
+- [ ] Financial aid: Pell Grants are need-based and not repaid; subsidized loan interest is covered while enrolled at least half-time; unsubsidized interest accrues; Parent PLUS loans are in the parent's name; work-study is earned. The loan explorer uses an illustrative 6.5%. (v0.7)
+- [ ] History: radio broadcasting began in 1920; ballpoint pens went on sale in the U.S. in late 1945; the GI Bill passed in 1944; slide rules and punched cards were in use in 1962; Title IX passed in 1972; the Basic Educational Opportunity Grant was created in 1972 and renamed the Pell Grant in 1980; scientific pocket calculators arrived in 1972; the ADA was signed July 26, 1990; 1.44 MB floppy disks; online catalogs replaced card catalogs. (v0.7)
+- [ ] Nursing: an associate degree in nursing leads to RN licensing. (v0.7)
+- [ ] Ecology: less mowing helps bees, night lighting harms moths, leaf litter shelters insects. The directions follow published field studies; the model and its numbers are made up and labeled. (v0.7)
+
+## 7. Care taken with sensitive topics
+
+- [ ] Wellness Center: no diagnoses; the disclaimer gives the 988 Suicide & Crisis Lifeline and emergency services; the supportive choice for Kai also mentions 988. (v0.7)
+- [ ] Bursar's Aid Lab: says it is not financial advice; all schools and amounts are labeled illustrative. (v0.7)
+- [ ] Counselor's Files: several pathways fit each student; a four-year degree is never the only right answer. (v0.7)
+- [ ] The goose case: nobody is identified or blamed for the label. (v0.2)
+
+## 8. Look and sound
+
+- [ ] The character face design: eye whites, highlights, cheeks and a smile. (v0.9)
+- [ ] What each neighbor is busy with: Theo draws, Rosa works on her lamp, Gus tinkers, Dev polishes a mug or stirs, Ines sorts cards, Sam writes, Ms. Adeyemi types. (v0.11)
+- [ ] The six voice characters (musical sounds, not speech). (v0.11)
+- [ ] The theme and its seven arrangements. (v0.11)
+- [ ] The tray you carry on Dev's round and the small model for each order; the paper on Gus's table showing your best bridge. (v0.12)
+
+## 9. Still unchecked by a person
+
+- Nobody has listened to the music or the voices. Levels were measured, not heard.
+- A real iPhone or Android phone, Safari, Firefox and a real screen reader are untested.
+- No human playtest of difficulty, fun or comfort.

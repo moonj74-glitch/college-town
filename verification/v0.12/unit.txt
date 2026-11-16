@@ -1,0 +1,21 @@
+
+> college-town@0.12.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/user/college-town
+
+ ✓ tests/state.test.ts (39 tests) 45ms
+ ✓ tests/hands.test.ts (14 tests) 25ms
+ ✓ tests/map.test.ts (13 tests) 35ms
+ ✓ tests/campus.test.ts (16 tests) 20ms
+ ✓ tests/town.test.ts (9 tests) 24ms
+ ✓ tests/controls.test.ts (5 tests) 5ms
+ ✓ tests/alive.test.ts (16 tests) 1046ms
+   ✓ living figures > every activity keeps arms within natural limits, and busy ones actually move  686ms
+
+ Test Files  7 passed (7)
+      Tests  112 passed (112)
+   Start at  05:48:03
+   Duration  1.55s (transform 646ms, setup 0ms, collect 1.22s, tests 1.20s, environment 1ms, prepare 569ms)
+

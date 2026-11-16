@@ -2,7 +2,27 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Milestone in hand: v0.11 "the town comes alive"
+## Latest milestone: v0.12 "finding your way, and more to see"
+
+- **Source:** started from `5587770` (v0.11.0). Save schema 6, unchanged.
+- **Added:** a campus map (journal Map tab, or M); a first-day list for brand-new visits (kept on the device, not in the save); nine non-speaking students in the Student Commons and the library; the tray in your hands on Dev's round; the bridge on Gus's table; `REVIEW_SHEET.md`.
+- **Checks:** unit 112/112; browser 26/26, campus 20/20, controls 10/10, hands 13/13, alive 15/15, town 13/13 (new); single file opened from disk and saved. See `CLAUDE.md`, "Built — v0.12".
+- **Not done:** an independent review (the review agent hit a usage limit) and the performance route.
+- **Not tested:** by ear, a real phone, Safari, Firefox, a real screen reader, a human playtest.
+
+## Next (not started)
+
+- Run an independent review of v0.12 when usage allows, and fix what it finds.
+- Jason works through `REVIEW_SHEET.md`.
+- Still needing Jason's go-ahead: a private hosted link for a real phone test; real spoken voices.
+
+## One next action
+
+Jason plays the v0.12 single-file package on a computer with the sound on: press M on the quad, walk into the Student Commons, and say whether the map helps and the voices and music are pleasant.
+
+## Previous milestone: v0.11 (kept for reference)
+
+### v0.11 "the town comes alive"
 
 - **Source:** started from `ee4f101126e97a3087415ed81fe2fd3fe15c01e5` (v0.10.0, save schema 6).
 - **Request:** on 2026-11-13 Jason asked what would most improve the game, then said: "Go with character sound-voices and start the first milestone. Don't wait for me to test."
@@ -46,18 +66,4 @@ See `CLAUDE.md` "Built — v0.11" for exact results. Suites:
 - **By ear:** nobody has heard the music or the voices yet. Levels were measured, not listened to.
 - A real iPhone or Android phone; Safari; Firefox; a real screen reader; a human playtest.
 
-## Next milestone (proposed, not started)
-
-Steps 4–6 of the proposal:
-- a short, skippable move-in day and a campus map in the journal;
-- more of the doing in the 3D world (a visible tray, the bridge bending on Gus's table, Theo pinning your zine), and a fuller Student Commons;
-- one review sheet gathering every invented detail and fact for Jason to approve.
-
-Still needing Jason's go-ahead: a private hosted link for a real phone test.
-
-## One next action
-
-Jason plays the v0.11 single-file package on a computer with the sound on:
-1. Walk up to Theo and talk with him.
-2. Ride the Night Bus to Library Hill.
-3. Say whether the voices and music are pleasant, too loud, too quiet or annoying, and whether the people feel alive.
+v0.11's proposed next steps (map, more in-world doing, a fuller Commons, a review sheet) were built in v0.12.

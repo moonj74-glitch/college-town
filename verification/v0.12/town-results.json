@@ -1,0 +1,59 @@
+{
+  "category": "Automated Chromium browser testing; phone checks are touch emulation",
+  "browser": "153.0.8010.12",
+  "results": [
+    {
+      "name": "An existing visit never sees the first-day list, and the game says v0.12",
+      "result": "PASS"
+    },
+    {
+      "name": "The map: M opens a plan of where you are, with a numbered pin for everything usable and no keepsakes",
+      "result": "PASS"
+    },
+    {
+      "name": "The map keeps up: people you have met are named, badges show, and each place has its own plan",
+      "result": "PASS"
+    },
+    {
+      "name": "The whole town: eight places, where you are, and who is where (checked against the town itself)",
+      "result": "PASS"
+    },
+    {
+      "name": "Students sit and stand about the Commons and the library, and nothing there is blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "They mind their own business from across the room, look up and wave when you are beside them, and hold still with reduced motion",
+      "result": "PASS"
+    },
+    {
+      "name": "Dev’s round: the tray is in your hands, shows exactly what is left, and never gets in the way",
+      "result": "PASS"
+    },
+    {
+      "name": "Gus’s table shows the best paper bridge you have built",
+      "result": "PASS"
+    },
+    {
+      "name": "The save is untouched by all of this: still schema 6, with the same fields",
+      "result": "PASS"
+    },
+    {
+      "name": "A brand-new visit gets a first-day list: four optional steps, ticked as you do them, then gone for good",
+      "result": "PASS"
+    },
+    {
+      "name": "The list can be hidden at once, and a case you start takes over the line under the place name",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone (touch emulation): the map fits the screen without sideways scrolling, and the tray rides low",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}
