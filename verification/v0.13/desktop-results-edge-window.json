@@ -1,0 +1,13 @@
+[
+ {
+  "engine": "msedge",
+  "version": "157.0.4341.60",
+  "label": "LEVEL 1 · v0.13",
+  "webgl": true,
+  "mapPins": 15,
+  "wayLine": "Showing the way to Gus’s Paper Bridge · first the Make Lab door · 17 m, ahead to the left",
+  "afterReload": "Saved",
+  "errors": [],
+  "result": "PASS"
+ }
+]

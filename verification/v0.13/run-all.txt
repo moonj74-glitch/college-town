@@ -1,0 +1,26 @@
+node v26.13.1, 2026-11-16T07:05:27Z, commit 6ce8a19
+tsc PASS
+ Test Files  8 passed (8)
+      Tests  116 passed (116)
+== browser
+exit 0
+pass 26 fail 0
+== campus
+exit 0
+pass 20 fail 0
+== controls
+exit 0
+pass 10 fail 0
+== hands
+exit 0
+pass 13 fail 0
+== alive
+exit 0
+pass 15 fail 0
+== town
+exit 0
+pass 14 fail 0
+== way
+exit 0
+pass 8 fail 0
+finished 2026-11-16T07:35:10Z

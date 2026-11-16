@@ -1,0 +1,5 @@
+Source commit 6ce8a19 (v0.13.0). Windows 11, Node v26.13.1, Vite 7, built 2026-11-16.
+dist/assets/index-B6XuYA7a.js 993.74 kB (gzip 296.66 kB); dist/assets/index-sneV_MCO.css 28.04 kB.
+dist-single/College-Town.html 1,022,682 bytes, SHA-256 c333690adde3d9995f002d2234b760f15545aaa76c26cf1bf7a6e21404c24d42. No test hooks (__CT) in either build.
+College-Town-v0.13-built-site.zip 321,148 bytes, SHA-256 1d528c7fd995100e00cbb23ee40ff7c229e6a68fbbcaacc66750f16c72afe1fa (college-town-site/, made with 7-Zip, forward-slash paths).
+College-Town-v0.13-single-file.zip 291,058 bytes, SHA-256 4d02eed27cef858582b4cb939e9b258f49426521773f4846f080ed038df6a174 (College-Town.html, byte-identical to the tested file).

@@ -1,0 +1,30 @@
+[
+ {
+  "engine": "msedge",
+  "version": "157.0.4341.60",
+  "label": "LEVEL 1 · v0.13",
+  "webgl": true,
+  "mapPins": 15,
+  "wayLine": "Showing the way to Gus’s Paper Bridge · first the Make Lab door · 18 m, ahead to the left",
+  "afterReload": "Saved",
+  "errors": [],
+  "result": "PASS"
+ },
+ {
+  "engine": "firefox",
+  "result": "FAIL",
+  "error": "Error: browserType.launch: spawn UNKNOWN\nCall log:\n\u001b[2m  - <launching> C:\\Users\\jason\\AppData\\Local\\ms-playwright\\firefox-1555\\firefox\\firefox.exe -no-remote -headless -profile C:\\Users\\jason\\AppData\\Local\\Temp\\playwright_firefoxdev_profile-YZe1ew -juggler-pipe -silent\u001b[22m\n",
+  "errors": []
+ },
+ {
+  "engine": "webkit",
+  "version": "27.2",
+  "label": "LEVEL 1 · v0.13",
+  "webgl": true,
+  "mapPins": 15,
+  "wayLine": "Showing the way to Gus’s Paper Bridge · first the Make Lab door · 19 m, ahead to the left",
+  "afterReload": "Saved",
+  "errors": [],
+  "result": "PASS"
+ }
+]

@@ -2,23 +2,30 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.12 "finding your way, and more to see"
+## Latest milestone: v0.13 "the v0.12 review, and Show me the way"
 
-- **Source:** started from `5587770` (v0.11.0). Save schema 6, unchanged.
-- **Added:** a campus map (journal Map tab, or M); a first-day list for brand-new visits (kept on the device, not in the save); nine non-speaking students in the Student Commons and the library; the tray in your hands on Dev's round; the bridge on Gus's table; `REVIEW_SHEET.md`.
-- **Checks:** unit 112/112; browser 26/26, campus 20/20, controls 10/10, hands 13/13, alive 15/15, town 13/13 (new); single file opened from disk and saved. See `CLAUDE.md`, "Built — v0.12".
-- **Not done:** an independent review (the review agent hit a usage limit) and the performance route.
-- **Not tested:** by ear, a real phone, Safari, Firefox, a real screen reader, a human playtest.
+- **Source:** started from `482a2e2` (v0.12.0 plus the v21 handoff). Review fix `e56a032`; feature `6ce8a19`. Save schema 6, unchanged.
+- **Review of v0.12** (Claude Code, plus Vibe Code independently): one real bug fixed. A restored backup kept the first-day list running. No map spoilers. Students block nothing, and a new walk-to check proves it. Three Vibe points rejected with reasons (see `CLAUDE.md`).
+- **Added:** "Show me the way", ChatGPT's top design pick. A gold arrow with a light column leads to the next Campus Life or hands-on activity (from Where next), or to Gus's bridge (from a new visit's first-day card). It goes through doors and the Night Bus, ends on arrival, and is never saved.
+- **Checks on `6ce8a19`:** unit 116/116; browser 26/26, campus 20/20, controls 10/10, hands 13/13, alive 15/15, town 14/14, way 8/8 (new). The single file passed on the installed Edge 157 (visible window and headless) and on Playwright's WebKit (not Safari). Playwright's Gecko build would not start. See `CLAUDE.md`, "Built — v0.13".
+- **Not done:** the performance route (optional).
+- **Not tested:** by ear, a real phone, Safari, the installed Firefox, a real screen reader, a human playtest.
 
 ## Next (not started)
 
-- Run an independent review of v0.12 when usage allows, and fix what it finds.
-- Jason works through `REVIEW_SHEET.md`.
+- Jason works through `REVIEW_SHEET.md` (now including the v0.13 wording and the gold arrow).
+- ChatGPT's next ranked ideas: Gus's bridge bending live on the table; Theo noticing what you chose to display.
 - Still needing Jason's go-ahead: a private hosted link for a real phone test; real spoken voices.
 
 ## One next action
 
-Jason plays the v0.12 single-file package on a computer with the sound on: press M on the quad, walk into the Student Commons, and say whether the map helps and the voices and music are pleasant.
+Jason opens `College-Town-v0.13-single-file.zip` → `College-Town.html` on a computer with the sound on, starts a new visit, presses **Show me the way** on the first-day card, follows the gold arrow to Gus's bridge, and says whether it was easy to follow and fun.
+
+## Previous milestone: v0.12 (kept for reference)
+
+- **Source:** started from `5587770` (v0.11.0). Save schema 6, unchanged.
+- **Added:** a campus map (journal Map tab, or M); a first-day list for brand-new visits (kept on the device, not in the save); nine non-speaking students in the Student Commons and the library; the tray in your hands on Dev's round; the bridge on Gus's table; `REVIEW_SHEET.md`.
+- **Checks:** unit 112/112; browser 26/26, campus 20/20, controls 10/10, hands 13/13, alive 15/15, town 13/13 (new); single file opened from disk and saved. See `CLAUDE.md`, "Built — v0.12".
 
 ## Previous milestone: v0.11 (kept for reference)
 

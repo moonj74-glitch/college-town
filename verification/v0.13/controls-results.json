@@ -1,0 +1,47 @@
+{
+  "category": "Automated Chromium; phone checks are touch emulation",
+  "browser": "156.0.8078.4",
+  "results": [
+    {
+      "name": "Clicking a person, off-centre, talks to them; clicking empty sky does nothing",
+      "result": "PASS"
+    },
+    {
+      "name": "Dragging to look never uses anything",
+      "result": "PASS"
+    },
+    {
+      "name": "Things out of reach are not used by a click",
+      "result": "PASS"
+    },
+    {
+      "name": "Up close, tapping a face or legs works, not just one exact point",
+      "result": "PASS"
+    },
+    {
+      "name": "With the mouse locked, a click uses what the crosshair is on",
+      "result": "PASS"
+    },
+    {
+      "name": "Walking eases to a stop instead of halting dead, and stops for good",
+      "result": "PASS"
+    },
+    {
+      "name": "Collisions still stop you at the statue",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone: a thumb in the lower left becomes a stick where it lands, and lifting it stops",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone: tapping a person talks to them; the fixed stick and two-finger look still work",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}
