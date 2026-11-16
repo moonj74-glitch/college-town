@@ -158,7 +158,7 @@ export function buildLibrary(shared:Shared):Area{
  a.targets.push({id:'door:hill',label:'Back out to Library Hill',pos:V(0,1.4,5.8),reach:2.4});
  b.flush();walls.flush();
  const finds=[placeFindable(a,shared,'clover-bookmark',2.85,.86,.95,.4,2.2),placeFindable(a,shared,'library-card-1962',-4.75,.98,3.2,0,2)];
- for(const n of a.npcs)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
+ for(const n of a.npcs)if(!n.extra)blobShadow(s,n.fig.root.position.x,n.fig.root.position.z,.4);
  a.sync=(save:Save)=>{let changed=false;for(const f of finds){const vis=!shared.owned.has(f.id);if(f.g.visible!==vis){f.g.visible=vis;f.glint.visible=vis;changed=true;}}
   const done=save.case2.includes('solved');if(exhibit.visible!==done||comingSoon.visible===done){exhibit.visible=done;comingSoon.visible=!done;changed=true;}return changed;};
  a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);for(const f of finds)if(f.glint.visible)f.glint.material.opacity=reduced?.7:.7+.3*Math.sin(t*3+f.g.position.x);};

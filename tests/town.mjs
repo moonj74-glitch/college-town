@@ -68,6 +68,13 @@ await check('Students sit and stand about the Commons and the library, and nothi
  for(const [id,count,seated] of [['commons',6,4],['library',3,3]]){await travel(page,id);const ex=await extras(page);assert.equal(ex.length,count,id);assert.equal(ex.filter(e=>e.y<-.1).length,seated,`${id}: seated`);
   /* Every door, activity, person and keepsake here can still be walked up to and used. */
   const ids=await page.evaluate(()=>window.__CT.world.area.targets.filter(t=>!t.enabled||t.enabled()).map(t=>t.id));for(const t of ids)assert.equal(await standBy(page,t),t,`${id}: ${t} can be used`);
+  /* ...and walked to: a 10 cm flood fill from the arrival points reaches a spot within reach of each one (review, 2026-11-15). */
+  assert.deepEqual(await page.evaluate(()=>{const W=window.__CT.world,[x0,x1,z0,z1]=W.area.bounds,g=.1,nx=Math.ceil((x1-x0)/g)+1,nz=Math.ceil((z1-z0)/g)+1,seen=new Uint8Array(nx*nz),q=[];
+   const cell=(x,z)=>[Math.round((x-x0)/g),Math.round((z-z0)/g)],ok=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz&&W.walkable(x0+i*g,z0+j*g);
+   for(const [x,z] of Object.values(W.area.spawns)){const [i,j]=cell(x,z);if(ok(i,j)&&!seen[i*nz+j]){seen[i*nz+j]=1;q.push(i,j);}}
+   for(let h=0;h<q.length;h+=2){const i=q[h],j=q[h+1];for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(ok(a,b)&&!seen[a*nz+b]){seen[a*nz+b]=1;q.push(a,b);}}}
+   const reached=(x,z)=>{const [i,j]=cell(x,z);return i>=0&&j>=0&&i<nx&&j<nz&&seen[i*nz+j]===1;};
+   return W.area.targets.filter(t=>!t.enabled||t.enabled()).filter(t=>{for(let r=.5;r<t.reach-.2;r+=.1)for(let k=0;k<48;k++){const a=k/48*Math.PI*2;if(reached(t.pos.x+Math.cos(a)*r,t.pos.z+Math.sin(a)*r))return false;}return true;}).map(t=>t.id);}),[],`${id}: every target can be walked to from the door`);
   /* A sight line aimed straight through each of them passes: they can never hide anything from you. */
   assert.equal(await page.evaluate(()=>{const W=window.__CT.world,R=W.ray,V=W.camera.position.constructor;let hits=0;for(const n of W.area.npcs.filter(n=>n.extra)){const p=n.fig.root.position;R.set(new V(p.x,1,p.z+3),new V(0,0,-1));R.near=0;R.far=6;hits+=R.intersectObject(n.fig.root,true).length;}return hits;}),0);}
  await page.screenshot({path:out+'/town-library.png'});});
@@ -125,6 +132,20 @@ await check('A brand-new visit gets a first-day list: four optional steps, ticke
  await p.keyboard.press('KeyJ');await p.waitForSelector('[data-tab="next"]');await p.click('[data-tab="next"]');assert.equal(await p.$('.firstday'),null);await resume(p);
  const s=await state(p);assert.equal(s.schemaVersion,6);assert.equal(Object.keys(s).length,17);
  await p.evaluate(()=>window.__CT.progress.save());await p.reload();await p.waitForSelector('#enter',{timeout:120000});await p.click('#enter');await p.waitForTimeout(400);assert.equal(await p.isVisible('#next-step'),false,'it does not come back');await c2.close();});
+
+await check('A restored backup is an existing visit: the list ends, and does not start for a backup restored before the first walk',async()=>{
+ /* Found in the v0.12 review (2026-11-15): a restore kept the list running for the restored visit. */
+ const backup=await page.evaluate(()=>window.__CT.progress.export());
+ const restore=async p=>{await p.click('#backup');await p.setInputFiles('#import',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(backup)});await p.waitForSelector('#confirm-import');await p.click('#confirm-import');await p.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Restored and saved'));};
+ const c2=await browser.newContext({viewport:{width:1280,height:800}});const p=await boot(c2,URL+'&guide=1');await p.click('#start-play');await p.waitForTimeout(400);
+ assert.match(await p.textContent('#next-step'),/^First day/);await p.keyboard.press('Escape');await p.waitForSelector('#backup');await restore(p);await resume(p);await p.waitForTimeout(300);
+ assert.doesNotMatch(await p.textContent('#notice'),/First day/,'no first-day notice for the restored visit');assert.doesNotMatch((await p.textContent('#next-step'))??'',/First day/);
+ await p.keyboard.press('KeyJ');await p.waitForSelector('[data-tab="next"]');await p.click('[data-tab="next"]');assert.equal(await p.$('.firstday'),null);await resume(p);
+ assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('college-town-firstday'))).on,false);await c2.close();
+ const c3=await browser.newContext({viewport:{width:1280,height:800}});const p3=await boot(c3,URL+'&guide=1',false);await restore(p3);
+ await p3.click('#back-title');await p3.waitForSelector('#enter');await p3.click('#enter');await p3.waitForTimeout(400);
+ if(await p3.$('#start-play')){await p3.click('#start-play');await p3.waitForTimeout(400);}
+ assert.doesNotMatch((await p3.textContent('#next-step'))??'',/First day/);assert.notEqual(JSON.parse(await p3.evaluate(()=>localStorage.getItem('college-town-firstday')))?.on,true,'the list is not on');await c3.close();});
 
 await check('The list can be hidden at once, and a case you start takes over the line under the place name',async()=>{
  const c3=await browser.newContext({viewport:{width:1280,height:800}});const p=await boot(c3,URL+'&guide=1');await p.click('#start-play');await p.waitForTimeout(400);assert.match(await p.textContent('#next-step'),/^First day/);
