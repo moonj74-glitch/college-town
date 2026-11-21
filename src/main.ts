@@ -261,8 +261,10 @@ function renderAct(arg:string){if(arg==='counter'){counter(makeHost(()=>renderAc
  const a=ACTIVITIES[arg as ActId]??HAND_ACTS[arg as HandId];if(!a)return;
  // After a redraw, focus goes back to the same control (by id or data attribute) so keyboard and
  // screen-reader users keep their place; on a new screen it goes to the main button.
- a.render(makeHost(()=>{const y=panel.scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else{const at=Array.from(el.attributes).find(x=>x.name.startsWith('data-'));if(at)sel=`[${at.name}="${CSS.escape(at.value)}"]`;}}
-  renderAct(arg);panel.scrollTop=y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
+ // A docked panel (v0.14) scrolls its .dock-body, not itself, so that is the scroll to keep.
+ const scroller=()=>panel.querySelector<HTMLElement>('.dock-body')??panel;
+ a.render(makeHost(()=>{const y=scroller().scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else{const at=Array.from(el.attributes).find(x=>x.name.startsWith('data-'));if(at)sel=`[${at.name}="${CSS.escape(at.value)}"]`;}}
+  renderAct(arg);scroller().scrollTop=y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
  // v0.14: experimenting at Gus's table docks the panel low and turns you to the table, where the bridge bends live.
  // You step to the sign side, so you see across the gap; from the table's ends one book stack hides the other.
  const dock=arg==='bridge'&&world.area.id==='lab'&&!!bridgeLive();if(dock!==panel.classList.contains('dock')){panel.classList.toggle('dock',dock);if(dock){if(!world.overlap(-3.6,3.15)){vel.x=vel.z=0;world.camera.position.x=-3.6;world.camera.position.z=3.15;}aimAt(-3.6,.98,2);talkLayout=true;}else endTalk();}

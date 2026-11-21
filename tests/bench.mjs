@@ -63,7 +63,10 @@ const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:t
 await check('Phone touch emulation: the docked panel leaves the table in view',async()=>{
  await travel(pp,'lab');await use(pp,'act:bridge',-2.2,2.0);await pp.click('[data-brief="0"]');await settle(pp);const v=await view(pp),t=await table(pp);
  assert.equal(t.docked,true);assert(v.y<v.panelTop,`the table (${v.y.toFixed(2)}) is above the panel (${v.panelTop.toFixed(2)})`);
- assert.equal(await pp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scrolling');await pp.screenshot({path:`${out}/bench-phone.png`});});
+ assert.equal(await pp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scrolling');await pp.screenshot({path:`${out}/bench-phone.png`});
+ // The controls run past the bottom on a phone: pressing one lower down must not jump the panel back to the top.
+ const y=await pp.evaluate(()=>{const b=document.querySelector('#panel .dock-body');b.scrollTop=b.scrollHeight;return b.scrollTop;});assert(y>0,'the docked controls scroll on a phone');
+ await pp.tap('#add');await settle(pp);const y2=await pp.evaluate(()=>document.querySelector('#panel .dock-body').scrollTop);assert(Math.abs(y2-y)<40,`the panel keeps its place after a press (${y} → ${y2})`);});
 await phone.close();
 await check('No page errors',async()=>assert.deepEqual(errors,[]));
 fs.writeFileSync(`${out}/bench-results.json`,JSON.stringify({results,errors},null,1));await browser.close();await server.close();
