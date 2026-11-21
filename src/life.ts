@@ -8,7 +8,7 @@ import type { Figure, Rig } from './models';
 // voice is sounding, how open the mouth is (0–1, set on every voice blip) and a counter of fireworks.
 // present: the player is actually in the scene (not the title screen's drifting camera).
 // onMallard returns whether the first-meeting notice was shown.
-export const STAGE={talking:'',speaking:false,mouth:0,cheer:0,present:true,onQuack:()=>{},onMallard:():boolean=>true};
+export const STAGE={talking:'',speaking:false,mouth:0,cheer:0,present:true,bench:null as null|{shape:number;span:number;washers:number;broke:boolean},onQuack:()=>{},onMallard:():boolean=>true};
 
 // ---- Poses ----
 // fwd: arm raised forward (negative swings back); out: raised sideways; bend: elbow; twist: forearm sideways.

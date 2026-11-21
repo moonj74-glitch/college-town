@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Builder, Paint, mat, tex, sign, skyDome, sprite, textTexture } from './gfx';
-import { npcLife, Walker, STUDENT, MALLARD, BUSY, type Npc, type Kind } from './life';
+import { npcLife, Walker, STUDENT, MALLARD, BUSY, STAGE, type Npc, type Kind } from './life';
+import { sag, LIMIT, MAX_WASHERS } from './acts/bridge';
 export { npcLife };
 import { person, duck, mallard, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, SEAT_DROP, type Figure, type Look } from './models';
 import { DECOR, FINDABLES, type AreaId } from './content';
@@ -274,7 +275,8 @@ export function buildLab(shared:Shared):Area{
  for(const x of [-2.6,2.6]){b.cyl(.01,.9,'#2f2f2f',x,3.85,-1);b.cone(.3,.25,'#2f453d',x,3.3,-1,{},12);b.sphere(.1,mat('#fff2c4',{emissive:'#ffe3a0',emissiveIntensity:1.5,outline:false}),x,3.18,-1,{cast:false});}
  // v0.10: Gus's paper bridge table, by the pegboard.
  b.box(1.6,.06,.8,'#b07f57',-3.6,.86,2);for(const [dx,dz] of [[-.72,-.32],[.72,-.32],[-.72,.32],[.72,.32]])b.box(.06,.84,.06,'#6b4a33',-3.6+dx,.42,2+dz);
- b.box(.24,.16,.3,'#3f5b8f',-4.02,.97,2);b.box(.24,.16,.3,'#b8473a',-3.18,.97,2);
+ // v0.14: the book stacks are their own meshes, so they can move with the gap you choose.
+ const books=['#3f5b8f','#b8473a'].map((c,i)=>{const m=new Paint().box(.24,.16,.3,c,0,0,0).mesh();m.position.set(i?-3.18:-4.02,.97,2);s.add(m);return m;});
  b.cyl(.06,.08,'#9aa3a0',-2.98,.93,2.25,{},.06,12);for(let i=0;i<3;i++)b.cyl(.03,.008,'#c9c4b6',-2.98,.98+i*.01,2.25,{},.03,10);b.box(.3,.004,.4,'#fbf7ee',-4.2,.9,2.2,{ry:.3});
  sign(s,'PAPER BRIDGE · TRY IT',1.1,.18,-3.6,.62,2.41,{bg:'#315b50',fg:'#f5e7c3',size:70});
  a.obstacles.push([-3.6,2,1.7,.9]);a.targets.push({id:'act:bridge',label:'Try Gus’s paper bridge',pos:V(-3.6,1.1,2),reach:2.4});
@@ -291,10 +293,32 @@ export function buildLab(shared:Shared):Area{
    for(let i=0;i<washers;i++)p.cyl(.03,.008,i%2?'#b9b4a6':'#d6d1c3',0,.044+i*.008,0,{},.03,10);}
   const m=p.mesh();m.name='bridge-sheet:'+k;m.position.set(-3.6,1.05,2);m.visible=!k;s.add(m);return m;});
  let sheet=0;
+ // v0.14: while you experiment at the table it shows your bridge, live: the books move with the gap,
+ // the sheet takes the shape you chose, the washers stack up, and it sags or folds as the panel's
+ // model says (the sag is drawn about 3 cm per model centimetre, so it reads from where you stand).
+ const live=new T.Group();live.name='bridge-live';live.position.set(-3.6,1.05,2);live.visible=false;s.add(live);
+ const liveSheets=[0,1,2].map(k=>{const p=new Paint();
+  if(!k)p.add(new T.BoxGeometry(.9,.004,.24,36,1,1),'#fbf7ee');
+  else{for(let i=0;i<6;i++)p.add(new T.BoxGeometry(.9,.005,.054,36,1,1),'#fbf7ee',0,.02,-.09+i*.036,{rx:(i%2?1:-1)*.72});
+   if(k===2)for(const x of [-.2,0,.2])p.cyl(.03,.2,'#efe2c2',x,-.012,0,{rx:Math.PI/2,rz:Math.PI/6},.03,3);}
+  const m=p.mesh();m.name='bridge-live:'+k;live.add(m);return {m,base:Float32Array.from(m.geometry.attributes.position.array)};});
+ const washerGeo=new T.CylinderGeometry(.035,.035,.01,14),washers=Array.from({length:MAX_WASHERS},(_,i)=>{const w=new T.Mesh(washerGeo,mat(i%2?'#b9b4a6':'#d6d1c3'));w.visible=false;live.add(w);return w;});
+ let shape=-1,depth=0;
+ const bend=(dt:number,reduced:boolean)=>{const b=STAGE.bench,on=!!b;
+  if(live.visible!==on){live.visible=on;sheets[sheet].visible=!on;}
+  const gap=b?b.span*.035:.6;books[0].position.x=-3.6-gap/2-.12;books[1].position.x=-3.6+gap/2+.12;
+  if(!b)return;
+  if(shape!==b.shape){liveSheets.forEach((x,i)=>x.m.visible=i===b.shape);shape=b.shape;}
+  const want=b.broke?.15:Math.min(LIMIT*1.25,sag(b.shape,b.span,b.washers))*.03;
+  depth=reduced?want:depth+(want-depth)*(1-Math.exp(-dt*(b.broke?14:6)));
+  const {m,base}=liveSheets[b.shape],pos=m.geometry.attributes.position as T.BufferAttribute,h=gap/2;
+  for(let i=0;i<pos.count;i++){const x=base[i*3],k=Math.abs(x)>=h?0:b.broke?1-Math.abs(x)/h:Math.cos(Math.PI*x/(2*h));pos.setY(i,base[i*3+1]-depth*k);}
+  pos.needsUpdate=true;m.geometry.computeVertexNormals();
+  const top=b.shape?.036:.007;washers.forEach((w,i)=>{w.visible=i<b.washers;if(b.broke)w.position.set(((i%3)-1)*.07,-.155,(i/3|0)%2?.05:-.05);else w.position.set(0,top-depth+.005+i*.01,0);});};
  a.sync=(sv:Save)=>{const f=sv.hands.bridge.flags,want=f.includes('brief3')?3:f.includes('brief2')?2:f.includes('brief1')?1:0;let changed=false;
-  if(want!==sheet){sheets[sheet].visible=false;sheets[want].visible=true;sheet=want;changed=true;}
+  if(want!==sheet){sheets[sheet].visible=false;sheets[want].visible=!live.visible;sheet=want;changed=true;}
   const vis=!shared.owned.has('galaxy-marble');if(marble.g.visible!==vis){marble.g.visible=vis;marble.glint.visible=vis;changed=true;}return changed;};
- a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);if(marble.glint.visible){const k=.7+.3*Math.sin(t*3);marble.glint.material.opacity=reduced?.7:k;}};
+ a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);bend(dt,reduced);if(marble.glint.visible){const k=.7+.3*Math.sin(t*3);marble.glint.material.opacity=reduced?.7:k;}};
  return a;
 }
 

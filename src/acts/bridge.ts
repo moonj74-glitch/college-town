@@ -23,6 +23,8 @@ export const bridgeScore=(flags:readonly string[])=>Math.round(100*BRIEFS.filter
 interface Round {mode:number;shape:number;span:number;washers:number;broke:boolean;line:string;logged:boolean}
 export function resetBridge(){g={mode:-1,shape:0,span:12,washers:0,broke:false,line:'',logged:false};}
 let g:Round={mode:-1,shape:0,span:12,washers:0,broke:false,line:'',logged:false};
+// The experiment in progress, for the table in the Make Lab (null on the briefs menu).
+export const bridgeLive=()=>g.mode<0?null:{shape:g.shape,span:g.span,washers:g.washers,broke:g.broke};
 const reset=(keep=true)=>{g={...g,washers:0,broke:false,logged:false,line:keep?'Fresh sheet, same paper. Try again.':''};};
 
 // Side view: two book stacks, the paper between them sagging, washers in the middle.
@@ -42,14 +44,14 @@ export const bridge={id:'bridge' as const,render(h:Host){const s=h.state(),p=s.h
   bindId(h,'mode-free',()=>{g={mode:3,shape:0,span:12,washers:0,broke:false,logged:false,line:'Free practice. Change anything, any time.'};h.redraw();});
   on(h,'brief',v=>{g={mode:Number(v),shape:0,span:BRIEFS[Number(v)].span,washers:0,broke:false,logged:false,line:BRIEFS[Number(v)].text};h.redraw();});bindId(h,'resume',h.resume);return;}
  const brief=g.mode<3?BRIEFS[g.mode]:null,sg=sag(g.shape,g.span,g.washers),met=brief&&!g.broke&&briefMet(g.mode,g.shape,g.span,g.washers);
- h.panel.innerHTML=h.top('THE MAKE LAB')+`<h1 id="panel-title">${brief?esc(brief.title):'Free practice'}</h1>${brief?`<p class="subtitle">${esc(brief.text)}</p>`:''}${picture()}
+ h.panel.innerHTML=`<div class="dock-body">`+h.top('THE MAKE LAB')+`<h1 id="panel-title">${brief?esc(brief.title):'Free practice'}</h1>${brief?`<p class="subtitle">${esc(brief.text)}</p>`:''}${picture()}
  <div class="bridge-controls"><div><b>Shape</b><div class="chips" role="group" aria-label="Paper shape">${SHAPES.map((x,i)=>`<button data-shape="${i}" aria-pressed="${g.shape===i}" class="${g.shape===i?'primary':''}" ${g.broke?'disabled':''}>${esc(x.name)}</button>`).join('')}</div><small>${esc(SHAPES[g.shape].how)}</small></div>
  <div><b>Gap between the books: ${g.span} cm</b><div class="chips">${btn('◀ Closer','closer',false,g.broke||g.span<=SPANS[0]?'disabled':'')}${btn('Farther ▶','farther',false,g.broke||g.span>=SPANS[SPANS.length-1]?'disabled':'')}</div></div>
  <div><b>Washers: ${g.washers}</b><div class="chips">${btn('Add a washer','add',true,g.broke||g.washers>=MAX_WASHERS?'disabled':'')}${btn('Take one off','remove',false,g.broke||!g.washers?'disabled':'')}${btn(g.broke?'New sheet':'Start over','reset')}</div></div></div>
  <div class="meter ${g.broke||sg>LIMIT*.8?'bad':sg>LIMIT*.5?'warn':'ok'}" role="img" aria-label="Sag ${g.broke?'past the limit':sg.toFixed(1)+' of '+LIMIT+' centimeters'}"><span>Sag</span><i style="width:${Math.min(100,sg/LIMIT*100)}%"></i><b>${g.broke?'folded':sg.toFixed(1)+' cm'}</b></div>
  <p id="bridge-line" class="clue" role="status">${esc(g.line)}</p>
  <p class="fine">Simplified model: the numbers are made up for the game. In it, a folded strip is deeper, and deeper strips bend less; triangles underneath help more; and a wider gap bends a lot more than a narrow one.</p>
- <div class="buttons">${!brief&&g.washers&&!g.broke&&!g.logged?btn('Record this result','record'):''}${btn('Choose another brief','menu')}${h.back(false)}</div>`;
+ <div class="buttons">${!brief&&g.washers&&!g.broke&&!g.logged?btn('Record this result','record'):''}${btn('Choose another brief','menu')}${h.back(false)}</div></div>`;
  // A finished experiment: the paper folded, a brief was met, or a free-practice result was recorded.
  const finished=(how:string)=>{if(g.logged)return;g.logged=true;const st=h.state(),first=!st.keeps.includes('paper-bridge');h.commit(x=>flagHand(x,'bridge','tested'));
   if(first){h.commit(x=>grantKeep(x,'paper-bridge'));h.sound.success();h.note('Gus hands you a folded paper bridge model, signed “Tested.” It’s waiting in Room 2B with your collection.',7000);}

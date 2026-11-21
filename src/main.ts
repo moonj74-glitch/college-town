@@ -9,7 +9,7 @@ import { noteMixup,resetCafe } from './acts/cafe';
 import { STAGE } from './life';
 import { Speech,VOICES } from './voice';
 import { resetZine } from './acts/zine';
-import { resetBridge } from './acts/bridge';
+import { resetBridge, bridgeLive } from './acts/bridge';
 import type { Host } from './acts/host';
 import { ROLES,available,npcFor } from './dialogue';
 import { portraitSVG,groupPhotoSVG,type Face } from './portrait';
@@ -125,16 +125,16 @@ await claimTab();
 await progress.init();const hadSave=progress.status!=='New visit';firstSeen=newlyDone([],firstDay,progress.state);if(firstDay.on&&firstFinished(firstDay,progress.state)){firstDay={...firstDay,on:false};saveFirstDay();}applyState();progress.onChange();
 // Turn to face whoever you are talking with (aiming at their chest so their face and hands are in
 // view), and tell the scene who it is. Leaving the conversation puts your view back level.
-function beginTalk(id:string){STAGE.talking=id;if(talkAim)return;const who=world.area.npcs.find(n=>n.id===id);if(!who)return;const p=who.fig.root.position,dx=p.x-world.camera.position.x,dz=p.z-world.camera.position.z;
- talkAim={yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(1.4-1.65,Math.max(.6,Math.hypot(dx,dz))),back:pitch};}
+function beginTalk(id:string){STAGE.talking=id;if(talkAim)return;const who=world.area.npcs.find(n=>n.id===id);if(!who)return;const p=who.fig.root.position;aimAt(p.x,1.4,p.z);}
+function aimAt(x:number,y:number,z:number){const dx=x-world.camera.position.x,dz=z-world.camera.position.z;talkAim={yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(y-1.65,Math.max(.6,Math.hypot(dx,dz))),back:pitch};}
 function endTalk(){if(!STAGE.talking&&!talkAim)return;STAGE.talking='';STAGE.speaking=false;speech.finish();sound.duck(false);if(talkAim){pitch=talkAim.back;talkAim=null;}world.shift={x:0,y:0};}
-function resume(lock=false){if(busy||mode==='elsewhere')return;endTalk();panel.classList.remove('talk');panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();firstDayCheck();}
+function resume(lock=false){if(busy||mode==='elsewhere')return;endTalk();panel.classList.remove('talk','dock');panel.close();talk=null;if(backdrop)applyState();backdrop=false;mode='play';document.body.dataset.mode=mode;sound.start();sound.setArea(world.area.id);input.resume(lock);$('world').focus();firstDayCheck();}
 const top=(right=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`)=>`<p class="eyebrow">COLLEGE TOWN <span>${right}</span></p>`;
 const BACK:Record<AreaId,string>={quad:'the quad',lab:'the lab',room:'your room',hill:'Library Hill',library:'the library',party:'the party',commons:'the Commons',apartment:'your apartment'};
 const back=(primary=true)=>button('Back to '+BACK[world.area.id],'resume',primary);
 
 function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mode==='play')checkpoint();input.stop();const was=mode;mode=next;document.body.dataset.mode=mode;if(was==='play')sound.open();
- if(next!=='npc')endTalk();panel.classList.toggle('talk',next==='npc');
+ if(next!=='npc')endTalk();panel.classList.toggle('talk',next==='npc');panel.classList.remove('dock');
  const s=progress.state;
  if(next==='title'){const returning=hadSave||progress.revision||s.items.length||s.talked.length||s.player.area!=='quad';backdrop=true;world.enter('quad');document.body.dataset.area='quad';
   panel.innerHTML=top()+`<h1 id="panel-title">A little town.<br>A lot to notice.</h1><p class="intro">Welcome to the Old Quad. Wander, meet the neighbors, poke around the Make Lab and make Room 2B your own. When you’re ready, the Night Bus runs to Library Hill and, later, to the centennial party.</p><div class="tags"><span>Level 1 · The Old Quad</span><span>Level 2 · Library Hill</span><span>Level 3 · Centennial Night</span><span>Eighteen keepsakes</span><span>Six neighbors</span><span>Small mysteries, if you like</span></div><p class="muted">Nothing to pass. Nowhere you have to be.</p>${progress.migrated?'<p class="fine">Your v0.1 visit came along: your duck, your settings and your spot in the quad.</p>':''}<div class="buttons">${button(returning?'Return to town':'Step into the quad','enter',true)}${button('How to play','guide-btn')}${button('Controls & comfort','settings')}${button('Back up / restore','backup')}</div><p class="fine">Three levels, ten Campus Life activities and three hands-on ones. Your visit stays in this browser.</p>`;
@@ -263,6 +263,9 @@ function renderAct(arg:string){if(arg==='counter'){counter(makeHost(()=>renderAc
  // screen-reader users keep their place; on a new screen it goes to the main button.
  a.render(makeHost(()=>{const y=panel.scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else{const at=Array.from(el.attributes).find(x=>x.name.startsWith('data-'));if(at)sel=`[${at.name}="${CSS.escape(at.value)}"]`;}}
   renderAct(arg);panel.scrollTop=y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
+ // v0.14: experimenting at Gus's table docks the panel low and turns you to the table, where the bridge bends live.
+ // You step to the sign side, so you see across the gap; from the table's ends one book stack hides the other.
+ const dock=arg==='bridge'&&world.area.id==='lab'&&!!bridgeLive();if(dock!==panel.classList.contains('dock')){panel.classList.toggle('dock',dock);if(dock){if(!world.overlap(-3.6,3.15)){vel.x=vel.z=0;world.camera.position.x=-3.6;world.camera.position.z=3.15;}aimAt(-3.6,.98,2);talkLayout=true;}else endTalk();}
  if(!panel.open)panel.showModal();if(!panel.contains(document.activeElement)||document.activeElement===panel)(panel.querySelector<HTMLElement>('.primary:not([disabled])')??panel.querySelector<HTMLElement>('button:not([disabled])'))?.focus({preventScroll:true});}
 // Journal: a plan of the place you are in (drawn from the town itself) and an overview of every place.
 function mapHTML(){if(firstDay.on&&!firstDay.map){firstDay={...firstDay,map:true};saveFirstDay();}const s=progress.state,here=world.area.id,cam=world.camera.position;
@@ -406,12 +409,16 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  const tape=mode==='play'&&world.area.id==='hill'&&progress.state.case2.includes('feet'),tapeText=tape?`📏 ${Math.hypot(world.camera.position.x,world.camera.position.z+2).toFixed(1)} m from the sundial`:'';if($('measure').textContent!==tapeText){$('measure').textContent=tapeText;$('measure').hidden=!tape;}
  // A conversation: face the speaker, let the line appear as the voice sounds, and keep them in view
  // beside the docked panel.
- if(mode==='npc'){
+ // The bridge table (v0.14) docks the same way, so the live bridge stays in view.
+ const docked=mode==='act'&&panel.classList.contains('dock');STAGE.bench=docked?bridgeLive():null;
+ if(mode==='npc'||docked){
   if(talkAim){const k=reduced()?1:1-Math.exp(-dt*7);yaw=wrap(yaw+Math.atan2(Math.sin(talkAim.yaw-yaw),Math.cos(talkAim.yaw-yaw))*k);pitch+=(talkAim.pitch-pitch)*k;}
+  if(talkLayout){talkLayout=false;const r=panel.getBoundingClientRect(),side=r.height>innerHeight*.9&&r.width<innerWidth*.9;world.shift=side?{x:r.width/innerWidth/2,y:0}:{x:0,y:Math.min(.32,r.height/innerHeight/2)};}
+ }
+ if(mode==='npc'){
   // The line's clock runs on frame time (a slow frame counts for at most a quarter second), so it pauses with the page.
   if(!speech.done){speechClock+=Math.min(.25,elapsed);const v=VOICES[speechWho]??VOICES.theo;if(speech.tick(speechClock,(b,d)=>sound.blip(b,v.wave,v.soft,d)))STAGE.mouth=1;}paintLine();
   STAGE.speaking=speech.speaking;sound.duck(!speech.done);
-  if(talkLayout){talkLayout=false;const r=panel.getBoundingClientRect(),side=r.height>innerHeight*.9&&r.width<innerWidth*.9;world.shift=side?{x:r.width/innerWidth/2,y:0}:{x:0,y:Math.min(.32,r.height/innerHeight/2)};}
  }
  STAGE.present=!backdrop;
  STAGE.mouth=Math.max(0,STAGE.mouth-dt*7);world.easeShift(dt,reduced());

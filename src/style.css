@@ -143,3 +143,10 @@ dialog.talk .buttons{margin-top:8px}
 .firstday .invite .way-btn{min-height:36px;padding:6px 12px;font-size:.82rem}
 .way-on{border:2px solid #f2b53a;border-radius:10px;background:#fff6dc;padding:8px 12px;margin:10px 0;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
 .way-on button{min-height:36px;padding:6px 12px;font-size:.82rem}
+/* v0.14: the bridge table docks the panel low (like a conversation) so the bridge on the table stays in view. */
+/* As with conversations, the docked panel never scrolls itself (that blanked the scene above it); .dock-body does. */
+dialog.dock{margin:auto auto 0;width:100%;max-width:760px;max-height:48dvh;padding:0;overflow:hidden;border-radius:16px 16px 0 0;border-bottom:0;box-shadow:0 -12px 40px #23392b33}
+dialog.dock[open]{display:flex;flex-direction:column}dialog.dock .dock-body{overflow:auto;min-height:0;padding:12px 22px 14px}
+dialog.dock::backdrop{background:transparent;backdrop-filter:none}
+dialog.dock h1{font-size:1.5rem;margin:4px 0 2px}dialog.dock .subtitle{margin:2px 0}dialog.dock .bridge-view{display:none}dialog.dock .buttons{margin:10px 0 4px}dialog.dock .fine{margin:6px 0}
+@media(max-height:500px){dialog.dock{margin:0 0 0 auto;width:54vw;max-width:54vw;height:100dvh;max-height:100dvh;border-radius:16px 0 0 16px;border-bottom:1px solid #bfb897;border-right:0}}
