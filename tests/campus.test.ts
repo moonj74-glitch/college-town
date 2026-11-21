@@ -10,7 +10,15 @@ import * as tm from '../src/acts/timemachine';
 import * as eco from '../src/acts/ecology';
 import * as odd from '../src/acts/oddities';
 import * as pop from '../src/acts/popups';
-import {GOALS,cornerScore,clearPath} from '../src/acts/corner';
+import {GOALS,cornerScore,clearPath,THEO_ON,theoOnShelf} from '../src/acts/corner';
+import {FINDABLE_IDS,KEEP_IDS} from '../src/content';
+
+describe('v0.14: Theo notices the keepsake by the door',()=>{
+ it('has a line for every keepsake, about the first one on display, and none for an empty shelf',()=>{
+  expect(Object.keys(THEO_ON).sort()).toEqual([...FINDABLE_IDS,...KEEP_IDS].sort());
+  const s=fresh();expect(theoOnShelf(s)).toBe('');
+  expect(theoOnShelf({...s,corner:{...s.corner,display:['kazoo','quad-rubber-duck']}})).toBe(THEO_ON.kazoo);});
+});
 
 describe('save schema v5: Campus Life progress',()=>{
  it('a fresh visit has all ten activities untried and the original room',()=>{const s=fresh();expect(Object.keys(s.acts)).toEqual([...ACT_IDS]);expect(actsDone(s)).toBe(0);expect(s.corner).toEqual({wall:0,display:[]});});

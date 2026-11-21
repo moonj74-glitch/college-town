@@ -123,7 +123,7 @@ await check('Your Corner: earned decorations placed, three keepsakes displayed, 
  await plan('fern',1);await plan('chess-set',3);await plan('wildflowers',0);
  await click(page,'[data-ptab="display"]');if(await page.$('#hide-all:not([disabled])'))await click(page,'#hide-all');for(const id of ['quad-rubber-duck','ginkgo-leaf','galaxy-marble'])await click(page,`[data-show="${id}"]`); // v0.10: no three-item limit, so start from an empty display
  await click(page,'[data-ptab="paint"]');await click(page,'[data-paint="2"]');await click(page,'#goals-btn');
- assert.equal((await page.$$('.goals li.met')).length,5);await click(page,'#tour');assert.match(await page.textContent('#tour'),/100\/100/);
+ assert.equal((await page.$$('.goals li.met')).length,5);await click(page,'#tour');assert.match(await page.textContent('#tour'),/100\/100/);assert.match(await page.textContent('#tour .shelf-pick'),/duck gets the spot by the door/,'Theo notices the keepsake by the door');
  const a=await act(page,'corner');assert(a.done);const s=await state(page);assert.deepEqual(s.corner,{wall:2,display:['quad-rubber-duck','ginkgo-leaf','galaxy-marble']});
  assert.deepEqual(await page.evaluate(()=>{const r=window.__CT.world.areas.room.scene;return [r.getObjectByName('paint-wall').visible,r.getObjectByName('display-shelf').children.length];}),[true,3]);await resume(page);});
 
