@@ -60,6 +60,11 @@ describe('Campus Life rules',()=>{
   expect(eco.richness(eco.tally(w,all))).toBeGreaterThan(eco.richness(eco.tally(m,all)));const d=eco.simulate('strip',42);expect(d).toHaveLength(3);
   const cl=eco.claims('strip','bees'),sum=d.reduce((a,x)=>a+x.treat.bees-x.control.bees,0);expect(cl.find(c=>c.id==='supported')!.ok('strip',d)).toBe(sum>0);expect(cl.find(c=>c.id==='unclear')!.ok('strip',d)).toBe(sum<=0);
   for(const id of ['proves','nocontrol','unmeasured'])expect(cl.find(c=>c.id===id)!.ok('strip',d)).toBe(false);});
+ it('ecology outdoors (v0.15): every square sits on its lawn bed, clear of the tree and the field kit and apart from the others; no survey, no throw',()=>{
+  for(const id of ['mowed','wild'] as const){const b=eco.BEDS[id],spots=[...Array(25).keys()].map(i=>eco.cellSpot(id,i));
+   for(const s of spots){expect(Math.abs(s.x-b.x)).toBeLessThanOrEqual(b.w/2-.25);expect(Math.abs(s.z-b.z)).toBeLessThanOrEqual(b.d/2-.25);for(const [ax,az,r] of b.avoid)expect(Math.hypot(s.x-ax,s.z-az)).toBeGreaterThanOrEqual(r-1e-9);}
+   for(let i=0;i<25;i++)for(let j=i+1;j<25;j++)expect(Math.hypot(spots[i].x-spots[j].x,spots[i].z-spots[j].z),`${id} ${i} ${j}`).toBeGreaterThan(.55);}
+  eco.resetEcology();expect(eco.surveyLeft('wild')).toBe(0);expect(eco.throwFrame('wild')).toBeNull();expect(eco.samples()).toEqual([]);});
  it('oddities: only the slow-game hypothesis with two supporting clues passes',()=>{expect(odd.judge('game',['note','receipts']).ok).toBe(true);expect(odd.judge('game',['note','log']).ok).toBe(false);expect(odd.judge('prank',['board','note']).why).toMatch(/locked/);expect(odd.judge('game',['note']).ok).toBe(false);});
  it('pop-ups: the walkway, power, needs, trash placement and budget are all checked',()=>{const cells=Array(12).fill(null);const p:pop.Plan={event:'market',cells,vols:[]};expect(pop.problems(p).length).toBeGreaterThan(0);
   p.cells=['food',null,'booth',null,'trash',null,null,null,null,null,null,null];expect(pop.problems(p)).toEqual([]);p.cells[5]='booth';expect(pop.problems(p).join()).toMatch(/walkway/);p.cells[5]=null;p.cells[2]='stage';expect(pop.problems(p).join()).toMatch(/power/);

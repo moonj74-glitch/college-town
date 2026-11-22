@@ -4,9 +4,10 @@ import * as T from 'three';
 import { Builder, Paint, mat, tex, sign } from './gfx';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
 import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
-import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared } from './areas';
+import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared, type Target } from './areas';
 import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
+import { BEDS, cellSpot, samples, surveyLeft, onSamples, type PlotId, type Species } from './acts/ecology';
 
 export const ADEYEMI={skin:'#7d4a30',hair:'#2a1d18',style:'bun',top:'#e9e1cf',coat:'#3f5b8f',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'round'} as const;
 
@@ -129,6 +130,7 @@ export function campusQuad(a:Area,s:T.Scene,b:Builder,night:boolean){
  b.box(.3,.02,.4,'#fff8e3',-10.75,.74,9.2,{ry:.2});b.box(.25,.25,.25,mat('#ffffff',{map:tex.stripes('#e9e1cf','#c9c4b6',4),outline:false}),-10.35,.86,9.2);b.cyl(.01,.8,'#6b4a33',-10.2,.9,9.45,{rz:.6});
  sign(s,'FIELD KIT · CAMPUS ECOLOGY',1,.16,-10.6,.62,8.94,{bg:'#5f8a4f',fg:'#f6f1e2',size:54});a.obstacles.push([-10.6,9.2,.9,.6]);
  if(!night)a.targets.push({id:'act:ecology',label:'Open the ecology field kit',pos:V(-10.6,.9,9.2),reach:2.4});
+ if(!night)ecoBeds(a,s);
  // Things that appear: a pollinator strip and a pop-up stand.
  const strip=new T.Group();strip.name='pollinator-strip';strip.visible=false;s.add(strip);{const sb=new Builder(strip);sb.box(3.4,.06,.9,mat('#ffffff',{map:tex.grass('#7f9a5c'),outline:false}),-8.6,.02,11.6,{cast:false});
   for(let i=0;i<26;i++){const x=-10.1+(i*.13)%3,z=11.25+(i*.37)%.7;sb.cyl(.008,.25,'#5f8a4f',x,.15,z,{cast:false});sb.sphere(.04,['#f0c75e','#c98bc2','#f6f1e2','#e6a07a'][i%4],x,.28,z,{cast:false},[6,4]);}
@@ -150,6 +152,35 @@ export function campusQuad(a:Area,s:T.Scene,b:Builder,night:boolean){
   strip.visible=!night&&save.acts.ecology.flags.includes('strip');const on=!night&&save.acts.popups.flags.includes('stand');stand.visible=on;
   const i=a.obstacles.indexOf(standRect);if(on&&i<0)a.obstacles.push(standRect);if(!on&&i>=0)a.obstacles.splice(i,1);return true;};
 }
+
+// v0.15 Campus Ecology outdoors: the survey plots are the two lawn beds. Look at the grass on one and throw the frame;
+// a frame (and what was inside it) stays on every square you have sampled until the survey ends. Never saved.
+const CRIT:Record<Species,(b:Builder)=>void>={grass:()=>{},
+ clover:b=>{for(const [dx,dz] of [[0,-.03],[.026,.015],[-.026,.015]])b.cyl(.03,.008,'#4f7f3f',dx,.02,dz,{cast:false});b.sphere(.025,'#f6f1e2',.06,.05,.05,{cast:false},[8,6]);},
+ dandelion:b=>{b.cyl(.006,.12,'#5f8a4f',0,.06,0,{cast:false});b.sphere(.04,'#f0c75e',0,.13,0,{cast:false},[8,6]);},
+ violet:b=>{b.cyl(.005,.08,'#5f8a4f',0,.04,0,{cast:false});b.sphere(.03,'#8a5fb8',0,.09,0,{cast:false},[8,6]);},
+ bee:b=>{b.capsule(.025,.04,'#e9b93a',0,.07,0,{rz:Math.PI/2,cast:false});b.box(.012,.055,.055,'#2f2f2f',0,.07,0,{cast:false});b.sphere(.02,'#dfe8f0',0,.1,.02,{cast:false,scale:[1,.4,1.4]},[6,4]);},
+ beetle:b=>{b.sphere(.035,'#2f4a3a',0,.02,0,{cast:false,scale:[1,.55,1.4]},[8,6]);},
+ ant:b=>{for(const dz of [-.03,0,.03])b.sphere(.012,'#2f2a26',0,.012,dz,{cast:false},[6,4]);},
+ spider:b=>{b.sphere(.025,'#3a3330',0,.025,0,{cast:false},[8,6]);for(const s of [-1,1])for(const k of [-1,0,1])b.box(.06,.005,.005,'#3a3330',s*.035,.02,k*.015,{ry:k*.4*s,cast:false});},
+ moth:b=>{b.cone(.05,.06,'#a8987a',0,.02,0,{rx:Math.PI/2,scale:[1,1,.3],cast:false},3);},
+};
+const bedAims:{a:Area;t:Target;id:PlotId}[]=[];
+function ecoBeds(a:Area,s:T.Scene){
+ const frames=new T.Group();frames.name='eco-frames';s.add(frames);
+ onSamples(()=>{disposeModel(frames);for(const q of samples()){const f=new T.Group(),fb=new Builder(f),{x,z}=cellSpot(q.plot,q.cell);
+  for(const [w,d,dx,dz] of [[.5,.03,0,-.235],[.5,.03,0,.235],[.03,.5,-.235,0],[.03,.5,.235,0]])fb.box(w,.025,d,'#f6f1e2',dx,.085,dz,{cast:false});fb.flush();
+  const c=new T.Group(),cb=new Builder(c);CRIT[q.species](cb);cb.flush();c.position.y=.075;c.scale.setScalar(1.6);f.add(c);
+  f.name=`eco-frame:${q.plot}:${q.cell}`;f.position.set(x,0,z);f.rotation.y=(q.cell*.37)%.6-.3;f.traverse(o=>{(o as T.Mesh).raycast=()=>{};});frames.add(f);}});
+ for(const id of ['wild','mowed'] as PlotId[]){const b=BEDS[id],t:Target={id:'eco:'+id,get label(){return `Throw the quadrat frame here (${8-surveyLeft(id)} of 8 done)`;},pos:V(b.x,.1,b.z),reach:3,enabled:()=>surveyLeft(id)>0};a.targets.push(t);bedAims.push({a,t,id});}
+}
+// Each frame, the throw spot follows your gaze across the bed, so you aim at the grass rather than at one point.
+// Where the gaze meets something else you can use (a keepsake in the grass, the field kit), the throw stays out of its way.
+const gaze=new T.Vector3();
+export function aimBeds(cam:T.Camera){for(const {a,t,id} of bedAims){if(!surveyLeft(id))continue;const b=BEDS[id],o=cam.position,f=cam.getWorldDirection(gaze);
+ let x=b.x,z=b.z;if(f.y<-.05){const k=(o.y-.07)/-f.y;x=o.x+f.x*k;z=o.z+f.z*k;}
+ x=Math.max(b.x-b.w/2+.3,Math.min(b.x+b.w/2-.3,x));z=Math.max(b.z-b.d/2+.3,Math.min(b.z+b.d/2-.3,z));
+ const busy=a.targets.some(u=>u!==t&&!u.id.startsWith('eco:')&&(!u.enabled||u.enabled())&&Math.hypot(u.pos.x-x,u.pos.z-z)<.6);t.pos.set(x,busy?-50:.1,z);}}
 
 // Room 2B (Your Corner): a paint panel over the window wall and a keepsake display shelf by the door.
 export function roomCorner(a:Area,s:T.Scene,b:Builder){

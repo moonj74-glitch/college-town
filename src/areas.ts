@@ -6,7 +6,7 @@ export { npcLife };
 import { person, duck, mallard, nightBus, findableModel, decorModel, disposeModel, tree, bench, lampPost, planter, glintTexture, SEAT_DROP, type Figure, type Look } from './models';
 import { DECOR, FINDABLES, type AreaId } from './content';
 import { PRINT_ID, type Save } from './state';
-import { campusQuad, roomCorner, showcase } from './areas4';
+import { campusQuad, roomCorner, showcase, aimBeds } from './areas4';
 
 export type Rect=[number,number,number,number];
 export interface Target {id:string;label:string;pos:T.Vector3;reach:number;small?:boolean;enabled?:()=>boolean;object?:T.Object3D}
@@ -210,7 +210,7 @@ clouds=[[-40,38,-90,34],[30,45,-100,40],[90,36,-30,36],[-60,42,80,34]].map(([x,y
   const fl=save.case.includes('solved');if(fixedLabel.visible!==fl){fixedLabel.visible=fl;changed=true;}
   const dv=save.case2.includes('solved');if(dean.visible!==dv){dean.visible=dv;changed=true;}
   return changed;};
- a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);for(const w of walkers)w.update(a,cam,dt,t,reduced,walkers);
+ a.update=(dt,t,cam,reduced)=>{npcLife(a.npcs,cam,t,dt,reduced);aimBeds(cam);for(const w of walkers)w.update(a,cam,dt,t,reduced,walkers);
   for(const f of finds)if(f.glint.visible){const k=.7+.3*Math.sin(t*3+f.g.position.x);f.glint.material.opacity=reduced?.7:k;f.glint.scale.setScalar(reduced?.3:.22+.12*k);}
   if(!reduced){clouds.forEach((c,i)=>{c.position.x=((c.position.x+120+dt*(.6+i*.15))%240+240)%240-120;});const loop=(t*.025)%1;birds.forEach((g,i)=>{const q=loop*Math.PI*2+i*.18;g.position.set(Math.cos(q)*55,22+i*1.5+Math.sin(t+i)*.3,Math.sin(q)*45-10);g.rotation.y=-q;g.children.forEach(m=>m.scale.y=1+Math.sin(t*9+i)*.6);});}
   if(!reduced)for(const p of pigeons){const c=(t+p.phase)%3;p.head.rotation.x=c<.6?Math.sin(c/.6*Math.PI)*.9:0;}

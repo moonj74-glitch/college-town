@@ -4,7 +4,7 @@ One list of everything in the game that was invented or looked up along the way,
 
 How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
 
-Current as of v0.14.
+Current as of v0.15.
 
 ## 1. People
 
@@ -75,6 +75,7 @@ Current as of v0.14.
 - [ ] Theo's 21 tour lines, one for each keepsake you can put first by your door (in `src/acts/corner.ts`, `THEO_ON`). (v0.14)
 - [ ] Dev's round in person: "Hold this one out" / "Holding it out · put it back", the tray chip ("☕ Holding: … · 2 to go"), the prompt ("Hand over the …"), "Theo takes the …" and the "not mine" notice that repeats the card. (v0.14)
 - [ ] The new-keepsake card: "NEW KEEPSAKE", "Show me my display", "Got it", and the way's name ("your rubber duck in Room 2B"). (v0.14)
+- [ ] Campus Ecology outdoors: the mowed plot renamed "Mowed lawn, by the maple" (it was "by the statue", where there is no lawn); the field kit's new line about where the two plots are; "Go and throw it outside"; the prompt "Throw the quadrat frame here (3 of 8 done)"; and the notices "Inside the frame: white clover. 3 of 8 on the unmowed edge.", "That’s eight here. Now the mowed lawn, around the maple across the square." and "That’s both plots. Back to the field kit to compare them." The idea is ChatGPT’s; the wording is Claude Code’s. (v0.15)
 
 ## 6. Real-world facts used
 
@@ -111,6 +112,7 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] The gold arrow and ring that mark the way. (v0.13)
 - [ ] Gus's bridge bending live on the table while you experiment: the books moving, washers stacking, the sag and the fold. (v0.14)
 - [ ] A neighbor holding up the order you hand them and cheering; a new keepsake held up in view, turning slowly. (v0.14)
+- [ ] The quadrat frames left on the two lawn beds, and the small dandelion, violet, clover, bee, beetle, ants, spider and moth shown inside them. (v0.15)
 
 ## 9. Still unchecked by a person
 
