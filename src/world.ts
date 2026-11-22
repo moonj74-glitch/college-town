@@ -65,8 +65,8 @@ export class World {
  holding:string|null=null;
  // v0.14: a keepsake you have just been given, held up in view for a moment, turning slowly. It can't be picked.
  private shown=new T.Group();
- showKeep(id:string|null){disposeModel(this.shown);if(!id)return;const m=displayModel(id,findableModel);m.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});this.shown.add(m);}
- get showing(){return (this.shown.children[0]?.name??'').replace('keepsake:','');}
+ showKeep(id:string|null){disposeModel(this.shown);if(!id)return;const m=displayModel(id,findableModel);m.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});m.name='shown:'+id;this.shown.add(m);}// not 'keepsake:', which names what is on the shelves
+ get showing(){return (this.shown.children[0]?.name??'').replace('shown:','');}
  shownOn=true;// only while you are walking about, not behind a panel or a conversation
  private placeShown(t:number,reduced:boolean){const m=this.shown.children[0],on=!!m&&STAGE.present&&this.shownOn;this.shown.visible=on;if(!on)return;const d=.5,h=Math.tan(this.camera.fov*Math.PI/360)*d,w=h*this.camera.aspect;this.shown.position.set(Math.min(w*.55,.2),-h*.35,-d);m.rotation.y=reduced?-.5:t*1.1;}private gifts:{obj:T.Object3D;until:number}[]=[];
  give(npc:string,order:string,reduced:boolean){const n=this.area.npcs.find(x=>x.id===npc);if(!n?.fig.rig)return;const m=orderModel(order);m.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});m.position.set(0,-.4,.04);m.scale.setScalar(2.3);n.fig.rig.elbowR.add(m);this.gifts.push({obj:m,until:performance.now()+5000});/* real time: a slow renderer’s frame clock runs behind */if(!reduced)n.cheerT=1.3;n.waveT=0;}

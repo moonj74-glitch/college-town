@@ -25,12 +25,12 @@ await check('Picking up a find holds it up in view with its name and where it ca
  await use(page,'find:quad-rubber-duck',6.4,3.1);await page.waitForTimeout(300);let c=await card(page);
  assert.equal(c.shown,true);assert.match(c.name,/duck/i);assert.match(c.from,/^Found /);assert.equal(c.model,'quad-rubber-duck','the duck itself is in view');
  assert.match(await page.textContent('#notice'),/of 18 found/,'the usual notice with the count is still there');
- const r=await page.evaluate(()=>{const W=window.__CT.world,m=W.camera.children.find(g=>g.children[0]?.name==='keepsake:quad-rubber-duck');const v=m.getWorldPosition(new m.position.constructor()).project(W.camera);return {x:v.x,y:v.y,z:v.z};});
+ const r=await page.evaluate(()=>{const W=window.__CT.world,m=W.camera.children.find(g=>g.children[0]?.name==='shown:quad-rubber-duck');const v=m.getWorldPosition(new m.position.constructor()).project(W.camera);return {x:v.x,y:v.y,z:v.z};});
  assert(r.z<1&&Math.abs(r.x)<1&&Math.abs(r.y)<1,'the keepsake is on screen');assert(r.x>.05,'beside the middle, not over the crosshair');
  await page.screenshot({path:`${out}/keepsake-duck.png`});
  const x0=await page.evaluate(()=>window.__CT.world.camera.position.z);await page.keyboard.down('KeyW');await page.waitForTimeout(700);await page.keyboard.up('KeyW');
  assert.notEqual(await page.evaluate(()=>window.__CT.world.camera.position.z),x0,'walking still works while it is shown');
- assert.equal(await page.evaluate(()=>window.__CT.world.pick()?.id?.startsWith('keepsake')??false),false);});
+ assert.equal(await page.evaluate(()=>window.__CT.world.pick()?.id?.startsWith('shown')??false),false);});
 await check('It goes away by itself, and “Got it” puts it away at once',async()=>{
  await page.waitForTimeout(7600);assert.equal((await card(page)).shown,false);assert.equal((await card(page)).model,'','the model is gone too');
  await give(page,['ginkgo-leaf']);await page.waitForTimeout(400);assert.equal((await card(page)).shown,true);await page.click('#keep-close');assert.equal((await card(page)).shown,false);});
@@ -56,8 +56,8 @@ await check('Reloading or restoring a backup never replays it; the save is uncha
  await p.evaluate(()=>window.__CT.progress.update(s=>({...s,items:[...s.items,'galaxy-marble']})));await p.waitForTimeout(400);assert.equal((await card(p)).model,'galaxy-marble','a real new one after the restore still shows');await c2.close();});
 await check('Reduced motion: it holds still',async()=>{
  await page.evaluate(()=>window.__CT.progress.update(s=>({...s,settings:{...s.settings,reducedMotion:true}})));await give(page,['galaxy-marble']);await page.waitForTimeout(300);
- const a=await page.evaluate(()=>window.__CT.world.camera.children.find(g=>g.children[0]?.name?.startsWith('keepsake:')).children[0].rotation.y);await page.waitForTimeout(500);
- const b=await page.evaluate(()=>window.__CT.world.camera.children.find(g=>g.children[0]?.name?.startsWith('keepsake:')).children[0].rotation.y);assert.equal(a,b);await page.click('#keep-close');
+ const a=await page.evaluate(()=>window.__CT.world.camera.children.find(g=>g.children[0]?.name?.startsWith('shown:')).children[0].rotation.y);await page.waitForTimeout(500);
+ const b=await page.evaluate(()=>window.__CT.world.camera.children.find(g=>g.children[0]?.name?.startsWith('shown:')).children[0].rotation.y);assert.equal(a,b);await page.click('#keep-close');
  await page.evaluate(()=>window.__CT.progress.update(s=>({...s,settings:{...s.settings,reducedMotion:false}})));});
 await ctx.close();
 
