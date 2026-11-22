@@ -1,0 +1,6 @@
+College Town v0.14 second rerun (alive, browser), 2026-11-22 13:30, commit e2cd2a9 + uncommitted
+node v26.13.1
+alive:  exit 1, 321 s
+FAIL The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work TimeoutError: page.waitForFunction: Timeout 2500ms exceeded.
+browser:  exit 0, 1092 s
+done

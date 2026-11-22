@@ -1,0 +1,18 @@
+PASS Neighbors keep busy: Theo’s drawing arm moves, and with reduced motion he holds still
+PASS A neighbor waves when you walk up, and blinks
+PASS Talking: the panel docks low, the speaker stays in view above it, and the whole line is in the page from the start
+FAIL The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work TimeoutError: page.waitForFunction: Timeout 2500ms exceeded.
+PASS Each neighbor speaks in their own voice, on every level
+FAIL Music: a tune for each place, changing as you travel AssertionError [ERR_ASSERTION]: library keeps playing
+FAIL Music and Voices have their own volume, remembered on this device; the save format is unchanged Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'pos')
+    at eval (eval at evaluate (:370:30), <anonymous>:1:94)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+FAIL Students walk the quad on clear ground, stop for you, and never block what you are aiming at AssertionError [ERR_ASSERTION]: students and the mallard get about (3.6 m in 8 s)
+PASS The campus mallard waddles the quad by day, quacks when you come close, and stays home at night
+PASS Reduced motion: nobody walks, lines appear at once, the view does not glide
+PASS Party: the neighbors cheer the fireworks
+PASS Hiding the page pauses the sound; coming back to a conversation brings it back
+PASS Loudness, measured offline at full volume: nothing clips, voices match each other, music sits under them
+PASS Phone (touch emulation): upright, the panel is below the speaker; sideways, it is beside them
+PASS No uncaught page errors

@@ -1,0 +1,17 @@
+PASS An existing visit never sees the first-day list, and the game shows its version
+PASS The map: M opens a plan of where you are, with a numbered pin for everything usable and no keepsakes
+PASS The map keeps up: people you have met are named, badges show, and each place has its own plan
+PASS The whole town: eight places, where you are, and who is where (checked against the town itself)
+PASS Students sit and stand about the Commons and the library, and nothing there is blocked
+FAIL They mind their own business from across the room, look up and wave when you are beside them, and hold still with reduced motion AssertionError [ERR_ASSERTION]: arms move
+FAIL Dev’s round: the tray is in your hands, shows exactly what is left, and never gets in the way AssertionError [ERR_ASSERTION]: expected to be able to use act:cafe, got null
+
+null !== 'act:cafe'
+
+PASS Gus’s table shows the best paper bridge you have built
+PASS The save is untouched by all of this: still schema 6, with the same fields
+PASS A brand-new visit gets a first-day list: four optional steps, ticked as you do them, then gone for good
+PASS A restored backup is an existing visit: the list ends, and does not start for a backup restored before the first walk
+PASS The list can be hidden at once, and a case you start takes over the line under the place name
+PASS Phone (touch emulation): the map fits the screen without sideways scrolling, and the tray rides low
+PASS No uncaught page errors

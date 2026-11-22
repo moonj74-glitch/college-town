@@ -1,0 +1,12 @@
+College Town v0.14 rerun of the failed suites, 2026-11-22 12:46, commit e2cd2a9 + uncommitted
+node v26.13.1
+hands:  exit 0, 254 s
+keepsake: pass 9 fail 0 exit 0, 75 s
+town:  exit 0, 374 s
+alive:  exit 1, 288 s
+FAIL Music: a tune for each place, changing as you travel AssertionError [ERR_ASSERTION]: library keeps playing
+FAIL Music and Voices have their own volume, remembered on this device; the save format is unchanged Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'pos')
+FAIL Students walk the quad on clear ground, stop for you, and never block what you are aiming at AssertionError [ERR_ASSERTION]: students and the mallard get about (3.5 m in 8 s)
+browser:  exit 1, 1546 s
+FAIL Two tabs: the second waits, the first saves and steps aside, and nothing either found is lost TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.
+done

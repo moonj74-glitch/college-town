@@ -1,0 +1,59 @@
+{
+  "category": "Automated Chromium browser testing; the phone check is touch emulation",
+  "browser": "156.0.8078.4",
+  "results": [
+    {
+      "name": "A v0.9 (schema 5) save in storage upgrades on load: its three picks first, every find displayed, room and progress intact",
+      "result": "PASS"
+    },
+    {
+      "name": "Gus’s Paper Bridge: found in the Make Lab, a brief, free practice and the bridge model, given once",
+      "result": "PASS"
+    },
+    {
+      "name": "Theo’s Mini Zine: tap, keys, undo and pin; the cover shows on the notice board and comes home framed",
+      "result": "PASS"
+    },
+    {
+      "name": "Dev’s Beanery Round: a friendly mix-up, deliveries across two areas, a pause and a reload mid-round, the mug once",
+      "result": "PASS"
+    },
+    {
+      "name": "All 18 finds and the 3 new keepsakes show together in Room 2B, readable and apart; each can be inspected",
+      "result": "PASS"
+    },
+    {
+      "name": "Display everything, put away and rearrange: presentation changes, ownership never does",
+      "result": "PASS"
+    },
+    {
+      "name": "Replays never duplicate a keepsake; Campus Life and the Goose case are untouched",
+      "result": "PASS"
+    },
+    {
+      "name": "Room 2B’s exit stays reachable from the cabinet, the door shelf and the desk",
+      "result": "PASS"
+    },
+    {
+      "name": "The zine and the whole collection survive export and a restore into a fresh profile",
+      "result": "PASS"
+    },
+    {
+      "name": "Invalid artwork and display imports are refused, and current progress is kept",
+      "result": "PASS"
+    },
+    {
+      "name": "Two tabs: taking over keeps the keepsakes, the zine and the room",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone (touch emulation): tap Dev to start a round; the zine editor and display list fit 390 px with usable buttons",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

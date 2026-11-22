@@ -1,0 +1,11 @@
+PASS Hold an order out: it rises off the tray, the chip says so, and the prompt offers it to whoever you face
+PASS The wrong person: a friendly “not mine”, the card again, and the order stays on the tray
+PASS The right person takes it in hand and cheers; pressing again cannot hand over twice
+PASS Menus and a reload keep the tray; what you held out is not saved
+PASS The talk panel is still the other way, and the neighbor still takes it in hand
+PASS Gus in the Make Lab, by keyboard; then Dev settles up once
+PASS Holding out and putting it back; putting the tray down lets go of it
+PASS Reduced motion: no cheer, but the order is still in hand
+PASS Phone touch emulation: hold one out and tap the action button to hand it over
+PASS No page errors
+pass 10 fail 0

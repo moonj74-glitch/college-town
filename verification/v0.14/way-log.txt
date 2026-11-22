@@ -1,0 +1,10 @@
+PASS Where next offers "Show me the way" for the next Campus Life and hands-on activity
+PASS The marker leads to Gus’s bridge through the quad and the Make Lab door, and steps aside on arrival
+    act:counselor (2 hops), act:apartment (2 hops), act:aid (2 hops), act:kitchen (2 hops), act:wellness (2 hops), act:timemachine (3 hops), act:oddities (1 hops), act:corner (2 hops), act:popups (2 hops), act:ecology (1 hops), hand:bridge (2 hops), hand:zine (1 hops), hand:cafe (1 hops)
+PASS Every Campus Life and hands-on activity can be reached by following the marker from the quad
+PASS Stopping is one button, using the thing ends it, and the marker never blocks a pick
+PASS It is never saved: the save is still schema 6 with the same fields, and a reload starts without it
+PASS A brand-new visit is invited to Gus’s bridge from the first-day card, and the invitation goes once it is earned
+PASS Phone (touch emulation): the way buttons are full size and the line fits
+PASS No uncaught page errors
+8/8 passed

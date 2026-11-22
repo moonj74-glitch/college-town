@@ -1,0 +1,7 @@
+PASS The briefs menu is the ordinary panel; starting a brief docks it low and turns you to the table
+PASS The bridge on the table follows the panel: shape, gap, washers, sag and the fold
+PASS Back to the briefs, or leaving, puts the table back as it was and nothing new is saved
+PASS Reduced motion: the bridge takes its shape at once
+PASS Phone touch emulation: the docked panel leaves the table in view
+PASS No page errors
+pass 6 fail 0

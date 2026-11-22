@@ -1,0 +1,87 @@
+{
+  "category": "Automated Chromium browser testing of Campus Life (v0.7); phone checks are viewport/touch emulation",
+  "browser": "156.0.8078.4",
+  "results": [
+    {
+      "name": "New places are reached on foot: the Commons gate, the crosswalk, the chess table, the field kit, the library box",
+      "result": "PASS"
+    },
+    {
+      "name": "Real-World Apartment: three months planned and lived, rent paid, badge earned",
+      "result": "PASS"
+    },
+    {
+      "name": "Bursar’s Aid Lab: every line sorted, schools compared with true reasons, a payment under the goal",
+      "result": "PASS"
+    },
+    {
+      "name": "Common Kitchen: shop on budget, safe prep order (a mistake is caught), cook to 165°F, store leftovers",
+      "result": "PASS"
+    },
+    {
+      "name": "Wellness Center: a full week with sleep, support and the midterm",
+      "result": "PASS"
+    },
+    {
+      "name": "Counselor’s Files: interview three students, recommend fitting pathways and first steps",
+      "result": "PASS"
+    },
+    {
+      "name": "Courtyard Pop-Ups: a valid layout, volunteers, three twists, and a stand appears on the quad",
+      "result": "PASS"
+    },
+    {
+      "name": "Campus Ecology: equal sampling, a fair comparison, a controlled experiment, a supported conclusion, and a pollinator strip",
+      "result": "PASS"
+    },
+    {
+      "name": "Oddities Trail: clues from the board, the counter, Theo and Rosa; a wrong hypothesis is ruled out; the players are named",
+      "result": "PASS"
+    },
+    {
+      "name": "Campus Time Machine: every object placed in its decade, history labeled apart from fiction, anachronisms spotted",
+      "result": "PASS"
+    },
+    {
+      "name": "Your Corner: earned decorations placed, three keepsakes displayed, wall painted, room tour scores 100 and shows in 3D",
+      "result": "PASS"
+    },
+    {
+      "name": "Journal and Where next show all ten badges; existing saves and rooms are untouched",
+      "result": "PASS"
+    },
+    {
+      "name": "Progress survives a reload and a backup round trip",
+      "result": "PASS"
+    },
+    {
+      "name": "A version 4 (v0.6) save loads with empty Campus Life progress and its room intact",
+      "result": "PASS"
+    },
+    {
+      "name": "An unfinished round can be left and resumed; collected clues persist after a reload",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone: activities fit a 390-pixel screen with no sideways scrolling, and controls are tappable",
+      "result": "PASS"
+    },
+    {
+      "name": "Keyboard: an activity opens with focus on a button, and Escape returns to the menu",
+      "result": "PASS"
+    },
+    {
+      "name": "v0.8: everything done shows a notice and a certificate in Room 2B that can be read",
+      "result": "PASS"
+    },
+    {
+      "name": "v0.8: the guide opens by itself on a brand-new visit only, and from the menu any time",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

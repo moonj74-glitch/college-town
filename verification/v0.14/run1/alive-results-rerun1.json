@@ -1,0 +1,70 @@
+{
+  "category": "Automated Chromium browser testing; phone checks are touch emulation; audio checked by schedule and offline measurement, not by ear",
+  "browser": "156.0.8078.4",
+  "results": [
+    {
+      "name": "Neighbors keep busy: Theo’s drawing arm moves, and with reduced motion he holds still",
+      "result": "PASS"
+    },
+    {
+      "name": "A neighbor waves when you walk up, and blinks",
+      "result": "PASS"
+    },
+    {
+      "name": "Talking: the panel docks low, the speaker stays in view above it, and the whole line is in the page from the start",
+      "result": "PASS"
+    },
+    {
+      "name": "The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work",
+      "result": "PASS"
+    },
+    {
+      "name": "Each neighbor speaks in their own voice, on every level",
+      "result": "PASS"
+    },
+    {
+      "name": "Music: a tune for each place, changing as you travel",
+      "result": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: library keeps playing"
+    },
+    {
+      "name": "Music and Voices have their own volume, remembered on this device; the save format is unchanged",
+      "result": "FAIL",
+      "error": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'pos')\n    at eval (eval at evaluate (:370:30), <anonymous>:1:94)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    },
+    {
+      "name": "Students walk the quad on clear ground, stop for you, and never block what you are aiming at",
+      "result": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: students and the mallard get about (3.5 m in 8 s)"
+    },
+    {
+      "name": "The campus mallard waddles the quad by day, quacks when you come close, and stays home at night",
+      "result": "PASS"
+    },
+    {
+      "name": "Reduced motion: nobody walks, lines appear at once, the view does not glide",
+      "result": "PASS"
+    },
+    {
+      "name": "Party: the neighbors cheer the fireworks",
+      "result": "PASS"
+    },
+    {
+      "name": "Hiding the page pauses the sound; coming back to a conversation brings it back",
+      "result": "PASS"
+    },
+    {
+      "name": "Loudness, measured offline at full volume: nothing clips, voices match each other, music sits under them",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone (touch emulation): upright, the panel is below the speaker; sideways, it is beside them",
+      "result": "PASS"
+    },
+    {
+      "name": "No uncaught page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

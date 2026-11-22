@@ -1,0 +1,34 @@
+College Town v0.14 run, 2026-11-22 11:12, commit e2cd2a9
+node v26.13.1
+tsc exit 0
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m117 passed[39m[22m[90m (117)[39m
+build:single exit 0
+browser:  exit 1, 1699 s
+FAIL Two tabs: the second waits, the first saves and steps aside, and nothing either found is lost TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.
+FAIL Hiding the page saves where you are standing at once TimeoutError: page.click: Timeout 30000ms exceeded.
+campus:  exit 0, 1284 s
+controls:  exit 0, 150 s
+hands:  exit 1, 503 s
+FAIL All 18 finds and the 3 new keepsakes show together in Room 2B, readable and apart; each can be inspected AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+FAIL Display everything, put away and rearrange: presentation changes, ownership never does AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+FAIL The zine and the whole collection survive export and a restore into a fresh profile AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+FAIL Invalid artwork and display imports are refused, and current progress is kept TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+FAIL Two tabs: taking over keeps the keepsakes, the zine and the room AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+FAIL Phone (touch emulation): tap Dev to start a round; the zine editor and display list fit 390 px with usable buttons TimeoutError: page.click: Timeout 30000ms exceeded.
+alive:  exit 1, 320 s
+FAIL The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work TimeoutError: page.waitForFunction: Timeout 2500ms exceeded.
+FAIL Music: a tune for each place, changing as you travel AssertionError [ERR_ASSERTION]: library keeps playing
+FAIL Music and Voices have their own volume, remembered on this device; the save format is unchanged Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'pos')
+FAIL Students walk the quad on clear ground, stop for you, and never block what you are aiming at AssertionError [ERR_ASSERTION]: students and the mallard get about (3.6 m in 8 s)
+town:  exit 1, 699 s
+FAIL They mind their own business from across the room, look up and wave when you are beside them, and hold still with reduced motion AssertionError [ERR_ASSERTION]: arms move
+FAIL Dev’s round: the tray is in your hands, shows exactly what is left, and never gets in the way AssertionError [ERR_ASSERTION]: expected to be able to use act:cafe, got null
+way:  exit 0, 399 s
+bench: pass 6 fail 0 exit 0, 125 s
+deliver: pass 10 fail 0 exit 0, 172 s
+keepsake: pass 9 fail 0 exit 0, 110 s
+desktop (Edge, WebKit) exit 0
+PASS msedge 158.0.4370.33 
+PASS webkit 27.2 
+done

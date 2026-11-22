@@ -1,0 +1,35 @@
+PASS Title opens on the quad and enters play
+PASS WASD movement and statue collision
+PASS Drag look and keyboard turn
+PASS Collect the duck once, display it, save and reload
+PASS Every quad findable can be reached on foot, is in plain sight and can be picked up
+PASS Doors connect the quad, the Make Lab and Room 2B
+PASS Talking: topics answer, personal questions can be declined, people are remembered
+PASS The Goose That Wasn’t can be solved start to finish
+PASS Room: decorate with placement, rotation and storage; change your look
+PASS Lab 01: drying, ink bands, blank selection, reset and menu scrolling
+PASS Save failure remains exportable; malformed and failed imports preserve progress
+PASS Pointer-lock refusal, actual lock/release and blur pause
+PASS Backup restores the whole visit after loss; v0.1 backups upgrade; home is free
+PASS Phone viewport, simultaneous two-finger movement/look, cancellation and orientation
+PASS Phone: the action button interacts and the room planner fits
+PASS A fresh visit can reveal the answer instead of solving
+PASS A decoration placed where you stand never traps you
+PASS Escape twice from a menu never strands the game
+PASS Level 2: the Night Bus runs both ways and Library Hill hides six more finds
+PASS The Hollis Time Capsule can be solved start to finish
+PASS Level 2 progress survives a reload and a backup round trip
+PASS Level 3: Centennial Night, six party keepsakes and the new capsule
+PASS Next step appears only after starting a case, names the place and follows you between areas
+FAIL Two tabs: the second waits, the first saves and steps aside, and nothing either found is lost TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#enter') to be visible[22m
+
+FAIL Hiding the page saves where you are standing at once TimeoutError: page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#enter')[22m
+[2m    - locator resolved to <button id="enter" class="primary">Step into the quad</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+PASS No uncaught page errors

@@ -1,6 +1,6 @@
-# College Town v0.13 — the v0.12 review, and "Show me the way"
+# College Town v0.14 — more of the doing in the world
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,45 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.14 more of the doing in the world (Claude Code with ChatGPT and Vibe Code, 2026-11-21 to 2026-11-22)
+
+**Request and scope.** Jason: “Please keep working until there is nothing more to improve on this app or game.” Claude Code built ChatGPT's remaining v0.13 picks, asked ChatGPT for the next ones (“College Town improvement v31”) and had Vibe Code review the code (“v30” and “v32”). Rules relayed for Jason: local only (no push, merge, release staging or deployment), protect saves, no OneDrive, no email, no shared dependency changes; Theo's 21 lines wait for Jason's review.
+- College Town only. No new level, story or activity; nothing deployed. **The save format is unchanged (schema 6).**
+- Started from `00516d9` (v0.13 results).
+
+**1. Gus's bridge bends live on the table (`bd870a0`, ChatGPT's v0.13 #2).** Starting a brief or free practice docks the panel low and steps you to the sign side of the table. The bridge there follows the panel: the book stacks move with the gap, the sheet takes your shape, washers stack in the middle, the sheet sags as they are added (drawn about 3 cm per model centimetre), and when it folds it drops and the washers spill. Leaving puts the table back. Presentation only; the rules are unchanged.
+
+**2. Theo notices the keepsake by your door (`eb5e165`, ChatGPT's v0.13 #3).** On the Your Corner room tour Theo says one line about the first keepsake on display. Each of the 21 keepsakes has its own line (`src/acts/corner.ts`, `THEO_ON`); an empty display adds nothing. **The 21 lines are Claude Code's wording and wait for Jason's review; they have not been changed since.**
+
+**3. Review fixes (`46779ff`, Vibe Code on 1–2).** Every press at Gus's table jumped the docked panel back to the top (found by Claude Code and Vibe independently); fixed. The docked bridge panel now clears an iPhone's home bar.
+
+**4. Clear of the iPhone home bar everywhere (`548c48d`).** Conversations, the touch stick, the action button, the HUD, the look hint and the save-failure banner get the same room; sideways, docked panels also clear the rounded corner. On screens without a home bar nothing moves. Version 0.14.0; the offline cache is renamed.
+
+**5. Dev's round handed over in person (`e2cd2a9`, ChatGPT's v31 #1).** In the tray panel, **Hold this one out** lifts that order off the 3D tray; the tray chip says what you hold. Walk up to Theo, Rosa or Gus and use them as usual (E, a click, a tap or the action button): the prompt says “Hand over the …”. The right person takes it in hand, holds it up for a few seconds and cheers (no cheer with reduced motion); the wrong one says “That one’s not mine, I’m afraid”, the card is repeated and the order stays on the tray. The talk panel's tray buttons still work. What you hold out lives only in this tab and is never saved.
+
+**6. A new keepsake is held up in view (`e2cd2a9`, ChatGPT's v31 #2).** A keepsake you are newly given (a find, or one earned at Gus's bridge, Theo's zine or Dev's round) turns slowly in view with a card: its name, where it came from, **Show me my display** (the gold guide to it in Room 2B) and **Got it**. You can keep walking; it waits while a panel is open, shows several one after another, goes by itself after 7 seconds, and never comes up on loading, reloading, restoring or replaying. Never saved.
+
+**Vibe Code's review of 5–6** (`verification/v0.14/advisors.md`): five findings. One fixed (the order a neighbor holds was removed but not disposed); four rejected with reasons (`serve` is pure; models never share geometry; replays cannot grant twice; the 5-second hold is deliberately real time).
+
+**Found while testing and fixed:** the order in Theo's hand was too small to see (now drawn larger); the neighbor's hold and the keepsake card ran on the clamped frame clock, so on a slow renderer they lasted far too long (both now use real time); in the full run, the keepsake held up in view was counted by the Room 2B checks as one more shelf keepsake, because both models had the same kind of name. The held-up copy is now named `shown:…` (`src/world.ts`; nothing in the game counted them, so this changes no behaviour).
+
+**Details invented in v0.14 (Jason should review; all on `REVIEW_SHEET.md`):** Theo's 21 tour lines; the hand-over wording (“Hold this one out”, “Holding it out · put it back”, the tray chip, “Hand over the …”, “… takes the …”, the “not mine” notice); the keepsake card (“NEW KEEPSAKE”, “Show me my display”, “Got it”, “your … in Room 2B”); the bridge's look on the table; the neighbor's cheer and the turning keepsake. No real-world facts were used.
+
+**Verification (v0.14, Windows 11 on this computer, Node 26.13.1, Playwright with its headless Chromium and SwiftShader; `verification/v0.14/`):**
+- **Type check:** PASS. **Unit tests:** 117/117 PASS.
+- **Full run on `e2cd2a9`, one suite at a time** (`run-all.txt`): campus 20/20, controls 10/10, way 8/8, bench 6/6, deliver 10/10 (new), keepsake 9/9 (new); browser, hands, alive and town had failures. The PC was shared with other projects' headless browsers (load up to 100%); most failures were timeouts or movement measured too slowly. First-run results are kept in `verification/v0.14/run1/`.
+- **Reruns** with the `shown:` rename (`rerun.txt`, `rerun2.txt`): hands 13/13, town 14/14, keepsake 9/9; browser 26/26 on the second rerun (its two-tab check timed out twice under load and passed alone in about a second); alive 12/15 and 14/15 under load, then **15/15 on its own on a quiet PC** (`rerun3.txt`; each of its three timing checks also passed in at least one loaded run).
+- No page errors in any suite.
+- **Production builds** (from `2c6301d`): `dist/assets/index-a7FppJ1L.js` 1,002.12 kB (gzip 300.18 kB), `index-BVkVi0Tg.css` 29.98 kB; `dist-single/College-Town.html` 1,033,002 bytes. No test hooks in either.
+- **This computer's browsers** (`tests/desktop.mjs`, the single file opened from disk): PASS on the installed **Microsoft Edge 158.0.4370.33** (Playwright's temporary profile, not Jason's) and on **Playwright's WebKit 27.2**. WebKit is the engine, **not Safari and not an Apple device**.
+- **Packages** (built from `2c6301d`; in `College-Town-v0.14-packages/` beside the repository, not in it): 
+  - `College-Town-v0.14-built-site.zip`, SHA-256 `240436661eb467d3f4ea18ff89ca796db616bd10c2f1e7d93fdecb1e2f4e3b30`;
+  - `College-Town-v0.14-single-file.zip`, SHA-256 `5c4d151d363600f4edc022a7ab4a14b87ec30403afde566e1d8126221ea040bf`, holding `College-Town.html` (SHA-256 `4cff978f…4cf5e7`, byte-identical to the tested file).
+- **NOT DONE:** the five-minute performance route.
+- **NOT TESTED:** a real iPhone (so the home-bar clearance is checked only by CSS and emulation, not on a device), a real Android phone, Safari, the installed Firefox, a real screen reader, listening to the audio, a human playtest. Nobody has yet tried whether handing orders over and the keepsake card are more fun; Jason judges that.
+
+**Next, proposed and not started:** ChatGPT's v31 #3, moving Ecology's sampling onto its outdoor plots. ChatGPT's advice: after this milestone, the most useful next step is human play, not more features.
 
 ## Built — v0.13 the v0.12 review, and "Show me the way" (Claude Code with ChatGPT and Vibe Code, 2026-11-15 to 2026-11-16)
 
@@ -763,6 +802,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-13 (Claude Code):** v0.11 is committed on `stage1-prototype`. Still no deployment.
 
 **Update 2026-11-16 (Claude Code):** v0.12 is committed on `stage1-prototype`. Still no deployment.
+
+**Update 2026-11-22 (Claude Code):** v0.13 is pushed (`00516d9`). The v0.14 commits on `stage1-prototype` are local on this computer and not pushed. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
