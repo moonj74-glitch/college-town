@@ -21,7 +21,7 @@ import { plan,planSVG,town,townSVG,bearing,KIND_TITLE,PLACE_NAME,type PinKind } 
 import { nextHop,wayLine,wayToAct,wayToHand,type Way } from './way';
 import { FIRST_DAY_KEY,DONE_NOTE,STEP_IDS,parse as parseFirstDay,start as startFirstDay,steps as firstSteps,nextLine as firstLine,finished as firstFinished,newlyDone,type FirstDay,type StepId } from './firstday';
 
-const VERSION='v0.13';
+const VERSION='v0.14';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const esc=(t:string)=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College Town"></canvas>
