@@ -1,0 +1,37 @@
+{
+ "results": [
+  {
+   "name": "Before a survey the beds are just lawn; the field kit says where the plots are and sends you out",
+   "result": "PASS"
+  },
+  {
+   "name": "A keepsake in the grass and the field kit still come first when you look right at them",
+   "result": "PASS"
+  },
+  {
+   "name": "Throw the frame eight times on the unmowed edge: each lands on a new square of the bed and stays there",
+   "result": "PASS"
+  },
+  {
+   "name": "The mowed lawn across the square, then both plots are in the field kit’s tally",
+   "result": "PASS"
+  },
+  {
+   "name": "Nothing about the survey is saved; finishing it clears the frames from the beds",
+   "result": "PASS"
+  },
+  {
+   "name": "A reload starts without frames, and the panel’s grid still works and draws frames too",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone touch emulation: send yourself out from the kit and tap the action button to throw",
+   "result": "PASS"
+  },
+  {
+   "name": "No page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

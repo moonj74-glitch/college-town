@@ -1,0 +1,21 @@
+College Town v0.15 run, 2026-11-22 14:08, commit 5b22f7f
+node v26.13.1
+tsc exit 0
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m118 passed[39m[22m[90m (118)[39m
+build:single exit 0
+eco: pass 8 fail 0 exit 0, 46 s
+campus:  exit 0, 424 s
+controls:  exit 0, 60 s
+way:  exit 0, 151 s
+bench: pass 6 fail 0 exit 0, 55 s
+deliver: pass 10 fail 0 exit 0, 84 s
+keepsake: pass 9 fail 0 exit 0, 62 s
+hands:  exit 0, 174 s
+town:  exit 0, 227 s
+browser:  exit 0, 542 s
+alive:  exit 0, 156 s
+desktop (Edge, WebKit) exit 0
+PASS msedge 158.0.4370.33 
+PASS webkit 27.2 
+done

@@ -2,23 +2,31 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.14 "more of the doing in the world"
+## Latest milestone: v0.15 "Campus Ecology on the lawn beds"
+
+- **Source:** started from `f8e307a` (v0.14 results); commit `5b22f7f`. **Local only, not pushed.** Save schema 6, unchanged.
+- **Added:** Ecology's two survey plots are the quad's lawn beds. Open the field kit, walk up to a bed, look at the grass and throw the quadrat frame; a frame with what was inside stays on each sampled square until the survey ends. The panel's grid still works. The mowed plot is renamed "by the maple" (there is no lawn by the statue).
+- **Advisors:** ChatGPT's idea ("v31" #3); Vibe Code reviewed the code (one defensive fix, five rejected with reasons; `verification/v0.15/advisors.md`).
+- **Checks on `5b22f7f`, one clean run on a quiet PC:** unit 118/118; eco 8/8 (new), campus 20/20, controls 10/10, way 8/8, bench 6/6, deliver 10/10, keepsake 9/9, hands 13/13, town 14/14, browser 26/26, alive 15/15; the single file on Edge 158 and WebKit 27.2. Packages in `College-Town-v0.15-packages/`.
+- **Not tested:** a real phone, Safari, the installed Firefox, a screen reader, listening, a human playtest.
+
+## Next (not started)
+
+- Jason reviews Theo's 21 tour lines and the rest of `REVIEW_SHEET.md`.
+- Human play: ChatGPT's advice after v0.14 is that the most useful next step is people playing it, not more features.
+- Still needing Jason's go-ahead: pushing v0.14 and v0.15; a private hosted link for a real phone test; real spoken voices.
+
+## One next action
+
+Jason opens `College-Town-v0.15-single-file.zip` → `College-Town.html`, takes a round from Dev at the Beanery window, holds an order out, walks it to Theo, picks up the rubber duck by the bench, and samples a lawn bed from the ecology field kit by the ginkgo, then says whether handing over, the keepsake card and throwing the frame feel good.
+
+## Previous milestone: v0.14 "more of the doing in the world"
 
 - **Source:** started from `00516d9` (v0.13 results). Commits `bd870a0`, `eb5e165`, `46779ff`, `548c48d`, `e2cd2a9`, `2c6301d`. **Local only, not pushed.** Save schema 6, unchanged.
 - **Added:** Gus's bridge bends live on the table; Theo notices the keepsake by your door on his room tour (21 new lines, waiting for Jason); Dev's orders handed over in person (hold one out, walk up, use the person); a new keepsake is held up in view with "Show me my display"; every panel and control clears an iPhone's home bar.
 - **Advisors:** ChatGPT chose the features ("v31"); Vibe Code reviewed the code twice; three real fixes came from it (see `verification/v0.14/advisors.md`).
 - **Checks:** unit 117/117; campus 20/20, controls 10/10, way 8/8, bench 6/6, deliver 10/10 (new), keepsake 9/9 (new), hands 13/13, town 14/14, browser 26/26, alive 15/15 (the last four after reruns on a busy PC; see `CLAUDE.md`). The single file passed on the installed Edge 158 and Playwright's WebKit (not Safari). Packages in `College-Town-v0.14-packages/` beside the repository.
 - **Not tested:** a real iPhone (home bar), a real Android phone, Safari, the installed Firefox, a real screen reader, listening, a human playtest.
-
-## Next (not started)
-
-- Jason reviews Theo's 21 tour lines and the rest of `REVIEW_SHEET.md`.
-- ChatGPT's v31 #3: Ecology's sampling on the outdoor plots.
-- Still needing Jason's go-ahead: pushing v0.14; a private hosted link for a real phone test; real spoken voices.
-
-## One next action
-
-Jason opens `College-Town-v0.14-single-file.zip` → `College-Town.html`, takes a round from Dev at the Beanery window, holds an order out, walks it to Theo, and picks up the rubber duck by the bench, then says whether handing over and the keepsake card feel good.
 
 ## Previous milestone: v0.13 "the v0.12 review, and Show me the way"
 

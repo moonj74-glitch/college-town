@@ -1,6 +1,6 @@
-# College Town v0.14 — more of the doing in the world
+# College Town v0.15 — Campus Ecology on the lawn beds
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. v0.15 moves Campus Ecology's sampling onto the quad's two lawn beds, where you throw a quadrat frame and it stays where it landed. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,37 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.15 Campus Ecology on the lawn beds (Claude Code with ChatGPT and Vibe Code, 2026-11-22)
+
+**Request and scope.** The same instruction: “Please keep working until there is nothing more to improve on this app or game.” This is ChatGPT's third pick from “College Town improvement v31”: move Ecology's sampling onto its outdoor plots. Same rules as v0.14 (local only; protect saves; no OneDrive, email or shared dependency changes).
+- College Town only. No new activity, level or story; nothing deployed. **The save format is unchanged (schema 6).**
+- Started from `f8e307a` (v0.14 results). Source commit `5b22f7f`.
+
+**What changed.**
+- The two survey plots are the quad's two lawn beds: the unmowed edge around the ginkgo, by the field kit, and the mowed lawn around the maple across the square. The mowed plot used to be called “by the statue”, where there is no lawn; it is now “Mowed lawn, by the maple”.
+- The field kit says where the plots are and offers **Go and throw it outside**. Walk up to a bed, look at the grass and throw the quadrat frame (E, a click, a tap or the action button; the prompt reads “Throw the quadrat frame here (3 of 8 done)”).
+- The frame lands on the next square of an order shuffled when the survey starts, so where it lands never depends on what is there. A notice says what was inside (“Inside the frame: white clover. 3 of 8 on the unmowed edge.”); after eight it points to the other plot, then back to the kit to compare.
+- A frame stays on every square you have sampled, holding a small model of what was found (dandelion, violet, clover, bee, beetle, ants, spider or moth; empty for grass only), until the survey ends. The panel's grid still works and draws frames too, and shows exactly the squares you threw on.
+- The throw spot follows your gaze across the bed, and steps aside where you look right at something else you can use, so the ginkgo leaf in the grass and the field kit still come first.
+- Nothing new is saved; a reload starts a fresh survey (as before); restoring a backup clears it. Version 0.15.0; the offline cache is renamed.
+
+**Vibe Code's review** (`verification/v0.15/advisors.md`): six findings. One fixed defensively (a grid square tapped twice could be counted twice; the grid already disables sampled squares); five rejected or left unchanged with reasons.
+
+**Details invented in v0.15 (Jason should review; on `REVIEW_SHEET.md`):** the plot's new name, the field kit's line about the beds, “Go and throw it outside”, the prompt, the notices, and the frames with their small plants and animals. No new real-world facts; the ecology model and its numbers are unchanged and still labeled as made up.
+
+**Verification (v0.15, Windows 11 on this computer, Node 26.13.1, Playwright's headless Chromium with SwiftShader; `verification/v0.15/`):**
+- **Type check:** PASS. **Unit tests:** 118/118 PASS (one new: every square sits on its bed, clear of the tree and the field kit, apart from the others; no survey, no throw).
+- **Every browser suite on `5b22f7f`, one at a time, in a single run on a quiet PC, no page errors** (`run-all.txt`): eco 8/8 (new), campus 20/20, controls 10/10, way 8/8, bench 6/6, deliver 10/10, keepsake 9/9, hands 13/13, town 14/14, browser 26/26, alive 15/15.
+- `tests/eco.mjs` (new): before a survey the beds are just lawn; the kit says where the plots are and sends you out; the ginkgo leaf in the grass and the field kit still come first when you look right at them; eight throws on the unmowed edge, each on a new square of the bed, with the notice pointing across the square; eight on the mowed lawn; the kit's grid shows exactly the squares you threw on; nothing saved (schema 6, same fields); finishing clears the frames; a reload starts without them, and the grid still draws frames; phone touch emulation with the action button. Screenshots of both beds were checked by eye.
+- **Production builds:** `dist/assets/index-CJfrxlzt.js` 1,006.41 kB (gzip 302.36 kB), `index-BVkVi0Tg.css` 29.98 kB; `dist-single/College-Town.html` 1,037,292 bytes. No test hooks in either.
+- **This computer's browsers** (`tests/desktop.mjs`, the single file opened from disk): PASS on the installed Microsoft Edge 158.0.4370.33 (Playwright's temporary profile) and on Playwright's WebKit 27.2 (**not Safari**).
+- **Packages** (built from `5b22f7f`; in `College-Town-v0.15-packages/` beside the repository):
+  - `College-Town-v0.15-built-site.zip`, SHA-256 `891c6de2395d20a5f31d0481ab7530f6c8cb58ab2eb8ad457d13e595d1ad2ea0`;
+  - `College-Town-v0.15-single-file.zip`, SHA-256 `ed22864b283a6afd937cbeae5b37e4bf39c099ecc715250eeba1e392f7e5f5ab`, holding `College-Town.html` (SHA-256 `c737fb1f…610ee6`, byte-identical to the tested file).
+- **NOT DONE:** the five-minute performance route (the change adds at most 16 small frames while a survey is under way, and two cheap checks a frame on the quad).
+
+**NOT TESTED:** a real phone, Safari, the installed Firefox, a real screen reader, listening, a human playtest. Nobody has yet tried whether throwing the frame outdoors is more fun than the grid; Jason judges that.
 
 ## Built — v0.14 more of the doing in the world (Claude Code with ChatGPT and Vibe Code, 2026-11-21 to 2026-11-22)
 
@@ -51,7 +82,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - **NOT DONE:** the five-minute performance route.
 - **NOT TESTED:** a real iPhone (so the home-bar clearance is checked only by CSS and emulation, not on a device), a real Android phone, Safari, the installed Firefox, a real screen reader, listening to the audio, a human playtest. Nobody has yet tried whether handing orders over and the keepsake card are more fun; Jason judges that.
 
-**Next, proposed and not started:** ChatGPT's v31 #3, moving Ecology's sampling onto its outdoor plots. ChatGPT's advice: after this milestone, the most useful next step is human play, not more features.
+**Next:** ChatGPT's v31 #3, moving Ecology's sampling onto its outdoor plots, was built as v0.15. ChatGPT's advice: after this milestone, the most useful next step is human play, not more features.
 
 ## Built — v0.13 the v0.12 review, and "Show me the way" (Claude Code with ChatGPT and Vibe Code, 2026-11-15 to 2026-11-16)
 
@@ -803,7 +834,7 @@ No repository was attached. No repository was created; no branch, commit hash, p
 
 **Update 2026-11-16 (Claude Code):** v0.12 is committed on `stage1-prototype`. Still no deployment.
 
-**Update 2026-11-22 (Claude Code):** v0.13 is pushed (`00516d9`). The v0.14 commits on `stage1-prototype` are local on this computer and not pushed. Still no deployment.
+**Update 2026-11-22 (Claude Code):** v0.13 is pushed (`00516d9`). The v0.14 and v0.15 commits on `stage1-prototype` are local on this computer and not pushed. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 
