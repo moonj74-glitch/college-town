@@ -14,8 +14,11 @@ export const PLACES=['The art club table is on the east side of the quad, by the
 let mixups=0,seen=false,finished:{first:boolean;mixups:number;seen:boolean}|null=null,hints=false;
 export const noteMixup=()=>{mixups++;};
 // A restored backup starts the café panel fresh.
-export function resetCafe(){mixups=0;seen=false;finished=null;hints=false;}
-export const orderCard=(id:string)=>{const o=ORDERS.find(x=>x.id===id)!;return `<li class="order-card"><b>${esc(o.item)}</b><span>${esc(o.card)}</span></li>`;};
+export function resetCafe(){mixups=0;seen=false;finished=null;hints=false;held=null;}
+// v0.14: the order you hold out to hand over in person (walk up to someone and use them as usual). Kept in this tab only, never saved.
+export let held:string|null=null;
+export const hold=(id:string|null)=>{held=id;};
+export const orderCard=(id:string)=>{const o=ORDERS.find(x=>x.id===id)!;return `<li class="order-card"><b>${esc(o.item)}</b><span>${esc(o.card)}</span>${btn(held===id?'Holding it out · put it back':'Hold this one out','hold-'+id)}</li>`;};
 
 export const cafe={id:'cafe' as const,render(h:Host){const s=h.state(),{tray,served}=s.cafe;
  // All three delivered: Dev settles up (the reward is given once; every round counts as a play).
@@ -27,11 +30,12 @@ export const cafe={id:'cafe' as const,render(h:Host){const s=h.state(),{tray,ser
   ${f.first?'<p class="fine">Dev slides a green Beanery mug across the counter: “Keep it. It’s chipped on purpose.” It’s with your collection in Room 2B.</p>':'<p class="fine">Dev adds a tally mark to the chalkboard under “Rounds by friends of the Beanery.”</p>'}
   <div class="buttons">${btn('Another round','again')}${h.back(true)}</div>`;bindId(h,'again',()=>h.redraw());bindId(h,'resume',h.resume);return;}
  if(!tray.length){h.panel.innerHTML=top+`<h1 id="panel-title">Dev’s Beanery Round</h1><p class="intro">Dev is covering the afternoon window before the noodle truck opens. “Three orders, all ready to go, for three neighbors on the quad. The cards say who. No rush. Seriously, there’s no rush. It’s coffee.”</p>
-  <p class="fine">Hand each order to the person the card describes: talk to them and choose it from your tray. Rounds played: ${s.hands.cafe.plays}.</p><div class="buttons">${btn('Take the tray','take',true)}${h.back(false)}</div>`;
+  <p class="fine">Hand each order to the person the card describes: hold it out and walk up to them, or talk to them and choose it from your tray. Rounds played: ${s.hands.cafe.plays}.</p><div class="buttons">${btn('Take the tray','take',true)}${h.back(false)}</div>`;
   bindId(h,'take',()=>{mixups=0;seen=true;finished=null;h.commit(x=>startRound(x,pickOrders(x.hands.cafe.plays+1)));h.redraw();});bindId(h,'resume',h.resume);return;}
- h.panel.innerHTML=top+`<h1 id="panel-title">Your tray</h1><p class="intro">${served.length?`${served.length} delivered, ${tray.length} to go.`:'Three orders, three neighbors.'} Talk to someone and hand them their order from the tray.</p>
+ h.panel.innerHTML=top+`<h1 id="panel-title">Your tray</h1><p class="intro">${served.length?`${served.length} delivered, ${tray.length} to go.`:'Three orders, three neighbors.'} Hold an order out and walk up to whoever it’s for, or talk to someone and hand it over from the tray.</p>
  <ul class="order-cards">${tray.map(orderCard).join('')}</ul>${served.length?`<p class="fine">Delivered: ${served.map(id=>esc(ORDERS.find(o=>o.id===id)!.item)).join(', ')}.</p>`:''}
  ${hints?`<ul class="clues">${PLACES.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
  <div class="buttons">${btn('Off you go','resume',true)}${btn(hints?'Hide the hints':'Where is everyone?','hints')}${btn('Put the tray down for now','drop')}</div>`;
- bindId(h,'hints',()=>{hints=!hints;h.redraw();});bindId(h,'drop',()=>{h.commit(endRound);mixups=0;h.note('Dev takes the tray back. “No harm done. Come by any time.”');h.redraw();});bindId(h,'resume',h.resume);
+ for(const id of tray)bindId(h,'hold-'+id,()=>{if(held===id){held=null;h.redraw();return;}held=id;h.note(`You hold out the ${ORDERS.find(o=>o.id===id)!.item}. Walk up to whoever it’s for and hand it over.`,5500);h.resume();});
+ bindId(h,'hints',()=>{hints=!hints;h.redraw();});bindId(h,'drop',()=>{held=null;h.commit(endRound);mixups=0;h.note('Dev takes the tray back. “No harm done. Come by any time.”');h.redraw();});bindId(h,'resume',h.resume);
 }};

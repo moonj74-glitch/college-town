@@ -6,7 +6,7 @@ import { buildParty } from './areas3';
 import { buildCommons, buildApartment } from './areas4';
 import type { AreaId } from './content';
 import type { Save } from './state';
-import { orderModel, trayModel } from './models';
+import { orderModel, trayModel, displayModel, findableModel, disposeModel } from './models';
 import { mat } from './gfx';
 import { STAGE } from './life';
 import { ORDER_IDS, ORDER_SLOT } from './content';
@@ -23,7 +23,7 @@ export class World {
   this.areas={};for(const id of ['quad','lab','room'] as AreaId[])this.get(id);this.area=this.get('quad');
   // The tray you carry on Dev's round rides with the camera, low in the view. It can't be picked or block picking.
   this.tray.add(trayModel());for(const id of ORDER_IDS){const m=orderModel(id);m.position.set(ORDER_SLOT[id]*.14,.008,0);m.visible=false;this.tray.add(m);this.trayItems.set(id,m);}
-  this.tray.rotation.x=.42;this.tray.visible=false;this.tray.traverse(o=>{(o as T.Mesh).raycast=()=>{};});this.camera.add(this.tray);this.area.scene.add(this.camera);
+  this.tray.rotation.x=.42;this.tray.visible=false;this.tray.traverse(o=>{(o as T.Mesh).raycast=()=>{};});this.camera.add(this.tray);this.shown.visible=false;this.camera.add(this.shown);this.area.scene.add(this.camera);
   // v0.13 "Show me the way": a gold arrow over the next door or the thing itself, and a ring on the ground below it.
   const arrow=new T.Mesh(new T.ConeGeometry(.22,.46,4),mat('#f2b53a',{emissive:'#f2b53a',emissiveIntensity:.9}));arrow.rotation.x=Math.PI;arrow.name='way-arrow';
   const ring=new T.Mesh(new T.RingGeometry(.42,.55,32),mat('#f2b53a',{basic:true,transparent:true,opacity:.55,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.name='way-ring';
@@ -60,7 +60,17 @@ export class World {
    const score=d/slop+flat*.05;if(score<best&&(!t.small||this.canSee(t))){best=score;hit=t;}}
   return hit;}
  sync(s:Save){this.last=s;this.shared.owned=new Set(s.items);this.shared.flags=new Set(s.case);this.carrying=s.cafe.tray.length>0;for(const [id,m] of this.trayItems)m.visible=s.cafe.tray.includes(id);let changed=false;for(const a of Object.values(this.areas))changed=a!.sync(s)||changed;if(changed)this.renderer.shadowMap.needsUpdate=true;}
- update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);this.placeTray();this.placeBeacon(t,reduced);}
+ update(dt:number,t:number,reduced:boolean){this.area.update(dt,t,this.camera,reduced);this.placeTray();this.placeShown(t,reduced);this.placeBeacon(t,reduced);const now=performance.now();for(const g of this.gifts)if(now>g.until){g.obj.removeFromParent();disposeModel(g.obj);}this.gifts=this.gifts.filter(g=>now<=g.until);}
+ // Dev's round (v0.14): the order you hold out rides up off the tray; a neighbor who takes one holds it up for a few seconds and cheers.
+ holding:string|null=null;
+ // v0.14: a keepsake you have just been given, held up in view for a moment, turning slowly. It can't be picked.
+ private shown=new T.Group();
+ showKeep(id:string|null){disposeModel(this.shown);if(!id)return;const m=displayModel(id,findableModel);m.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});this.shown.add(m);}
+ get showing(){return (this.shown.children[0]?.name??'').replace('keepsake:','');}
+ shownOn=true;// only while you are walking about, not behind a panel or a conversation
+ private placeShown(t:number,reduced:boolean){const m=this.shown.children[0],on=!!m&&STAGE.present&&this.shownOn;this.shown.visible=on;if(!on)return;const d=.5,h=Math.tan(this.camera.fov*Math.PI/360)*d,w=h*this.camera.aspect;this.shown.position.set(Math.min(w*.55,.2),-h*.35,-d);m.rotation.y=reduced?-.5:t*1.1;}private gifts:{obj:T.Object3D;until:number}[]=[];
+ give(npc:string,order:string,reduced:boolean){const n=this.area.npcs.find(x=>x.id===npc);if(!n?.fig.rig)return;const m=orderModel(order);m.traverse(o=>{(o as T.Mesh).raycast=()=>{};o.castShadow=false;});m.position.set(0,-.4,.04);m.scale.setScalar(2.3);n.fig.rig.elbowR.add(m);this.gifts.push({obj:m,until:performance.now()+5000});/* real time: a slow renderer’s frame clock runs behind */if(!reduced)n.cheerT=1.3;n.waveT=0;}
+ get handing(){return this.gifts.length;}
  // The way marker: set to a spot (a target's position) or null. It never casts a shadow or blocks picking.
  setBeacon(p:{x:number;y:number;z:number}|null){this.beaconAt=p;}
  private placeBeacon(t:number,reduced:boolean){const p=this.beaconAt,on=!!p&&STAGE.present;this.beacon.visible=on;if(!on||!p)return;
@@ -69,7 +79,7 @@ export class World {
   const far=Math.min(3,Math.max(1,Math.hypot(this.camera.position.x-p.x,this.camera.position.z-p.z)/7));arrow.scale.setScalar(far);
   arrow.position.y=top+.2*far+(reduced?0:Math.sin(t*2.6)*.12*far);arrow.rotation.y=reduced?0:t*1.2;ring.position.y=.03;beam.scale.set(far,top,far);beam.position.y=top/2;}
  // Keep the tray at the bottom of the picture whatever the field of view or the shape of the screen.
- private placeTray(){const on=this.carrying&&STAGE.present;this.tray.visible=on;if(!on)return;const d=.3,h=Math.tan(this.camera.fov*Math.PI/360)*d,k=Math.max(.6,Math.min(1,this.camera.aspect/1.3))*d/.62*.66;this.tray.position.set(0,-h*.84,-d);this.tray.scale.setScalar(k);}
+ private placeTray(){const on=this.carrying&&STAGE.present;this.tray.visible=on;if(!on)return;const d=.3,h=Math.tan(this.camera.fov*Math.PI/360)*d,k=Math.max(.6,Math.min(1,this.camera.aspect/1.3))*d/.62*.66;this.tray.position.set(0,-h*.84,-d);this.tray.scale.setScalar(k);for(const [id,m] of this.trayItems){const up=id===this.holding;m.position.y=up?.05:.008;m.scale.setScalar(up?1.35:1);}}
  resize(){const w=innerWidth,h=innerHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.effect.setSize(w,h);this.applyShift();}
  // While a conversation panel is docked along the bottom (or the side, on a wide short screen), the
  // picture's centre moves into the space that is left, so the person you are talking with stays in view.

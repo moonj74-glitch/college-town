@@ -4,7 +4,7 @@ One list of everything in the game that was invented or looked up along the way,
 
 How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
 
-Current as of v0.13.
+Current as of v0.14.
 
 ## 1. People
 
@@ -72,6 +72,9 @@ Current as of v0.13.
 - [ ] The first-day list: "Find your room." "Say hello to a neighbor." "Pick up something small that catches your eye." "Open the map in your journal." Its hints, its notices, and the closing line: "That's your first day done. The town is yours: wander wherever you like." (v0.12)
 - [ ] The map's labels and notes, such as "Not met yet", "Closed for the party", "Coffee and chess" for the Beanery, and "A very serious mallard". (v0.12)
 - [ ] "Show me the way": the button, the first-day invitation ("Something to try: Gus’s paper bridge in the Make Lab. How much can one sheet of paper hold?"), the line under the place name ("Showing the way to … · first the Make Lab door · 9 m, ahead to the left"), the names for the ways through ("the gate to the Student Commons", "the crosswalk to Maple Street", "the Halvard Hall door"), and the notices ("Follow the gold arrow…", "Here it is: … Use it whenever you are ready."). The idea came from ChatGPT’s design review; the wording is Claude Code’s. (v0.13)
+- [ ] Theo's 21 tour lines, one for each keepsake you can put first by your door (in `src/acts/corner.ts`, `THEO_ON`). (v0.14)
+- [ ] Dev's round in person: "Hold this one out" / "Holding it out · put it back", the tray chip ("☕ Holding: … · 2 to go"), the prompt ("Hand over the …"), "Theo takes the …" and the "not mine" notice that repeats the card. (v0.14)
+- [ ] The new-keepsake card: "NEW KEEPSAKE", "Show me my display", "Got it", and the way's name ("your rubber duck in Room 2B"). (v0.14)
 
 ## 6. Real-world facts used
 
@@ -106,6 +109,8 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] The theme and its seven arrangements. (v0.11)
 - [ ] The tray you carry on Dev's round and the small model for each order; the paper on Gus's table showing your best bridge. (v0.12)
 - [ ] The gold arrow and ring that mark the way. (v0.13)
+- [ ] Gus's bridge bending live on the table while you experiment: the books moving, washers stacking, the sag and the fold. (v0.14)
+- [ ] A neighbor holding up the order you hand them and cheering; a new keepsake held up in view, turning slowly. (v0.14)
 
 ## 9. Still unchecked by a person
 
