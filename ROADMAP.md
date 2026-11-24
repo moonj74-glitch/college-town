@@ -31,6 +31,7 @@ Written 2026-11-23 from v0.15 (`c80096a`, branch `stage1-prototype`), after Jaso
 | "Show me the way" | Built (v0.13) |
 | Live bridge, Theo's tour line, in-person hand-over, keepsake card, iPhone home bar | Built (v0.14) |
 | Ecology sampling on the lawn beds | Built (v0.15) |
+| Study Hall: practice questions and where to get help | Built (v0.16) |
 | "A short, skippable move-in day" (v0.11 proposal, step 4) | **Partly built:** the first-day list (v0.12) covers the orientation; a scripted move-in scene is not built. A new opening scene is story content, so **reserved for Jason**. |
 
 ## 3. "Later topics" (the teaching plan)
@@ -38,17 +39,17 @@ Written 2026-11-23 from v0.15 (`c80096a`, branch `stage1-prototype`), after Jaso
 | Topic | Status |
 | --- | --- |
 | College pathways, costs, aid | Built: Counselor's Files, Bursar's Aid Lab (v0.7) |
-| Study / help-seeking | **Partly built:** help-seeking runs through Level 2 (Sam, Ines) and the Wellness week (asking for help, 988). Nothing yet practises *studying* itself. **Not reserved:** next slice (4.1). |
+| Study / help-seeking | Built: help-seeking through Level 2 (Sam, Ines) and the Wellness week; studying itself in Study Hall (v0.16). |
 | Writing / sources / numeracy | Built: Level 2 case (primary and secondary sources, 20 ft = 6.096 m), Theo's zine, Ecology's data |
 | Money | Built: Real-World Apartment |
 | Food / rest / health | Built: Common Kitchen, Wellness Center |
 | Relationships / boundaries / help | **Not built. Reserved for Jason:** `CLAUDE.md` says sensitive topics need qualified review (non-graphic, no punishment for victimization, no promise that vigilance prevents harm). |
 | Campus segregation / women's exclusion / disability access / protest | **Partly built:** the Time Machine names Title IX (1972) and the ADA (1990) as documented history. No activity is built around them. **Reserved for Jason:** sensitive history needs qualified review. |
-| Optional exam practice | **Not built. Not reserved:** next slice (4.1). It must stay optional ("No academic gate controls access or return home"). |
+| Optional exam practice | Built: Study Hall (v0.16), optional, with nothing saved or gated. |
 
 ## 4. Next slices, in roadmap order (what can be built without a decision reserved for Jason)
 
-1. **Study Hall: optional practice questions, and where to get help** (study / help-seeking + optional exam practice). At a study table in the Hollis Library, Sam offers short optional rounds of practice questions on what College Town has already taught. It uses only facts already in the game and on `REVIEW_SHEET.md`. A missed question comes back at the end of the round, and the answer says where in town that was learned, with "Show me the way" there. No gate, no score in the save (schema 6 unchanged). New wording goes on the review sheet.
+1. **Built in v0.16.** **Study Hall: optional practice questions, and where to get help** (study / help-seeking + optional exam practice). At a study table in the Hollis Library, Sam offers short optional rounds of practice questions on what College Town has already taught. It uses only facts already in the game and on `REVIEW_SHEET.md`. A missed question comes back at the end of the round, and the answer says where in town that was learned, with "Show me the way" there. No gate, no score in the save (schema 6 unchanged). New wording goes on the review sheet.
 2. After that, nothing else in the documented plan can be built without a decision reserved for Jason. See §5.
 
 ## 5. Held or reserved for Jason (not to be built without his decision)

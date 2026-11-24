@@ -15,6 +15,7 @@ import { bridge } from './bridge';
 import { zine } from './zine';
 import { cafe } from './cafe';
 import type { HandId } from '../content';
+import { study } from './study';
 export { counter };
 const corner:Activity={id:'corner',render(h:Host){const s=h.state();
  h.panel.innerHTML=h.top('ROOM 2B')+`<h1 id="panel-title">Your Corner</h1><p class="intro">Make Room 2B work for you, then ask Theo over for a room tour.</p><ul class="goals">${GOALS.map(g=>`<li class="${g.met(s)?'met':''}"><b>${g.met(s)?'✓':'○'} ${esc(g.name)}</b><span>${esc(g.how)}</span></li>`).join('')}</ul>
@@ -28,3 +29,6 @@ export const ACTIVITIES:Record<ActId,Activity>={counselor,apartment,aid,kitchen,
 
 // v0.10 hands-on activities: their own progress, opened the same way as Campus Life.
 export const HAND_ACTS:Record<HandId,{id:HandId;render(h:Host):void}>={bridge,zine,cafe};
+
+// v0.16 Study Hall: opened the same way, but it keeps nothing, so it has no id in the save.
+export const MORE_ACTS:Record<string,{render(h:Host):void}>={study:{render:study}};

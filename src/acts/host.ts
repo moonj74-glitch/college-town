@@ -2,6 +2,7 @@
 // keep their round in memory, and save progress through commit (so saves stay serialized and validated).
 import type { ActId } from '../content';
 import type { Save } from '../state';
+import type { Way } from '../way';
 export interface Host {
  panel:HTMLElement;
  state:()=>Save;
@@ -16,6 +17,7 @@ export interface Host {
  finish:(id:ActId,score:number,flags?:string[],pass?:number)=>void;
  flag:(id:ActId,...flags:string[])=>void;
  reduced:()=>boolean;
+ way:(w:Way)=>void;
 }
 export interface Activity {id:ActId;render(h:Host):void}
 export const esc=(t:string|number)=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));

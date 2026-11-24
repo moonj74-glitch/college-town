@@ -4,7 +4,7 @@ One list of everything in the game that was invented or looked up along the way,
 
 How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
 
-Current as of v0.15.
+Current as of v0.16.
 
 ## 1. People
 
@@ -76,6 +76,7 @@ Current as of v0.15.
 - [ ] Dev's round in person: "Hold this one out" / "Holding it out · put it back", the tray chip ("☕ Holding: … · 2 to go"), the prompt ("Hand over the …"), "Theo takes the …" and the "not mine" notice that repeats the card. (v0.14)
 - [ ] The new-keepsake card: "NEW KEEPSAKE", "Show me my display", "Got it", and the way's name ("your rubber duck in Room 2B"). (v0.14)
 - [ ] Campus Ecology outdoors: the mowed plot renamed "Mowed lawn, by the maple" (it was "by the statue", where there is no lawn); the field kit's new line about where the two plots are; "Go and throw it outside"; the prompt "Throw the quadrat frame here (3 of 8 done)"; and the notices "Inside the frame: white clover. 3 of 8 on the unmowed edge.", "That’s eight here. Now the mowed lawn, around the maple across the square." and "That’s both plots. Back to the field kit to compare them." The idea is ChatGPT’s; the wording is Claude Code’s. (v0.15)
+- [ ] Study Hall at the Writing Center's round table: the tent card "STUDY HALL"; the prompt "Sit down for Sam’s practice questions"; Sam's new topic "Can you help me study?" and his reply; his intro ("Practice questions, if you like… Anything you miss comes back at the end of the round."); the 16 practice questions, their wrong choices and the one-line explanations (`src/acts/study.ts`); "Where it’s taught: …"; the round-done lines, including "Asking for help is a skill, not a confession." (Sam already says this in v0.3). Every right answer restates a fact already in the game; none is new. (v0.16)
 
 ## 6. Real-world facts used
 
@@ -93,6 +94,7 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] Financial aid: Pell Grants are need-based and not repaid; subsidized loan interest is covered while enrolled at least half-time; unsubsidized interest accrues; Parent PLUS loans are in the parent's name; work-study is earned. The loan explorer uses an illustrative 6.5%. (v0.7)
 - [ ] History: radio broadcasting began in 1920; ballpoint pens went on sale in the U.S. in late 1945; the GI Bill passed in 1944; slide rules and punched cards were in use in 1962; Title IX passed in 1972; the Basic Educational Opportunity Grant was created in 1972 and renamed the Pell Grant in 1980; scientific pocket calculators arrived in 1972; the ADA was signed July 26, 1990; 1.44 MB floppy disks; online catalogs replaced card catalogs. (v0.7)
 - [ ] Nursing: an associate degree in nursing leads to RN licensing. (v0.7)
+- [ ] Studying: trying to remember an answer and then checking it helps it stick better than rereading (the testing effect, or retrieval practice, a long-standing finding in learning research). Sam says it in Study Hall; from general knowledge, not re-checked online in this session. (v0.16)
 - [ ] Ecology: less mowing helps bees, night lighting harms moths, leaf litter shelters insects. The directions follow published field studies; the model and its numbers are made up and labeled. (v0.7)
 
 ## 7. Care taken with sensitive topics

@@ -2,7 +2,13 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.15 "Campus Ecology on the lawn beds"
+## Latest milestone: v0.16 "Study Hall"
+
+- **Source:** started from `c80096a` (v0.15) and `460a20b` (`ROADMAP.md`, the finish-to-finale inventory). **Local only, not pushed.** Save schema 6, unchanged.
+- **Added:** the Writing Center's round table is Study Hall: Sam's optional practice questions on what the town already teaches, a miss coming back once at the end, and "Show me the way" to where each answer is taught. Nothing is saved.
+- **Checks:** unit 121/121; study 7/7 (new); town 14/14. No full run (busy PC; coordinator's rule).
+
+## Previous milestone: v0.15 "Campus Ecology on the lawn beds"
 
 - **Source:** started from `f8e307a` (v0.14 results); commit `5b22f7f`. **Local only, not pushed.** Save schema 6, unchanged.
 - **Added:** Ecology's two survey plots are the quad's lawn beds. Open the field kit, walk up to a bed, look at the grass and throw the quadrat frame; a frame with what was inside stays on each sampled square until the survey ends. The panel's grid still works. The mowed plot is renamed "by the maple" (there is no lawn by the statue).
@@ -14,7 +20,8 @@ Project: College Town only. Repository `moonj74-glitch/college-town`, branch `st
 
 - Jason reviews Theo's 21 tour lines and the rest of `REVIEW_SHEET.md`.
 - Human play: ChatGPT's advice after v0.14 is that the most useful next step is people playing it, not more features.
-- Still needing Jason's go-ahead: pushing v0.14 and v0.15; a private hosted link for a real phone test; real spoken voices.
+- Roadmap: after Study Hall, everything left in `ROADMAP.md` is reserved for Jason (a Level 4 or new story, the sensitive topics, voices, the hosted link).
+- Still needing Jason's go-ahead: pushing v0.14 to v0.16; a private hosted link for a real phone test; real spoken voices.
 
 ## One next action
 

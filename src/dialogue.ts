@@ -71,6 +71,7 @@ const LEVEL2:Record<'ines'|'sam'|'dev',Npc>={
   topics:[
    {id:'work',ask:'What happens at the Writing Center?',reply:()=>'“You bring a draft, or a blank page, or just a vague feeling of dread. We talk it through. I don’t fix your writing for you. I ask questions until you hear what you meant.”'},
    {id:'sources',ask:'How can I tell if a source is any good?',reply:()=>'“Four questions. Who made it? When? How did they know? And who else says the same thing? A newspaper from that week beats a rumor from sixty years later, but even a newspaper can be wrong, so check it against something else.”'},
+   {id:'study',ask:'Can you help me study?',reply:()=>'“Always. Sit down at the round table and I’ll ask you a few questions about things you’ve picked up around town. Nothing’s marked. Remembering, then checking, beats rereading.”'},
    {id:'stuck',ask:'Do you ever get stuck writing?',reply:()=>'“Constantly. That’s half of why I work here: I’m my own first customer. Asking for help is a skill, not a confession.”'},
    {id:'diss',ask:'How’s your dissertation going?',personal:true,reply:()=>'“Ah. We don’t say that word after seven p.m. Ask me something easier, like the meaning of life.”'},
    {id:'kinds',ask:'Is a zine a good source?',when:s=>has2(s,'started')&&!has2(s,'paper'),caseTopic:true,reply:()=>'“Depends what it’s for. A zine is great evidence of what people believe now. For what happened in 1962, you want something written in 1962. That’s a primary source. Ines can point you to some.”'},

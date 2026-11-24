@@ -143,7 +143,9 @@ export function buildLibrary(shared:Shared):Area{
  // Writing Center corner.
  b.cyl(.6,.05,'#7a5236',5,.76,-3.6,{},.6,20);b.cyl(.06,.74,'#4a3022',5,.37,-3.6);for(const [dx,dz] of [[-.9,.2],[.8,.5]]){b.box(.42,.05,.42,'#2f6e5c',5+dx,.46,-3.6+dz);b.box(.42,.5,.05,'#2f6e5c',5+dx,.72,-3.6+dz+.22);}
  b.box(.3,.04,.22,'#f3ead3',5.1,.8,-3.7,{ry:.4});b.box(.02,.02,.16,'#c6683f',4.9,.81,-3.5,{ry:.4});
- sign(s,'WRITING CENTER · DROP IN',2.2,.3,5,2.4,-6.03,{bg:'#2f6e5c',fg:'#f6e7c4',size:80});a.circles.push([5,-3.6,.7],[4.1,-3.4,.25],[5.8,-3.1,.25]);
+ sign(s,'WRITING CENTER · DROP IN',2.2,.3,5,2.4,-6.03,{bg:'#2f6e5c',fg:'#f6e7c4',size:80});
+ // Study Hall (v0.16): Sam's practice questions at the round table.
+ sign(s,'STUDY HALL',.34,.09,4.7,.86,-3.25,{bg:'#2f6e5c',fg:'#f6e7c4',size:40,border:false,ry:-.3});a.targets.push({id:'act:study',label:'Sit down for Sam’s practice questions',pos:V(5,.95,-3.6),reach:2.6});a.circles.push([5,-3.6,.7],[4.1,-3.4,.25],[5.8,-3.1,.25]);
  const sam=addNpc(a,'sam',person(LOOKS.sam),6.1,-4.4,-.7);a.targets.push({id:'npc:sam',label:'Talk with Sam',pos:V(6.1,1.5,-4.4),reach:3.2});
  // Returns cart and the exhibit case.
  b.box(1.2,.06,.55,'#6b4a33',-4.8,.75,3.2);b.box(1.2,.06,.55,'#6b4a33',-4.8,.35,3.2);for(const [dx,dz] of [[-.55,-.22],[.55,-.22],[-.55,.22],[.55,.22]]){b.box(.04,.75,.04,'#3a2a1f',-4.8+dx,.42,3.2+dz);b.sphere(.05,'#2f2f2f',-4.8+dx,.05,3.2+dz);}
