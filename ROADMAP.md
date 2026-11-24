@@ -56,7 +56,7 @@ Written 2026-11-23 from v0.15 (`c80096a`, branch `stage1-prototype`), after Jaso
 
 - Theo's 21 tour lines and all `REVIEW_SHEET.md` wording (held; not to be reworded).
 - Whether his full name, "Jason Moon", appears in the credits.
-- Any level after Level 3, any new storyline, and a scripted move-in scene.
+- Any level after Level 3, any new storyline, and a scripted move-in scene. A scoped Level 4 proposal for Jason to approve is in `LEVEL4_PROPOSAL.md` (2026-11-23; nothing built from it).
 - Relationships/boundaries and the campus-history topics (need qualified review).
 - Real spoken voices (voice production, paid services and cloning are excluded).
 - A private hosted link for a real phone test; any push, deployment or release.
