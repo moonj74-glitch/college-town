@@ -1,0 +1,10 @@
+PASS Clicking a person, off-centre, talks to them; clicking empty sky does nothing
+PASS Dragging to look never uses anything
+PASS Things out of reach are not used by a click
+PASS Up close, tapping a face or legs works, not just one exact point
+PASS With the mouse locked, a click uses what the crosshair is on
+PASS Walking eases to a stop instead of halting dead, and stops for good
+PASS Collisions still stop you at the statue
+PASS Phone: a thumb in the lower left becomes a stick where it lands, and lifting it stops
+PASS Phone: tapping a person talks to them; the fixed stick and two-finger look still work
+PASS No uncaught page errors

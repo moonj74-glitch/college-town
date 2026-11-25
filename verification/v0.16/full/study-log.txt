@@ -1,0 +1,8 @@
+PASS The Writing Center’s round table is Study Hall: it opens Sam’s practice questions, and Sam mentions it
+PASS A round of five: a miss shows the answer and where it is taught, comes back at the end, and the tally counts both tries
+PASS Show me the way from a missed answer leads to where it is taught
+PASS Nothing is saved: schema 6 with the same fields and progress, and nothing new stored on the device
+PASS The library map pins Study Hall
+PASS Phone touch emulation: the action button opens Study Hall, and a question fits the screen
+PASS No page errors
+7/7 PASS

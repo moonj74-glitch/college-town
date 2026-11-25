@@ -1,0 +1,15 @@
+PASS Neighbors keep busy: Theo’s drawing arm moves, and with reduced motion he holds still
+PASS A neighbor waves when you walk up, and blinks
+PASS Talking: the panel docks low, the speaker stays in view above it, and the whole line is in the page from the start
+PASS The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work
+PASS Each neighbor speaks in their own voice, on every level
+PASS Music: a tune for each place, changing as you travel
+PASS Music and Voices have their own volume, remembered on this device; the save format is unchanged
+PASS Students walk the quad on clear ground, stop for you, and never block what you are aiming at
+PASS The campus mallard waddles the quad by day, quacks when you come close, and stays home at night
+PASS Reduced motion: nobody walks, lines appear at once, the view does not glide
+PASS Party: the neighbors cheer the fireworks
+PASS Hiding the page pauses the sound; coming back to a conversation brings it back
+PASS Loudness, measured offline at full volume: nothing clips, voices match each other, music sits under them
+PASS Phone (touch emulation): upright, the panel is below the speaker; sideways, it is beside them
+PASS No uncaught page errors

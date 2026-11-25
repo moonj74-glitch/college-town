@@ -1,0 +1,6 @@
+PASS msedge 158.0.4370.33 
+FAIL firefox  Error: browserType.launch: spawn UNKNOWN
+Call log:
+[2m  - <launching> C:\Users\jason\AppData\Local\ms-playwright\firefox-1555\firefox\firefox.exe -no-remote -headless -profile C:\Users\jason\AppData\Local\Temp\playwright_firefoxdev_profile-5E2RXF -juggler-pipe -silent[22m
+
+PASS webkit 27.2 

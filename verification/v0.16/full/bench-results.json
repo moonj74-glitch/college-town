@@ -1,0 +1,29 @@
+{
+ "results": [
+  {
+   "name": "The briefs menu is the ordinary panel; starting a brief docks it low and turns you to the table",
+   "result": "PASS"
+  },
+  {
+   "name": "The bridge on the table follows the panel: shape, gap, washers, sag and the fold",
+   "result": "PASS"
+  },
+  {
+   "name": "Back to the briefs, or leaving, puts the table back as it was and nothing new is saved",
+   "result": "PASS"
+  },
+  {
+   "name": "Reduced motion: the bridge takes its shape at once",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone touch emulation: the docked panel leaves the table in view",
+   "result": "PASS"
+  },
+  {
+   "name": "No page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

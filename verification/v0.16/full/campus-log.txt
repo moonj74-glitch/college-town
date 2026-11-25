@@ -1,0 +1,20 @@
+PASS New places are reached on foot: the Commons gate, the crosswalk, the chess table, the field kit, the library box
+PASS Real-World Apartment: three months planned and lived, rent paid, badge earned
+PASS Bursar’s Aid Lab: every line sorted, schools compared with true reasons, a payment under the goal
+PASS Common Kitchen: shop on budget, safe prep order (a mistake is caught), cook to 165°F, store leftovers
+PASS Wellness Center: a full week with sleep, support and the midterm
+PASS Counselor’s Files: interview three students, recommend fitting pathways and first steps
+PASS Courtyard Pop-Ups: a valid layout, volunteers, three twists, and a stand appears on the quad
+PASS Campus Ecology: equal sampling, a fair comparison, a controlled experiment, a supported conclusion, and a pollinator strip
+PASS Oddities Trail: clues from the board, the counter, Theo and Rosa; a wrong hypothesis is ruled out; the players are named
+PASS Campus Time Machine: every object placed in its decade, history labeled apart from fiction, anachronisms spotted
+PASS Your Corner: earned decorations placed, three keepsakes displayed, wall painted, room tour scores 100 and shows in 3D
+PASS Journal and Where next show all ten badges; existing saves and rooms are untouched
+PASS Progress survives a reload and a backup round trip
+PASS A version 4 (v0.6) save loads with empty Campus Life progress and its room intact
+PASS An unfinished round can be left and resumed; collected clues persist after a reload
+PASS Phone: activities fit a 390-pixel screen with no sideways scrolling, and controls are tappable
+PASS Keyboard: an activity opens with focus on a button, and Escape returns to the menu
+PASS v0.8: everything done shows a notice and a certificate in Room 2B that can be read
+PASS v0.8: the guide opens by itself on a brand-new visit only, and from the menu any time
+PASS No uncaught page errors

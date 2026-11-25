@@ -1,0 +1,34 @@
+College Town v0.16 heavy-slot run, 2026-11-24 17:24, commit df8c893 (detached copy)
+node v26.13.1
+tsc exit 0
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m121 passed[39m[22m[90m (121)[39m
+--- performance 17:25
+performance exit 0
+--- campus 17:31
+campus exit 1 : 
+--- controls 17:38
+controls exit 1 : 
+--- way 17:47
+way exit 1 : 
+--- bench 17:53
+bench exit 1 : 
+--- deliver 17:55
+deliver exit 0 : 
+--- keepsake 18:01
+keepsake exit 1 : 
+--- eco 18:03
+eco exit 0 : 
+--- study 18:05
+study exit 0 : 7/7 PASS
+--- hands 18:06
+hands exit 0 : 
+--- browser 18:11
+browser exit 0 : 
+--- alive 18:26
+alive exit 0 : 
+--- town 18:31
+town exit 0 : 
+--- desktop 18:38
+desktop exit 1 : 
+done 18:38

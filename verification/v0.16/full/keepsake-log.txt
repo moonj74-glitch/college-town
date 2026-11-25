@@ -1,0 +1,10 @@
+PASS Picking up a find holds it up in view with its name and where it came from; you can still walk
+PASS It goes away by itself, and “Got it” puts it away at once
+PASS Several at once come one after another, none lost
+PASS “Show me my display” leads to it in Room 2B
+PASS A keepsake given inside an activity waits until you are back in the town
+PASS Reloading or restoring a backup never replays it; the save is unchanged
+PASS Reduced motion: it holds still
+PASS Phone touch emulation: the card fits, clears the stick and buttons, and its buttons are easy to tap
+PASS No page errors
+pass 9 fail 0

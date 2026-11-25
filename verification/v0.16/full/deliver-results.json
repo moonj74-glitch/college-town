@@ -1,0 +1,45 @@
+{
+ "results": [
+  {
+   "name": "Hold an order out: it rises off the tray, the chip says so, and the prompt offers it to whoever you face",
+   "result": "PASS"
+  },
+  {
+   "name": "The wrong person: a friendly “not mine”, the card again, and the order stays on the tray",
+   "result": "PASS"
+  },
+  {
+   "name": "The right person takes it in hand and cheers; pressing again cannot hand over twice",
+   "result": "PASS"
+  },
+  {
+   "name": "Menus and a reload keep the tray; what you held out is not saved",
+   "result": "PASS"
+  },
+  {
+   "name": "The talk panel is still the other way, and the neighbor still takes it in hand",
+   "result": "PASS"
+  },
+  {
+   "name": "Gus in the Make Lab, by keyboard; then Dev settles up once",
+   "result": "PASS"
+  },
+  {
+   "name": "Holding out and putting it back; putting the tray down lets go of it",
+   "result": "PASS"
+  },
+  {
+   "name": "Reduced motion: no cheer, but the order is still in hand",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone touch emulation: hold one out and tap the action button to hand it over",
+   "result": "PASS"
+  },
+  {
+   "name": "No page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,9 @@
+PASS Before a survey the beds are just lawn; the field kit says where the plots are and sends you out
+PASS A keepsake in the grass and the field kit still come first when you look right at them
+PASS Throw the frame eight times on the unmowed edge: each lands on a new square of the bed and stays there
+PASS The mowed lawn across the square, then both plots are in the field kit’s tally
+PASS Nothing about the survey is saved; finishing it clears the frames from the beds
+PASS A reload starts without frames, and the panel’s grid still works and draws frames too
+PASS Phone touch emulation: send yourself out from the kit and tap the action button to throw
+PASS No page errors
+pass 8 fail 0
