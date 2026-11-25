@@ -1,11 +1,12 @@
 import { canMakeLabel, chosenItem, featureCount, findable, FOUND_IN, inSentence, type AreaId, type NpcId } from './content';
-import { flag, flag2, flag3, flagAct, PRINT_ID, type Save } from './state';
+import { flag, flag2, flag3, flag4, flagAct, PRINT_ID, type Save } from './state';
 // A topic can change the visit (case notes, a gift). Personal questions may be politely declined; nothing is lost.
 export interface Topic {id:string;ask:string;reply:(s:Save)=>string;when?:(s:Save)=>boolean;effect?:(s:Save)=>Save;notice?:string;personal?:boolean;caseTopic?:boolean}
 export interface Npc {id:NpcId;name:string;role:string;greet:(s:Save,first:boolean)=>string;topics:Topic[]}
 const has=(s:Save,...f:string[])=>f.every(x=>s.case.includes(x));
 const has2=(s:Save,...f:string[])=>f.every(x=>s.case2.includes(x));
 const has3=(s:Save,...f:string[])=>f.every(x=>s.case3.includes(x));
+const has4=(s:Save,...f:string[])=>f.every(x=>s.case4.includes(x));
 export const PEOPLE:Record<'gus'|'theo'|'rosa',Npc>={
  gus:{id:'gus',name:'Gus Albright',role:'Materials scientist · professionally curious',
   greet:(s,first)=>first?'“Welcome to the Make Lab. I’m Gus. Mind the cables, ignore the smell of solder, and anything with a green tag is yours to try.”':has(s,'refs','sample')&&!has(s,'tested')?'“Those samples won’t test themselves. Well, they will, with a little water. The bench is all yours.”':s.displayed?'“Back again! And I hear your discovery shelf has company now. Excellent.”':'“Back again. Excellent. Curiosity is very good for the equipment.”',
@@ -101,7 +102,7 @@ const ROSA_EVENING:Npc={id:'rosa',name:'Rosa Delgado',role:'Facilities electrici
 // Centennial Night: everyone is on the quad. Each can add something to the new capsule once Ines starts it.
 const give=(id:string,ask:string,reply:string|((s:Save)=>string)):Topic=>({id:'contrib',ask,when:s=>has3(s,'started')&&!has3(s,id),caseTopic:true,effect:s=>flag3(s,id),notice:'Added to the new capsule list.',reply:s=>typeof reply==='string'?reply:reply(s)});
 const what:Topic={id:'what',ask:'What’s happening by the stage?',when:s=>!has3(s,'started'),reply:()=>'“Ines has a copper tube and a clipboard. That’s either a time capsule or an audit.”'};
-const PARTY:Record<NpcId,Npc>={
+const PARTY:Record<Exclude<NpcId,'lou'|'noor'>,Npc>={
  gus:{id:'gus',name:'Gus Albright',role:'Materials scientist · off duty, mostly',greet:()=>'“Happy hundredth! I’ve been told I’m not allowed to run experiments near the confetti.”',topics:[what,
   give('gus','What would you put in a new capsule?','“Priya’s robot arm. It waves now! And a notebook page with ‘What happens if…?’ at the top. Let them finish the sentence.”'),
   {id:'hundred',ask:'Any wishes for the next hundred years?',reply:()=>'“That someone is still asking questions out loud in a room full of solder smoke. And that they open a window.”'}]},
@@ -124,7 +125,46 @@ const PARTY:Record<NpcId,Npc>={
   give('dev','What would you put in a new capsule?','“Tonight’s noodle spreadsheet. Cost per bowl in 2026. They’ll laugh, or cry. Possibly both.”'),
   {id:'fireworks',ask:'How do fireworks get their colors?',reply:()=>'“Metal salts. Strontium for red, barium for green, copper compounds for blue. Sodium makes yellow, a little too easily. Please don’t try it in the Make Lab.”'}]},
 };
-export function npcFor(id:NpcId,area:AreaId):Npc{if(area==='party')return PARTY[id];if(id==='rosa'&&area==='hill')return ROSA_EVENING;return id in LEVEL2?LEVEL2[id as keyof typeof LEVEL2]:PEOPLE[id as 'gus'|'theo'|'rosa'];}
-export const ROLES:Record<NpcId,{name:string;role:string;where:string}>={gus:{name:'Gus Albright',role:'Materials scientist',where:'Someone in the Make Lab.'},theo:{name:'Theo Park',role:'Art club president · zine maker',where:'Someone at the art club table.'},rosa:{name:'Rosa Delgado',role:'Facilities electrician · birdwatcher',where:'Someone fixing a lamp.'},ines:{name:'Ines Okoro',role:'Archivist',where:'Someone in the library archive.'},sam:{name:'Sam Whitfield',role:'Writing Center tutor',where:'Someone at the Writing Center.'},dev:{name:'Dev Raman',role:'Noodle truck owner · stargazer',where:'Someone at the noodle truck.'}};
+// Level 4 (v0.17), a spring morning on Maple Street and in the Night Bus depot, months after the centennial.
+// "The Late Bus": the riders' notes, Lou's log, Noor and Rosa ruling things in and out, Sam's wording.
+const STREET:Record<'rosa'|'dev'|'theo'|'sam'|'lou'|'noor',Npc>={
+ rosa:{id:'rosa',name:'Rosa Delgado',role:'Facilities electrician · market power',greet:(_s,first)=>first?'“Morning! Smell that? Rain on warm pavement. There’s a word for it: petrichor.”':'“Still here. Every outlet gets tested twice. Wet mornings keep me humble.”',topics:[
+  {id:'posts',ask:'What are you working on?',reply:()=>'“The power posts for Thursday’s market. Every stall gets a safe outlet with a cover, because it’s outdoors and it rains. I test each one, then test it again.”'},
+  {id:'path',ask:'How did you become an electrician?',reply:()=>'“An apprenticeship. About four years of working and learning together, getting paid the whole time, with classes on the side. Noor in the depot is on that road now, only with buses.”'},
+  {id:'robin',ask:'Any birds this morning?',reply:()=>'“A robin on the garden fence, head on one side. After rain the worms come up near the surface, and the robins know it.”'},
+  {id:'off',ask:'What do you do on your days off?',personal:true,reply:()=>'“I keep my days off to myself. Kind of you to ask, though.”'},
+  {id:'market',ask:'Why would the bus be late on Thursdays?',when:s=>has4(s,'day')&&!has4(s,'market'),caseTopic:true,effect:s=>flag4(s,'market'),notice:'Rosa’s market hours were added to your case notes.',reply:()=>'“Thursdays? That’s market night. This block of Maple Street closes to traffic from five to ten for the farmers’ market. I’m the one who wires the stalls. A bus can’t drive through a row of strawberry stands, so ask Lou which way it goes instead.”'},
+  {id:'fixed',ask:'The new bus notice is up.',when:s=>has4(s,'solved'),reply:()=>'“I saw. Clear as a work order. That’s the highest praise I have.”'}]},
+ dev:{id:'dev',name:'Dev Raman',role:'Night Owl · mornings on Maple Street',greet:(_s,first)=>first?'“Morning shift! The Night Owl does tea and steamed buns until noon. Then I sleep. Then I’m the Night Owl again.”':'“Bun? Tea? Statistics? I do all three.”',topics:[
+  {id:'buns',ask:'What’s good this morning?',reply:()=>'“Steamed buns. The trick is the steam, not the bun. Too fierce and they collapse, too gentle and they’re bricks.”'},
+  {id:'average',ask:'Isn’t an average enough?',when:s=>has4(s,'plot'),reply:()=>'“An average squashes everything into one number. Say I sell a hundred buns on market night and ten every other night. My average night is about twenty-three buns, and that night never happens. Look at the whole spread.”'},
+  {id:'moon',ask:'Anything to see in the sky this morning?',reply:()=>'“The Moon, still up over the bookstore. People think it only comes out at night, but it’s up in daylight a lot of the time. You just have to look.”'},
+  {id:'sleep',ask:'When do you actually sleep?',personal:true,reply:()=>'“Strategically. That’s all I’ll say.”'}]},
+ theo:{id:'theo',name:'Theo Park',role:'Art club president · sketching the street',greet:(_s,first)=>first?'“I’m drawing Maple Street for the next zine. Every puddle is a second, upside-down street. Twice the drawing for the same price.”':'“Hold still, you’re in the background now.”',topics:[
+  {id:'zine',ask:'What’s the new zine about?',reply:()=>'“Main streets. Who walks where, what’s open when. The notes on the bus stop are going in: ‘ALWAYS LATE’ in three different handwritings.”'},
+  {id:'blossom',ask:'What trees are these?',reply:()=>'“Ornamental cherries. Pink for about two weeks, then they rain petals on everybody. I’m drawing fast.”'},
+  {id:'late',ask:'Is the Night Bus always late?',when:s=>has4(s,'started')&&!has4(s,'solved'),reply:()=>'“It feels like it. Though… I only ride it on Thursdays, after the market. So maybe I’m not the best sample.”'},
+  {id:'book',ask:'Can I see your sketchbook?',personal:true,reply:()=>'“Not this one. It’s for drafts. Drafts are allowed to be bad in private.”'},
+  {id:'fixed',ask:'The new bus notice is up.',when:s=>has4(s,'solved'),reply:()=>'“I saw! It’s going in the zine, next to the old timetable. A correction, again. I’m starting a collection.”'}]},
+ sam:{id:'sam',name:'Sam Whitfield',role:'Writing Center tutor · at Second Chapter Books',greet:(_s,first)=>first?'“The bookstore opens at ten. I’m early on purpose. It’s the only quiet I get all week.”':'“Still early. Still quiet. Mostly.”',topics:[
+  {id:'books',ask:'What are you hunting for?',reply:()=>'“A used style guide. Somebody else’s notes in the margins are half the value.”'},
+  {id:'notice',ask:'Can you help me word a notice about the bus?',when:s=>(has4(s,'source')||has4(s,'revealed'))&&!has4(s,'clear'),caseTopic:true,reply:()=>'“Gladly. A good notice says when, what changes and what riders should do, and nothing else. I’ll show you two versions of each line; you pick the clearer one. Tap “Word the notice with Sam” when you’re ready.”'},
+  {id:'done',ask:'Thanks for the help with the notice.',when:s=>has4(s,'clear'),reply:()=>'“You did the work. I only crossed things out. Honestly, that’s most of the job.”'},
+  {id:'novel',ask:'Are you writing anything of your own?',personal:true,reply:()=>'“Maybe. Ask me again when it’s a book.”'}]},
+ lou:{id:'lou',name:'Lou Marchetti',role:'Night Bus driver',greet:(s,first)=>first?'“Morning. Lou Marchetti. I drive the Night Bus. If you’re here about it being late, get in line. There isn’t a line. Everyone just tapes notes to the stop.”':has4(s,'solved')?'“Somebody wrote ‘THANK YOU’ under the new notice. First fan mail in years.”':'“Back again. The bus is still here. So am I.”',topics:[
+  {id:'route',ask:'What’s the route like?',reply:()=>'“Old Quad, Library Hill, Maple Street, and anywhere else College Town needs. Same loop, every night. You learn every pothole by name.”'},
+  {id:'log',ask:'Is the Night Bus always late?',when:s=>has4(s,'started')&&!has4(s,'log'),caseTopic:true,effect:s=>flag4(s,'log'),notice:'Lou’s log was added to your case notes. It’s on the dispatcher’s counter.',reply:()=>'“Not by my log. I write down the minute the 9:40 reaches the Maple Street stop, every night. Two weeks of it are on the counter by the dispatcher’s window. Copy what you need and see for yourself. Numbers don’t argue back.”'},
+  {id:'detour',ask:'Do you take a different way on market nights?',when:s=>has4(s,'market')&&!has4(s,'detour'),caseTopic:true,effect:s=>flag4(s,'detour'),notice:'Lou’s detour was added to your case notes.',reply:()=>'“Every Thursday. Maple’s closed, so I come round by Birch Street and back. Adds about twelve minutes. I told the depot when the market started. I suppose nobody told the timetable.”'},
+  {id:'post',ask:'Will you post this notice?',when:s=>has4(s,'clear')&&!has4(s,'solved'),caseTopic:true,effect:s=>flag4(s,'solved'),notice:'Case closed! A framed copy of the notice now hangs in Room 2B.',reply:()=>'“‘Thursdays, market nights…’ That’s clear. Even I’d read that. I’ll pin it here at the window and tape a copy over the old timetable at the stop. Keep the first one; it’s earned a frame. Nobody did anything wrong, you know. The market’s good, the timetable was right once. They just never met.”'},
+  {id:'family',ask:'Do you have family in town?',personal:true,reply:()=>'“That’s between me and the rearview mirror. Kindly asked, though.”'}]},
+ noor:{id:'noor',name:'Noor Haddad',role:'Apprentice mechanic',greet:(_s,first)=>first?'“Hi! Careful by the pit. I’m Noor, second-year apprentice. Today it’s brakes.”':'“Still brakes. Brakes take as long as they take.”',topics:[
+  {id:'job',ask:'What are you working on?',reply:()=>'“A brake inspection. Measure the pads, check the lines, write it all down. Same checklist every time. The checklist is the job.”'},
+  {id:'learn',ask:'How did you learn all this?',reply:()=>'“By doing it, mostly. Classes some days, the rest here with my mentor watching over my shoulder. You make a mistake once, you learn why, you don’t make it again. Well, rarely again.”'},
+  {id:'trouble',ask:'What’s the trickiest part?',reply:()=>'“Troubleshooting. A rattle could be six different things. You don’t guess; you rule them out one at a time, quickest check first.”'},
+  {id:'noor',ask:'Is something wrong with the bus on Thursdays?',when:s=>has4(s,'day')&&!has4(s,'noor'),caseTopic:true,effect:s=>flag4(s,'noor'),notice:'Noor’s answer was added to your case notes.',reply:()=>'“Thursdays? Nope. It’s the same bus Wednesday and Thursday: Bus 7, every night. If it were the brakes or the engine, it’d be late every night, not one night a week. Something changes on Thursdays, and it isn’t the bus.”'},
+  {id:'school',ask:'Were you good at school?',personal:true,reply:()=>'“That’s not a question I answer at work. Ask me about brakes instead.”'}]},
+};
+export function npcFor(id:NpcId,area:AreaId):Npc{if(area==='street'||area==='depot')return STREET[id as keyof typeof STREET];if(area==='party')return PARTY[id as keyof typeof PARTY];if(id==='rosa'&&area==='hill')return ROSA_EVENING;return id in LEVEL2?LEVEL2[id as keyof typeof LEVEL2]:PEOPLE[id as 'gus'|'theo'|'rosa'];}
+export const ROLES:Record<NpcId,{name:string;role:string;where:string}>={gus:{name:'Gus Albright',role:'Materials scientist',where:'Someone in the Make Lab.'},theo:{name:'Theo Park',role:'Art club president · zine maker',where:'Someone at the art club table.'},rosa:{name:'Rosa Delgado',role:'Facilities electrician · birdwatcher',where:'Someone fixing a lamp.'},ines:{name:'Ines Okoro',role:'Archivist',where:'Someone in the library archive.'},sam:{name:'Sam Whitfield',role:'Writing Center tutor',where:'Someone at the Writing Center.'},dev:{name:'Dev Raman',role:'Noodle truck owner · stargazer',where:'Someone at the noodle truck.'},lou:{name:'Lou Marchetti',role:'Night Bus driver',where:'Someone at the dispatcher’s window.'},noor:{name:'Noor Haddad',role:'Apprentice mechanic',where:'Someone working on the bus.'}};
 export const available=(n:Npc,s:Save)=>n.topics.filter(t=>!t.when||t.when(s));
 export const PRINT=PRINT_ID;

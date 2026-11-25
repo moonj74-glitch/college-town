@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Builder, Paint, mat, tex, sign } from './gfx';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
-import { PAINTS, FINDABLES, ACT_IDS, keepsakeInfo } from './content';
+import { PAINTS, CORE_FINDS, ACT_IDS, keepsakeInfo } from './content';
 import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared, type Target } from './areas';
 import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
@@ -190,8 +190,11 @@ export function roomCorner(a:Area,s:T.Scene,b:Builder){
  // With honors: a framed certificate appears once everything in College Town is done.
  const cert=new T.Group();cert.name='certificate';cert.visible=false;s.add(cert);{const cb=new Builder(cert);cb.box(.62,.46,.04,'#c9a04a',-1.2,2.05,2.46,{cast:false});cb.flush();sign(cert,'WITH HONORS\nCollege Town · 1926–2026',.52,.36,-1.2,2.05,2.435,{bg:'#fffdf6',fg:'#315549',size:60,ry:Math.PI});}
  a.targets.push({id:'certificate',label:'Read your certificate',pos:V(-1.2,2.05,2.4),reach:2.6,enabled:()=>cert.visible});
+ // The Late Bus (v0.17): the first copy of the corrected notice, framed by the door once the case is closed.
+ const framed=new T.Group();framed.name='framed-notice';framed.visible=false;s.add(framed);{const fb=new Builder(framed);fb.box(.04,.5,.66,'#31564d',2.98,1.7,1.1,{cast:false});fb.flush();sign(framed,'THURSDAYS · MARKET NIGHTS\nNight Bus via Birch St.\nabout 9:52, not 9:40\nOther nights: no change',.58,.42,2.955,1.7,1.1,{bg:'#fffdf6',fg:'#31564d',size:52,ry:-Math.PI/2});}
+ a.targets.push({id:'framed-notice',label:'Read the framed bus notice',pos:V(2.95,1.7,1.1),reach:2.6,enabled:()=>framed.visible});
  let key='';
- return (save:Save)=>{const done=save.items.length===FINDABLES.length&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&ACT_IDS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
+ return (save:Save)=>{const solved4=save.case4.includes('solved');if(framed.visible!==solved4){framed.visible=solved4;key='';}const done=CORE_FINDS.every(f=>save.items.includes(f.id))&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&ACT_IDS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
   const w=save.corner.wall;paint.visible=w>0;if(w>0)paint.material=mat('#ffffff',{map:tex.plaster(PAINTS[w][1]),outline:false});
   return true;};
 }

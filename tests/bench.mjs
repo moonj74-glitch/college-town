@@ -49,7 +49,7 @@ await check('Back to the briefs, or leaving, puts the table back as it was and n
  await page.click('#menu');await settle(page);let t=await table(page);assert.equal(t.docked,false);assert.equal(t.live,false);assert(t.static>0,'the best bridge you have built is back on the table');
  await page.click('[data-brief="1"]');await settle(page);assert.equal((await table(page)).docked,true);await page.click('#resume');await settle(page);
  t=await table(page);assert.equal(t.live,false);assert.equal(await page.evaluate(()=>window.__CT.world.shift.y),0,'the view is centred again');
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
  // Coming back mid-experiment docks again at once.
  await use(page,'act:bridge',-2.2,2.0);await settle(page);assert.equal((await table(page)).docked,true);await page.click('#resume');});
 await check('Reduced motion: the bridge takes its shape at once',async()=>{

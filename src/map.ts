@@ -2,7 +2,7 @@
 // Everything here is plain data and SVG text, built from what the world already knows (bounds,
 // obstacles and the things you can use), so the map can never drift from the town itself and can be
 // tested without a browser. Nothing here changes the visit.
-import { ACTS,ACT_IDS,FINDABLES,HANDS,HAND_IDS,LEVEL_OF,NPCS,wayTo,type ActId,type AreaId,type HandId,type NpcId } from './content';
+import { ACTS,ACT_IDS,FINDABLES,HANDS,HAND_IDS,LEVEL_OF,CASE3_PEOPLE,wayTo,type Level,type ActId,type AreaId,type HandId,type NpcId } from './content';
 import { ROLES } from './dialogue';
 import type { Save } from './state';
 
@@ -12,10 +12,10 @@ export type PinKind='way'|'person'|'do'|'place';
 export interface Pin {n:number;kind:PinKind;name:string;note:string;x:number;z:number;px:number;pz:number;dist:number;dir:string}
 export interface Plan {area:AreaId;view:[number,number,number,number];bounds:readonly [number,number,number,number];obstacles:readonly (readonly number[])[];circles:readonly (readonly number[])[];pins:Pin[];you:{x:number;z:number;yaw:number};r:number}
 
-export const PLACE_NAME:Record<AreaId,string>={quad:'The Old Quad',lab:'The Make Lab',room:'Room 2B, Halvard Hall',commons:'The Student Commons',apartment:'Apartment 3B, Maple Street',hill:'Library Hill',library:'The Hollis Library',party:'Centennial Night'};
+export const PLACE_NAME:Record<AreaId,string>={quad:'The Old Quad',lab:'The Make Lab',room:'Room 2B, Halvard Hall',commons:'The Student Commons',apartment:'Apartment 3B, Maple Street',hill:'Library Hill',library:'The Hollis Library',party:'Centennial Night',street:'Maple Street',depot:'The Night Bus depot'};
 export const KIND_TITLE:Record<PinKind,string>={way:'Ways out',person:'People',do:'Things to do',place:'Around you'};
 // Things you can walk up to that are neither a door, a person nor an activity.
-const LANDMARK:Record<string,string>={cafe:'The Beanery',shelf:'Your discovery shelf',statue:'The Hollis statue',board:'Notice board',bench:'Experiment bench',robot:'Cardboard robot',chalkboard:'Chalkboard',bed:'Your bed',planner:'Room planner',mirror:'Mirror',collection:'Your collection',window:'Window',certificate:'Your certificate',photo:'Group photo',campusboard:'Campus Life board',sundial:'Sundial',fountain:'Fountain',telescope:'Telescope',kiosk:'Poster kiosk',microfilm:'Microfilm reader',exhibit:'Exhibit case',stage:'The stage',mallard:'A very serious mallard'};
+const LANDMARK:Record<string,string>={cafe:'The Beanery',shelf:'Your discovery shelf',statue:'The Hollis statue',board:'Notice board',bench:'Experiment bench',robot:'Cardboard robot',chalkboard:'Chalkboard',bed:'Your bed',planner:'Room planner',mirror:'Mirror',collection:'Your collection',window:'Window',certificate:'Your certificate',photo:'Group photo',campusboard:'Campus Life board',sundial:'Sundial',fountain:'Fountain',telescope:'Telescope',kiosk:'Poster kiosk',microfilm:'Microfilm reader',exhibit:'Exhibit case',stage:'The stage',mallard:'A very serious mallard','framed-notice':'Framed bus notice',banner:'Market banner',garden:'Community garden',bookshop:'Second Chapter Books',bikeshop:'Spoke & Wheel',mapleapts:'Maple Street Apartments',owl:'The Night Owl',pit:'The inspection pit',parts:'Parts wall'};
 const LANDMARK_NOTE:Record<string,string>={planner:'Furniture, display and paint',bench:'Experiments',collection:'Every keepsake you have on display',cafe:'Coffee and chess'};
 // Never on the map: keepsakes still to be found, clue spots, and the paving stone that answers the capsule case.
 const hidden=(id:string)=>id.startsWith('find:')||id.startsWith('odd:')||id==='stone';
@@ -63,19 +63,19 @@ export function planSVG(p:Plan){const [vx,vz,vw,vh]=p.view,[x0,x1,z0,z1]=p.bound
  return `<svg class="plan" viewBox="${f(vx)} ${f(vz)} ${f(vw)} ${f(vh)}" aria-hidden="true" focusable="false"><rect x="${f(vx)}" y="${f(vz)}" width="${f(vw)}" height="${f(vh)}" fill="#e4dcc3"/><rect x="${f(x0)}" y="${f(z0)}" width="${f(x1-x0)}" height="${f(z1-z0)}" rx="${f(r*.5)}" fill="#fbf5e3" stroke="#c9bd98" stroke-width="${f(r*.12)}"/><g fill="#d9cfae">${blocks}</g>${north}${pins}${me}</svg>`;}
 
 // The whole town: every place, what is there for you, and how to reach it from where you are.
-export interface Place {id:AreaId;level:1|2|3;name:string;here:boolean;way:string;finds:[number,number];people:{name:string;met:boolean}[];todo:{name:string;done:boolean}[];story:{title:string;state:'not started'|'in progress'|'finished'}|null}
-export const PLACES:AreaId[]=['quad','lab','room','commons','apartment','hill','library','party'];
+export interface Place {id:AreaId;level:Level;name:string;here:boolean;way:string;finds:[number,number];people:{name:string;met:boolean}[];todo:{name:string;done:boolean}[];story:{title:string;state:'not started'|'in progress'|'finished'}|null}
+export const PLACES:AreaId[]=['quad','lab','room','commons','apartment','hill','library','party','street','depot'];
 // Who you can talk with in each place. Checked against the town itself by the browser tests.
-export const PEOPLE_AT:Record<AreaId,NpcId[]>={quad:['theo','rosa'],lab:['gus'],room:[],commons:[],apartment:[],hill:['dev','rosa'],library:['ines','sam'],party:[...NPCS]};
-const STORY:Partial<Record<AreaId,{title:string;flags:(s:Save)=>readonly string[];end:string}>>={quad:{title:'The Goose That Wasn’t',flags:s=>s.case,end:'solved'},hill:{title:'The Hollis Time Capsule',flags:s=>s.case2,end:'solved'},party:{title:'The New Capsule',flags:s=>s.case3,end:'sealed'}};
+export const PEOPLE_AT:Record<AreaId,NpcId[]>={quad:['theo','rosa'],lab:['gus'],room:[],commons:[],apartment:[],hill:['dev','rosa'],library:['ines','sam'],party:[...CASE3_PEOPLE],street:['rosa','dev','theo','sam'],depot:['lou','noor']};
+const STORY:Partial<Record<AreaId,{title:string;flags:(s:Save)=>readonly string[];end:string}>>={quad:{title:'The Goose That Wasn’t',flags:s=>s.case,end:'solved'},hill:{title:'The Hollis Time Capsule',flags:s=>s.case2,end:'solved'},party:{title:'The New Capsule',flags:s=>s.case3,end:'sealed'},street:{title:'The Late Bus',flags:s=>s.case4,end:'solved'}};
 export function town(s:Save,here:AreaId):Place[]{return PLACES.map(id=>{const mine=FINDABLES.filter(x=>x.area===id),st=STORY[id];
  const todo=[...ACT_IDS.filter(a=>ACTS[a].area===id).map(a=>({name:ACTS[a].name,done:s.acts[a].done})),...HAND_IDS.filter(h=>HANDS[h].area===id).map(h=>({name:HANDS[h].name,done:s.keeps.includes(HANDS[h].keep)}))];
  return {id,level:LEVEL_OF[id],name:PLACE_NAME[id],here:id===here,way:wayTo(here,id),finds:[mine.filter(x=>s.items.includes(x.id)).length,mine.length],people:PEOPLE_AT[id].map(p=>({name:ROLES[p].name,met:s.talked.includes(p)})),todo,
   story:st?{title:st.title,state:st.flags(s).includes(st.end)?'finished':st.flags(s).length?'in progress':'not started'}:null};});}
 
 // A small route diagram: doors are solid lines, the Night Bus is the dashed one.
-const NODE:Record<AreaId,[number,number,string]>={lab:[62,44,'Make Lab'],commons:[180,44,'Student Commons'],room:[298,44,'Room 2B'],apartment:[62,118,'Apt 3B'],quad:[180,118,'Old Quad'],hill:[180,204,'Library Hill'],library:[298,204,'Hollis Library'],party:[180,278,'Centennial Night']};
+const NODE:Record<AreaId,[number,number,string]>={lab:[62,44,'Make Lab'],commons:[180,44,'Student Commons'],room:[298,44,'Room 2B'],apartment:[62,118,'Apt 3B'],quad:[180,118,'Old Quad'],hill:[180,204,'Library Hill'],library:[298,204,'Hollis Library'],party:[180,278,'Centennial Night'],street:[180,352,'Maple Street'],depot:[298,352,'Bus Depot']};
 export function townSVG(here:AreaId){const line=(a:AreaId,b:AreaId,bus=false)=>`<line x1="${NODE[a][0]}" y1="${NODE[a][1]}" x2="${NODE[b][0]}" y2="${NODE[b][1]}" stroke="${bus?'#b8782c':'#8fa08f'}" stroke-width="${bus?3:2.5}"${bus?' stroke-dasharray="7 5"':''}/>`;
  const nodes=PLACES.map(id=>{const [x,y,label]=NODE[id],on=id===here;return `<g class="node${on?' on':''}"><rect x="${x-56}" y="${y-16}" width="112" height="32" rx="9" fill="${on?'#234942':'#fffaf0'}" stroke="${on?'#bd863f':'#b9b08e'}" stroke-width="${on?3:1.5}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="${on?700:400}" fill="${on?'#fffaf0':'#24473d'}">${label}</text></g>`;}).join('');
  const lvl=(y:number,t:string)=>`<text x="6" y="${y}" font-size="9.5" letter-spacing="1.2" fill="#7b7353" font-weight="700">${t}</text>`;
- return `<svg class="town" viewBox="0 0 360 304" aria-hidden="true" focusable="false">${lvl(14,'LEVEL 1')}${lvl(176,'LEVEL 2')}${lvl(250,'LEVEL 3')}<text x="190" y="165" font-size="9.5" fill="#8f6420" font-weight="700">NIGHT BUS</text><text x="190" y="246" font-size="9.5" fill="#8f6420" font-weight="700">NIGHT BUS</text>${line('quad','lab')}${line('quad','commons')}${line('quad','room')}${line('quad','apartment')}${line('hill','library')}${line('quad','hill',true)}${line('hill','party',true)}${nodes}</svg>`;}
+ return `<svg class="town" viewBox="0 0 360 378" aria-hidden="true" focusable="false">${lvl(14,'LEVEL 1')}${lvl(176,'LEVEL 2')}${lvl(250,'LEVEL 3')}${lvl(324,'LEVEL 4')}<text x="190" y="320" font-size="9.5" fill="#8f6420" font-weight="700">NIGHT BUS</text><text x="190" y="165" font-size="9.5" fill="#8f6420" font-weight="700">NIGHT BUS</text><text x="190" y="246" font-size="9.5" fill="#8f6420" font-weight="700">NIGHT BUS</text>${line('quad','lab')}${line('quad','commons')}${line('quad','room')}${line('quad','apartment')}${line('hill','library')}${line('quad','hill',true)}${line('hill','party',true)}${line('party','street',true)}${line('street','depot')}${nodes}</svg>`;}

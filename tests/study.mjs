@@ -17,7 +17,7 @@ const go=async(page,to)=>{await page.evaluate(to=>window.__CT.travel(to),to);awa
 const text=page=>page.textContent('#panel');
 const marker=page=>page.evaluate(()=>{const W=window.__CT.world,p=W.beaconAt;if(!p||!W.beacon.visible)return null;const t=W.area.targets.find(t=>Math.abs(t.pos.x-p.x)<1e-6&&Math.abs(t.pos.z-p.z)<1e-6);return t?.id??'?';});
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const KEYS=['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort();
+const KEYS=['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort();
 const TABLE=[5,-1.7,5,-3.6,.95];// where to stand, then the round table to look at
 
 const ctx=await browser.newContext({viewport:{width:1280,height:800}});const page=await boot(ctx);
@@ -48,8 +48,8 @@ await check('Show me the way from a missed answer leads to where it is taught',a
  assert.match(await page.textContent('#notice'),new RegExp('Showing the way to '+escRe(where)));await page.waitForTimeout(600);
  assert.ok(await marker(page),'a marker is shown');assert.match(await page.textContent('#next-step'),/^Showing the way/);
  await page.evaluate(()=>window.__CT.open('act','study'));await page.waitForTimeout(150);assert.match(await text(page),/✗ Not quite/,'the round waits where you left it');await page.click('#next');await page.click('#resume');});
-await check('Nothing is saved: schema 6 with the same fields and progress, and nothing new stored on the device',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s).sort(),KEYS);
+await check('Nothing is saved: schema 7 with the same fields and progress, and nothing new stored on the device',async()=>{
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),KEYS);
  assert.deepEqual(s.acts,before.acts);assert.deepEqual(s.hands,before.hands);assert.deepEqual(s.keeps,before.keeps);
  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).sort()),storeBefore);
  await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(500);await page.evaluate(()=>window.__CT.open('act','study'));await page.waitForTimeout(150);

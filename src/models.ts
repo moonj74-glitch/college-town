@@ -103,6 +103,12 @@ export function findableModel(id:string){
  if(id==='party-hat'){b.cone(.09,.22,mat('#ffffff',{map:tex.stripes('#3f5b8f','#f0c75e',6)}),0,.11,0,{},16);b.sphere(.025,'#c6683f',0,.23,0,{cast:false},[6,4]);}
  if(id==='ticket-1926'){b.box(.14,.004,.07,'#e9d9b0',0,.003,0,{cast:false});b.box(.12,.005,.01,mat('#7a2f2f',{outline:false}),0,.004,-.018,{cast:false});b.box(.08,.005,.006,mat('#5a4a3a',{outline:false}),0,.004,.012,{cast:false});}
  if(id==='drake-feather'){b.add(new T.TorusGeometry(.035,.009,6,14,Math.PI*1.6),mat('#2f3d36'),0,.04,0,{ry:Math.PI/2});b.box(.006,.07,.006,'#d9d2c4',0,.005,.035,{rx:Math.PI/2,cast:false});}
+ if(id==='transfer-slip'){b.box(.13,.004,.06,'#e9d39a',0,.003,0,{cast:false});b.box(.11,.005,.008,mat('#31564d',{outline:false}),0,.004,-.016,{cast:false});for(const x of [-.03,.02])b.cyl(.006,.006,mat('#3a2a1f',{outline:false}),x,.005,.012,{},.006,6);}
+ if(id==='seed-packet'){b.box(.09,.012,.13,'#f3ead3',0,.006,0);b.cyl(.028,.004,mat('#e9b23c',{outline:false}),0,.014,-.01,{},.028,12);b.cyl(.012,.005,mat('#5a3a1a',{outline:false}),0,.016,-.01,{},.012,8);b.box(.07,.005,.012,mat('#2f6e5c',{outline:false}),0,.014,.04,{cast:false});}
+ if(id==='shop-bookmark'){b.box(.045,.004,.15,'#6b2f2f',0,.003,0,{cast:false});b.box(.032,.005,.1,mat('#f6e7c4',{outline:false}),0,.004,-.005,{cast:false});b.cyl(.006,.03,'#e9c46a',0,.004,.085,{rx:Math.PI/2},.006,6);}
+ if(id==='bike-bell'){b.sphere(.04,'#c9ced2',0,.03,0,{scale:[1,.6,1]},[14,8]);b.cyl(.01,.03,'#9aa3a6',0,.015,0);b.box(.03,.008,.012,'#2a2a2a',.045,.012,0);}
+ if(id==='streetcar-token'){b.cyl(.055,.01,'#c9a04a',0,.005,0,{},.055,20);b.cyl(.04,.012,'#a87b26',0,.006,0,{},.04,20);b.box(.04,.013,.012,mat('#f0d27a',{outline:false}),0,.007,0,{cast:false});}
+ if(id==='pressed-blossom'){b.box(.12,.03,.17,'#2f5f9f',0,.015,0);b.box(.11,.005,.16,mat('#f3ead3',{outline:false}),0,.032,0,{cast:false});for(let i=0;i<5;i++){const q=i/5*Math.PI*2;b.sphere(.014,mat('#f2b8c6',{outline:false}),Math.cos(q)*.018,.036,Math.sin(q)*.018,{scale:[1,.2,1],cast:false},[6,3]);}b.sphere(.006,mat('#e9c46a',{outline:false}),0,.037,0,{cast:false},[5,3]);}
  if(id==='galaxy-marble')b.sphere(.04,marbleMat??=mat('#ffffff',{map:tex.marble(),emissive:'#3b2a6a',emissiveIntensity:.6}),0,.04,0,{},[16,12]);
  b.flush();return g;
 }

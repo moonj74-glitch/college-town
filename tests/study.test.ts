@@ -8,7 +8,7 @@ describe('Study Hall', () => {
  it('has well-formed questions that point somewhere real in town', () => {
   expect(new Set(QUESTIONS.map(q=>q.id)).size).toBe(QUESTIONS.length);
   for(const q of QUESTIONS){expect(new Set(q.choices).size).toBe(3);expect(q.where.area in LEVEL_OF).toBe(true);expect(q.where.area).not.toBe('party');expect(q.why.length).toBeGreaterThan(10);}
-  expect(Object.keys(ACTS)).not.toContain('study');expect(Object.keys(MORE_ACTS)).toEqual(['study']);
+  expect(Object.keys(ACTS)).not.toContain('study');expect(Object.keys(MORE_ACTS)).toEqual(['study','timetable','latelog','draft']);
  });
  it('asks five, brings a first miss back once at the end, and counts first and second tries', () => {
   let R=newRound(7);expect(R.queue.length).toBe(5);expect(new Set(R.queue).size).toBe(5);

@@ -5,7 +5,7 @@ import { ACTS,HANDS,LEVEL_OF,type ActId,type AreaId,type HandId } from './conten
 
 export interface Way {area:AreaId;target:string;name:string}
 // The outdoor place each area opens onto. The party has no doors that open.
-const OUTSIDE:Record<AreaId,AreaId>={quad:'quad',lab:'quad',room:'quad',commons:'quad',apartment:'quad',hill:'hill',library:'hill',party:'party'};
+const OUTSIDE:Record<AreaId,AreaId>={quad:'quad',lab:'quad',room:'quad',commons:'quad',apartment:'quad',hill:'hill',library:'hill',party:'party',street:'street',depot:'street'};
 // The thing you walk up to for each Campus Life activity (Your Corner is the room planner).
 export const actTarget=(id:ActId)=>id==='corner'?'planner':'act:'+id;
 export const wayToAct=(id:ActId):Way=>({area:ACTS[id].area as AreaId,target:actTarget(id),name:ACTS[id].name});
@@ -18,7 +18,7 @@ export function nextHop(here:AreaId,w:Way):string{
  if(LEVEL_OF[here]!==LEVEL_OF[w.area])return 'bus';
  return 'door:'+w.area;}
 
-const DOOR:Record<string,string>={'door:quad':'the way out to the quad','door:hill':'the way out to Library Hill','door:lab':'the Make Lab door','door:room':'the Halvard Hall door','door:commons':'the gate to the Student Commons','door:apartment':'the crosswalk to Maple Street','door:library':'the library doors',bus:'the Night Bus stop'};
+const DOOR:Record<string,string>={'door:quad':'the way out to the quad','door:hill':'the way out to Library Hill','door:lab':'the Make Lab door','door:room':'the Halvard Hall door','door:commons':'the gate to the Student Commons','door:apartment':'the crosswalk to Maple Street','door:library':'the library doors','door:street':'the way out to Maple Street','door:depot':'the depot door',bus:'the Night Bus stop'};
 // The line under the place name: where the marker is and how far, using the map's bearings.
 export function wayLine(w:Way,hop:string,dist:number,dir:string){
  const where=dist<1.5?dir:`${Math.round(dist)} m, ${dir}`;

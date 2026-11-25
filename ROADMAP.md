@@ -51,12 +51,14 @@ Written 2026-11-23 from v0.15 (`c80096a`, branch `stage1-prototype`), after Jaso
 
 1. **Built in v0.16.** **Study Hall: optional practice questions, and where to get help** (study / help-seeking + optional exam practice). At a study table in the Hollis Library, Sam offers short optional rounds of practice questions on what College Town has already taught. It uses only facts already in the game and on `REVIEW_SHEET.md`. A missed question comes back at the end of the round, and the answer says where in town that was learned, with "Show me the way" there. No gate, no score in the save (schema 6 unchanged). New wording goes on the review sheet.
 2. After that, nothing else in the documented plan can be built without a decision reserved for Jason. See §5.
+3. **Built in v0.17 (Jason’s go-ahead, option A of `LEVEL4_PROPOSAL.md`).** Level 4, Maple Street: a spring-morning epilogue with the Night Bus depot, Lou and Noor, six finds and the optional mystery “The Late Bus”. Save schema 7, with a tested migration from 6.
 
 ## 5. Held or reserved for Jason (not to be built without his decision)
 
 - Theo's 21 tour lines and all `REVIEW_SHEET.md` wording (held; not to be reworded).
 - Whether his full name, "Jason Moon", appears in the credits.
 - Any level after Level 3, any new storyline, and a scripted move-in scene. A scoped Level 4 proposal for Jason to approve is in `LEVEL4_PROPOSAL.md` (2026-11-23; nothing built from it).
+  - *Update v0.17:* Jason approved option A and Level 4 is built. Any level after Level 4, and the move-in scene, are still reserved.
 - Relationships/boundaries and the campus-history topics (need qualified review).
 - Real spoken voices (voice production, paid services and cloning are excluded).
 - A private hosted link for a real phone test; any push, deployment or release.
@@ -65,4 +67,5 @@ Written 2026-11-23 from v0.15 (`c80096a`, branch `stage1-prototype`), after Jaso
 ## 6. Not features, still open
 
 - Five-minute performance route: not re-run since v0.11 (needs the PC's heavy slot).
+  - *Update:* run on v0.16 in the heavy slot (2026-11-24, `verification/v0.16/full/`), on a heavily loaded PC: 2.27 fps at 1280×720, not comparable with earlier runs.
 - Never tested: listening, a real iPhone or Android phone, Safari, the installed Firefox, a real screen reader, a human playtest.

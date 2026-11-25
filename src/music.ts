@@ -7,7 +7,7 @@ import type { AreaId } from './content';
 export type Inst='pluck'|'soft'|'ep'|'bell'|'pad'|'bass'|'reed'|'tick';
 export interface Note {t:number;dur:number;midi:number;inst:Inst;gain:number} // t and dur in beats
 export type Tune='quad'|'lab'|'home'|'commons'|'hill'|'library'|'party';
-export const TUNE_OF:Record<AreaId,Tune>={quad:'quad',lab:'lab',room:'home',apartment:'home',commons:'commons',hill:'hill',library:'library',party:'party'};
+export const TUNE_OF:Record<AreaId,Tune>={quad:'quad',lab:'lab',room:'home',apartment:'home',commons:'commons',hill:'hill',library:'library',party:'party',street:'quad',depot:'lab'};
 
 // The theme in C: an eight-bar A and an eight-bar B, four beats to the bar. "E4:1" is a note and its
 // length in beats; "-:1" is a rest.

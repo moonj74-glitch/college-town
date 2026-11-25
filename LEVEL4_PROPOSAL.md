@@ -1,5 +1,7 @@
 # College Town Level 4: a scoped plan for Jason to approve (PROPOSAL, nothing built)
 
+**Update 2026-11-24/25: Jason chose option A (“Go with option A, build Level 4”). Built as v0.17; see `CLAUDE.md`, “Built — v0.17”, for what was built and where it differs from this plan. The text below is kept as written.**
+
 Written 2026-11-23 by Claude Code, at the portfolio coordinator's request after `ROADMAP.md` found no plan for any level after Level 3. **This is a proposal only. Nothing in it is built, and nothing should be built until Jason approves it, changes it or strikes it.** It follows the shape of the original "First level" plan in `CLAUDE.md` and the size of Level 2 (v0.3).
 
 **How to read the marks:**

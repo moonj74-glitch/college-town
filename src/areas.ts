@@ -73,6 +73,8 @@ export const LOOKS={
  ines:{skin:'#6f4430',hair:'#7a3f6b',style:'wrap',top:'#c9a46a',coat:'#5a3a5a',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'square'} as const,
  sam:{skin:'#f0c9a8',hair:'#8a3f22',style:'curly',top:'#6f8d80',bottom:'#4a5f7a',shoes:'#6b4a33',glasses:'round'} as const,
  dev:{skin:'#b07a52',hair:'#1f1a17',style:'short',top:'#2f3d36',bottom:'#3a3f4a',shoes:'#efe6d6',accent:'#c6683f'} as const,
+ lou:{skin:'#c99a78',hair:'#a3a29a',style:'buzz',top:'#e9e1cf',coat:'#31564d',bottom:'#3a3f4a',shoes:'#2a2a2a',glasses:'square'} as const,
+ noor:{skin:'#c58c62',hair:'#2a1d17',style:'bun',top:'#3f5b8f',bottom:'#3f5b8f',shoes:'#3a2a20',accent:'#e5c33a'} as const,
 };
 
 // The Old Quad. Passing a night setup builds the same square for Centennial Night (Level 3).

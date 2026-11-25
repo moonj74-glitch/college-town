@@ -25,12 +25,12 @@ const ctx=await browser.newContext({viewport:{width:1280,height:800},acceptDownl
 let v5;
 await check('A v0.9 (schema 5) save in storage upgrades on load: its three picks first, every find displayed, room and progress intact',async()=>{
  // Build a realistic v0.9 save from this build's own fresh state, minus the v0.10 fields, and store it raw.
- v5=await page.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);for(const k of ['keeps','hands','zine','cafe'])delete s[k];
+ v5=await page.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);for(const k of ['keeps','hands','zine','cafe','case4'])delete s[k];
   return {...s,schemaVersion:5,items:['quad-rubber-duck','brass-bus-token','ginkgo-leaf','chess-pawn','hollis-pin','galaxy-marble','paper-crane','fortune-slip','lens-cap','clover-bookmark','library-card-1962','star-chart','centennial-button','confetti-star','kazoo','party-hat','ticket-1926','drake-feather'],displayed:'kazoo',case:['started','bill','tail','refs','sample','tested','note','solved'],room:{placed:[{id:'rug',cell:4,rot:0},{id:'herb-pot',cell:1,rot:0},{id:'lamp',cell:6,rot:1}],printHung:true},
    acts:{...s.acts,corner:{plays:2,best:100,done:true,flags:['display','paint']},kitchen:{plays:1,best:80,done:true,flags:['r-omelet']}},corner:{wall:3,display:['ticket-1926','kazoo','galaxy-marble']},avatar:{skin:4,hair:'bun',hairColor:2,top:3,glasses:'round'}};});
  await page.evaluate(v=>new Promise((res,rej)=>{const r=indexedDB.open('college-town-v01',1);r.onupgradeneeded=()=>r.result.createObjectStore('progress');r.onsuccess=()=>{const tx=r.result.transaction('progress','readwrite');tx.objectStore('progress').put(v,'save');tx.oncomplete=()=>{r.result.close();res();};tx.onerror=()=>rej(tx.error);};}),v5);
  await page.reload();await page.waitForSelector('#enter');const s=await state(page);
- assert.equal(s.schemaVersion,6);assert.deepEqual(s.items,v5.items);assert.deepEqual(s.corner.display.slice(0,3),['ticket-1926','kazoo','galaxy-marble']);assert.deepEqual([...s.corner.display].sort(),[...FINDS].sort());
+ assert.equal(s.schemaVersion,7);assert.deepEqual(s.items,v5.items);assert.deepEqual(s.corner.display.slice(0,3),['ticket-1926','kazoo','galaxy-marble']);assert.deepEqual([...s.corner.display].sort(),[...FINDS].sort());
  assert.deepEqual(s.room,v5.room);assert.equal(s.corner.wall,3);assert.deepEqual(s.avatar,v5.avatar);assert.deepEqual(s.acts,v5.acts);assert.deepEqual(s.case,v5.case);assert.equal(s.displayed,'kazoo');assert.deepEqual(s.keeps,[]);
  assert.match(await page.textContent('#enter'),/Return/);await page.click('#enter');await page.waitForTimeout(400);});
 
@@ -117,7 +117,7 @@ await check('Room 2B’s exit stays reachable from the cabinet, the door shelf a
 let backup;
 await check('The zine and the whole collection survive export and a restore into a fresh profile',async()=>{backup=await page.evaluate(()=>window.__CT.progress.export());const want=JSON.parse(backup);
  const c2=await browser.newContext({viewport:{width:1280,height:800}});const p2=await boot(c2);await p2.click('#backup');await p2.setInputFiles('#import',{name:'v010.json',mimeType:'application/json',buffer:Buffer.from(backup)});
- await p2.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Version 6'));assert.match(await p2.textContent('#import-preview'),/3 made or earned · a zine cover/);await p2.click('#confirm-import');
+ await p2.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Version 7'));assert.match(await p2.textContent('#import-preview'),/3 made or earned · a zine cover/);await p2.click('#confirm-import');
  await p2.waitForFunction(()=>window.__CT.progress.state.keeps.length===3);const s=await state(p2);assert.deepEqual(s.zine,want.zine);assert.deepEqual(s.corner,want.corner);assert.deepEqual(s.keeps,want.keeps);
  await p2.click('#back-title');await p2.click('#enter');await p2.waitForTimeout(300);await travel(p2,'quad');assert.equal(await p2.evaluate(()=>window.__CT.world.areas.quad.scene.getObjectByName('zine-poster').visible),true);await travel(p2,'room');assert.equal((await shown(p2)).length,21);await c2.close();});
 

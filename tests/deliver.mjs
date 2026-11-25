@@ -49,7 +49,7 @@ await check('Menus and a reload keep the tray; what you held out is not saved',a
  await holdOut(page,for_('rosa'));await page.keyboard.press('Escape');await page.waitForTimeout(200);await page.click('#resume');assert.equal((await tray(page)).holding,for_('rosa'),'a menu keeps it held out');
  await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(500);
  const s=await state(page);assert.equal(s.cafe.tray.length,2);assert.equal((await tray(page)).holding,null);assert.match(await page.textContent('#tray-btn'),/Tray: 2 to deliver/);
- assert.equal(s.schemaVersion,6);assert.deepEqual(keys(s),['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());assert.deepEqual(keys(s.cafe),['served','tray']);});
+ assert.equal(s.schemaVersion,7);assert.deepEqual(keys(s),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());assert.deepEqual(keys(s.cafe),['served','tray']);});
 await check('The talk panel is still the other way, and the neighbor still takes it in hand',async()=>{
  await use(page,'npc:rosa',-3.7,7.6);assert.equal(await open(page),true);await page.click(`[data-serve="${for_('rosa')}"]`);await page.waitForTimeout(200);assert.equal((await state(page)).cafe.tray.length,1);
  assert((await inHand(page,'rosa')).meshes>0,'Rosa holds the order');await resume(page);});

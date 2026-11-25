@@ -1,18 +1,20 @@
 // v0.10: save schema 6 (whole-collection display, earned keepsakes, hands-on progress, zine, café round).
 import { describe, it, expect } from 'vitest';
 import { fresh, validate, collect, showItem, hideItem, moveItem, showAll, hideAll, toggleDisplay, grantKeep, finishHand, flagHand, setZine, startRound, serve, endRound, owns, type Save, type Zine } from '../src/state';
-import { FINDABLE_IDS, KEEP_IDS } from '../src/content';
+import { FINDABLE_IDS, KEEP_IDS, CORE_FINDS } from '../src/content';
+// A schema 5 save can only hold the centennial year's finds (Level 4 arrived in schema 7).
+const CORE_IDS=CORE_FINDS.map(f=>f.id);
 import { GOALS } from '../src/acts/corner';
 
 // A realistic v0.9 (schema 5) save: a full collection, three curated picks, a decorated room and Campus Life progress.
-function v5Save(){const s=fresh() as unknown as Record<string,unknown>;const {keeps:_k,hands:_h,zine:_z,cafe:_c,...rest}=s;
+function v5Save(){const s=fresh() as unknown as Record<string,unknown>;const {keeps:_k,hands:_h,zine:_z,cafe:_c,case4:_c4,...rest}=s;
  const acts=structuredClone(rest.acts as Record<string,{plays:number;best:number;done:boolean;flags:string[]}>);acts.corner={plays:2,best:100,done:true,flags:['display','paint']};acts.kitchen={plays:1,best:80,done:true,flags:['r-omelet']};
- return {...rest,schemaVersion:5,items:[...FINDABLE_IDS],displayed:'kazoo',case:['started','bill','tail','refs','sample','tested','note','solved'],room:{placed:[{id:'rug',cell:4,rot:0},{id:'herb-pot',cell:1,rot:0}],printHung:true},acts,corner:{wall:3,display:['ticket-1926','kazoo','galaxy-marble']},avatar:{skin:4,hair:'bun',hairColor:2,top:3,glasses:'round'}};}
+ return {...rest,schemaVersion:5,items:[...CORE_IDS],displayed:'kazoo',case:['started','bill','tail','refs','sample','tested','note','solved'],room:{placed:[{id:'rug',cell:4,rot:0},{id:'herb-pot',cell:1,rot:0}],printHung:true},acts,corner:{wall:3,display:['ticket-1926','kazoo','galaxy-marble']},avatar:{skin:4,hair:'bun',hairColor:2,top:3,glasses:'round'}};}
 const zine=(over:Partial<Zine>={}):Zine=>({tpl:1,bg:2,title:'Duck Facts',caption:'Mallards have curly tails. Mostly.',stickers:[{k:0,x:50,y:40,s:2,r:0},{k:1,x:20,y:80,s:1,r:3}],...over});
 
 describe('save schema 6',()=>{
  it('a v0.9 (schema 5) save keeps everything; its three picks stay first and every other find joins the display',()=>{const old=v5Save(),s=validate(old);
-  expect(s.schemaVersion).toBe(6);expect(s.items).toEqual(FINDABLE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...FINDABLE_IDS].sort());
+  expect(s.schemaVersion).toBe(7);expect(s.items).toEqual(CORE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...CORE_IDS].sort());expect(s.case4).toEqual([]);
   expect(s.corner.wall).toBe(3);expect(s.room).toEqual(old.room);expect(s.avatar).toEqual(old.avatar);expect(s.displayed).toBe('kazoo');expect(s.case).toEqual(old.case);expect(s.acts).toEqual(old.acts);
   expect(s.keeps).toEqual([]);expect(s.zine).toBeNull();expect(s.cafe).toEqual({tray:[],served:[]});expect(Object.values(s.hands).every(h=>h.plays===0&&!h.done));
   expect(GOALS.find(g=>g.id==='display')!.met(s)).toBe(true);});
@@ -25,7 +27,7 @@ describe('save schema 6',()=>{
  it('new finds join the end of the display; an earned keepsake is given once and displayed',()=>{let s=collect(fresh(),'kazoo');s=collect(s,'kazoo');expect(s.corner.display).toEqual(['kazoo']);
   s=grantKeep(s,'paper-bridge');s=grantKeep(s,'paper-bridge');expect(s.keeps).toEqual(['paper-bridge']);expect(s.corner.display).toEqual(['kazoo','paper-bridge']);expect(owns(s,'paper-bridge')).toBe(true);
   expect(grantKeep(s,'framed-zine')).toBe(s);expect(grantKeep(s,'not-a-keep')).toBe(s);validate(s);});
- it('earned keepsakes never count toward the 18 finds or the certificate',()=>{let s={...fresh(),items:[...FINDABLE_IDS]};for(const k of ['paper-bridge','beanery-mug'])s=grantKeep(s,k);expect(s.items).toHaveLength(18);expect(KEEP_IDS.some(k=>FINDABLE_IDS.includes(k))).toBe(false);});
+ it('earned keepsakes never count toward the 18 finds or the certificate',()=>{let s={...fresh(),items:[...FINDABLE_IDS]};for(const k of ['paper-bridge','beanery-mug'])s=grantKeep(s,k);expect(s.items).toHaveLength(24);expect(CORE_FINDS).toHaveLength(18);expect(KEEP_IDS.some(k=>FINDABLE_IDS.includes(k))).toBe(false);});
  it('hands-on progress: plays, best, pass mark and known milestones only',()=>{let s=finishHand(fresh(),'bridge',33,['brief1','nope']);expect(s.hands.bridge).toEqual({plays:1,best:33,done:false,flags:['brief1']});s=finishHand(s,'bridge',100,['brief2','brief3']);expect(s.hands.bridge.done).toBe(true);
   s=flagHand(s,'zine','pinned','pinned','junk');expect(s.hands.zine.flags).toEqual(['pinned']);expect(()=>validate({...s,hands:{...s.hands,cafe:{plays:0,best:0,done:true,flags:[]}}})).toThrow();expect(()=>validate({...s,hands:{...s.hands,cafe:{plays:1,best:101,done:false,flags:[]}}})).toThrow();});
  it('a zine design is saved within bounds; bad artwork is refused',()=>{const s=setZine(fresh(),zine());expect(validate(s).zine).toEqual(zine());expect(validate(grantKeep(s,'framed-zine')).keeps).toEqual(['framed-zine']);

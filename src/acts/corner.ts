@@ -39,6 +39,13 @@ export const THEO_ON:Record<string,string>={
  'paper-bridge':'“Gus’s bridge model up front? He’ll pretend not to care, then come and visit it weekly.”',
  'framed-zine':'“Your zine cover first on the shelf. As the person who framed it: I’m honored.”',
  'beanery-mug':'“The Beanery mug, by the door. I pull espresso there three mornings a week and I’m still jealous.”',
+ // v0.17, Level 4's six finds: new lines (the 21 above are unchanged and still await Jason's review).
+ 'transfer-slip':'“A Night Bus transfer slip by the door. ‘Thurs = late?’ on the back. Somebody else was noticing too.”',
+ 'seed-packet':'“Sunflower seeds up front. Plant them and this shelf gets taller than me.”',
+ 'shop-bookmark':'“The Second Chapter bookmark first on the shelf. Every room deserves a second chapter too.”',
+ 'bike-bell':'“A bike bell as the greeter. Ring it when guests arrive. Actually, please don’t.”',
+ 'streetcar-token':'“A 1926 streetcar token, front and centre. Rails on Maple Street! I have to draw that.”',
+ 'pressed-blossom':'“A pressed cherry blossom by the door. Somebody kept the spring, and now you have.”',
 };
 export const theoOnShelf=(s:Save)=>THEO_ON[s.corner.display[0]]??'';
 export const cornerScore=(s:Save)=>GOALS.filter(g=>g.met(s)).length*20;

@@ -121,3 +121,34 @@ These need a check. The history items should get the qualified review that `CLAU
 - Nobody has listened to the music or the voices. Levels were measured, not heard.
 - A real iPhone or Android phone, Safari, Firefox and a real screen reader are untested.
 - No human playtest of difficulty, fun or comfort.
+
+## 10. New in v0.17: Level 4, Maple Street (added; nothing above was changed)
+
+**Places and people**
+- [ ] Maple Street on a spring morning after rain: the Maple Street Apartments front, the Second Chapter bookstore, Spoke & Wheel bike shop, the community garden, blossom trees, puddles, the Night Owl parked for coffee, the market banner (“MAPLE ST. FARMERS’ MARKET · THURSDAYS 5–10 PM · THIS BLOCK CLOSED TO TRAFFIC”, “since 2023”). (v0.17)
+- [ ] The Night Bus depot: Bus 7 over a pit, the parts wall, the workbench, “DAYS SINCE A SKIPPED CHECKLIST 412”, the dispatcher’s window. (v0.17)
+- [ ] Lou Marchetti, Night Bus driver (the dispatcher’s window; keeps a pencil log of every run; declines a question about family). (v0.17)
+- [ ] Noor Haddad, apprentice mechanic (classes some days, the rest with a mentor; declines a question about school). (v0.17)
+- [ ] New lines for Rosa, Dev, Theo and Sam on Maple Street, each with one politely declined personal question. (v0.17)
+- [ ] The arrival caption “Spring, months later. A morning after rain…” and the place lines “Spring, after the rain.” and “Same bus, every night.” (v0.17)
+
+**“The Late Bus”**
+- [ ] The riders’ notes on the timetable (“ALWAYS LATE!!”, “Waited forever Thurs.”, “Is this timetable fiction?”); the printed timetable (9:40 pm, printed spring 2019). (v0.17)
+- [ ] Lou’s two-week log: made-up numbers, labeled as made up in the game. 14 nights, 31 minutes in all; mean about 2.2, median 0; both Thursdays late (14 and 12); the rainy Tuesday 0 and rainy Saturday 1. (v0.17)
+- [ ] The three log questions with their answers and “look again” hints; the link to the control plot in Campus Ecology. (v0.17)
+- [ ] The cause: the Thursday market closes the block 5–10 pm and the bus goes round by Birch Street (about 12 minutes more); the timetable predates the market. Nobody is at fault. (v0.17)
+- [ ] The notice: “Thursdays, market nights: this block of Maple Street is closed 5–10 pm, so the Night Bus comes round by Birch Street. It reaches this stop at about 9:52, not 9:40. Other nights: no change.” and the three clear/vague line pairs worded with Sam. (v0.17)
+- [ ] The posted notice at the stop (“THANK YOU” written under it), in the depot, and framed in Room 2B. (v0.17)
+- [ ] The hints, the reveal text, and the journal’s Late Bus notes. (v0.17)
+
+**Finds (six, two rare)**
+- [ ] Night Bus transfer slip (“Thurs = late?”), sunflower seed packet, Second Chapter bookmark, bike bell; rare: a pressed cherry blossom in a library book due back in 1998, and a 1926 streetcar token (“COLLEGE TOWN TRACTION CO.”; the streetcar on Maple Street is invented history). (v0.17)
+- [ ] Theo’s six new tour lines for these finds (new; Theo’s 21 earlier lines are unchanged and still wait for review). (v0.17)
+
+**Look and sound**
+- [ ] Lou’s and Noor’s looks and voice characters (musical sounds, not speech); the music reuses the quad and Make Lab arrangements. (v0.17)
+
+**Real-world facts used (general knowledge, not re-checked online)**
+- [ ] Mean and median: the median is the middle value once lined up, and a few large values pull the mean up. (v0.17)
+- [ ] Robins find worms near the surface after rain; the Moon is often up in daylight; ornamental cherries bloom for about two weeks. (v0.17)
+- [ ] Primary and secondary sources (already in Level 2): the log as the primary record, the printed timetable gone stale. (v0.17)

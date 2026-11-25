@@ -19,7 +19,7 @@ const arm=(fwd=0,out=0,bend=.16,twist=0):Arm=>({fwd,out,bend,twist});
 export const REST:Pose={l:arm(),r:arm()};
 export type Kind='idle'|'sketch'|'lamp'|'tinker'|'stir'|'sort'|'write'|'type'|'party'|'read'|'chat'|'sip';
 // What each neighbor is busy with, by place.
-export const BUSY:Record<string,Kind>={'quad:theo':'sketch','quad:rosa':'lamp','lab:gus':'tinker','quad:dev':'stir','hill:dev':'stir','hill:rosa':'idle','library:ines':'sort','library:sam':'write','commons:adeyemi':'type'};
+export const BUSY:Record<string,Kind>={'quad:theo':'sketch','quad:rosa':'lamp','lab:gus':'tinker','quad:dev':'stir','hill:dev':'stir','hill:rosa':'idle','library:ines':'sort','library:sam':'write','commons:adeyemi':'type','street:theo':'sketch','street:rosa':'lamp','street:dev':'stir','street:sam':'read','depot:noor':'tinker','depot:lou':'write'};
 const {sin,cos,PI}=Math;
 export function activity(kind:Kind,t:number,ph=0):Pose{
  switch(kind){

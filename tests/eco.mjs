@@ -18,7 +18,7 @@ const picked=page=>page.evaluate(()=>window.__CT.world.pick()?.id??null);
 const frames=page=>page.evaluate(()=>{const g=window.__CT.world.areas.quad.scene.getObjectByName('eco-frames');return g.children.map(f=>{const [,plot,cell]=f.name.split(':');return {plot,cell:+cell,x:f.position.x,z:f.position.z,parts:f.children.length};});});
 const resume=async page=>{await page.click('#resume');await page.waitForTimeout(200);};
 const keys=s=>Object.keys(s).sort();
-const KEYS=['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort();
+const KEYS=['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort();
 const BED={wild:[-12,10,6,6],mowed:[13,8.2,4,6]};
 const onBed=(f)=>{const [x,z,w,d]=BED[f.plot];return Math.abs(f.x-x)<=w/2&&Math.abs(f.z-z)<=d/2;};
 
@@ -46,7 +46,7 @@ await check('The mowed lawn across the square, then both plots are in the field 
  assert.equal(await page.locator('#outside').count(),0,'nothing left to throw');assert.equal(await page.isDisabled('#compare'),false);
  const seen=await page.evaluate(()=>[...document.querySelectorAll('[data-cell].seen')].map(b=>b.dataset.cell).sort());assert.deepEqual(seen,f.map(x=>`${x.plot}:${x.cell}`).sort(),'the grid shows exactly the squares you threw on');});
 await check('Nothing about the survey is saved; finishing it clears the frames from the beds',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(keys(s),KEYS);
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(keys(s),KEYS);
  await page.click('#compare');await page.click('[data-cmp]');await page.click('[data-change="strip"]');await page.click('[data-predict="up"]');await page.click('#run');await page.click('#next');await page.click('[data-claim="supported"]');await page.click('[data-rec="wait"]');
  assert.equal((await frames(page)).length,16,'the frames stay until you leave the results');await resume(page);assert.equal((await frames(page)).length,0);
  assert.equal((await state(page)).acts.ecology.plays,1);await look(page,-13.8,8,-13,9.5);assert.notEqual(await picked(page),'eco:wild');});

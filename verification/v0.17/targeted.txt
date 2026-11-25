@@ -1,0 +1,17 @@
+level4 exit 0 : 11/11 PASS
+study exit 0 : 7/7 PASS
+town exit 1 : 
+hands exit 1 : 
+keepsake exit 0 : 
+browser exit 1 : 
+town (rerun alone, after the ten-places fix) exit 1 : 
+hands (rerun alone, after the schema 5/4 fixture fix) exit 0 : 
+browser (rerun alone, after the schema 5/4 fixture fix) exit 1 : 
+campus (rerun alone, after the schema 5/4 fixture fix) exit 0 : 
+--- after the finds-tab fix (11:30)
+unit exit 0 :  Tests 132 passed (132)
+level4 exit 1 : 9 pass, 2 fail
+browser exit 124 : 24 pass, 2 fail
+town exit 0 : 14 pass, 0 fail
+level4 (rerun alone, journal-tab test fix) exit 0 : 11 pass, 0 fail
+browser (rerun alone, 50-minute limit) exit 1 : 24 pass, 2 fail

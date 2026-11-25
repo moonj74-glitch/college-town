@@ -1,5 +1,5 @@
 // Level content: areas, findables, decorations, avatar choices and the optional cases.
-export type AreaId='quad'|'lab'|'room'|'hill'|'library'|'party'|'commons'|'apartment';
+export type AreaId='quad'|'lab'|'room'|'hill'|'library'|'party'|'commons'|'apartment'|'street'|'depot';
 export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  quad:{number:'01',name:'THE OLD QUAD',line:'A little room for curiosity.'},
  lab:{number:'02',name:'THE MAKE LAB',line:'What happens if…?'},
@@ -9,8 +9,11 @@ export const AREAS:Record<AreaId,{number:string;name:string;line:string}>={
  party:{number:'06',name:'CENTENNIAL NIGHT',line:'A hundred years, one evening.'},
  commons:{number:'07',name:'STUDENT COMMONS',line:'Help, snacks and big decisions.'},
  apartment:{number:'08',name:'MAPLE ST. · APT 3B',line:'Rent is due on the first.'},
+ street:{number:'09',name:'MAPLE STREET',line:'Spring, after the rain.'},
+ depot:{number:'10',name:'NIGHT BUS DEPOT',line:'Same bus, every night.'},
 };
-export const LEVEL_OF:Record<AreaId,1|2|3>={quad:1,lab:1,room:1,hill:2,library:2,party:3,commons:1,apartment:1};
+export type Level=1|2|3|4;
+export const LEVEL_OF:Record<AreaId,Level>={quad:1,lab:1,room:1,hill:2,library:2,party:3,commons:1,apartment:1,street:4,depot:4};
 
 export interface Findable {id:string;name:string;rare:boolean;area:AreaId;where:string;blurb:string}
 export const FINDABLES:Findable[]=[
@@ -32,7 +35,17 @@ export const FINDABLES:Findable[]=[
  {id:'party-hat',name:'Paper party hat',rare:false,area:'party',where:'On the bench east of the statue.',blurb:'Striped, slightly squashed, still festive.'},
  {id:'ticket-1926',name:'1926 opening-day ticket',rare:true,area:'party',where:'Tucked behind the notice board.',blurb:'“College Town · Opening Day · Admit One.” It has waited a hundred years to be found.'},
  {id:'drake-feather',name:'Curled drake feather',rare:true,area:'party',where:'Near the very serious mallard.',blurb:'One small curled tail feather. You did not pull it; it was simply there, the way good clues are.'},
+ // Level 4 (v0.17), Maple Street on a spring morning.
+ {id:'transfer-slip',name:'Night Bus transfer slip',rare:false,area:'street',where:'By the bench at the bus stop.',blurb:'Punched for a ride that ended long ago. On the back, in pencil: “Thurs = late?” Somebody else noticed too.'},
+ {id:'seed-packet',name:'Sunflower seed packet',rare:false,area:'street',where:'On a raised bed in the community garden.',blurb:'“Plant after the last frost.” The gardeners leave spares in a tin for anyone who wants to grow something.'},
+ {id:'shop-bookmark',name:'Second Chapter bookmark',rare:false,area:'street',where:'On the bookstore’s sidewalk cart.',blurb:'“Every book deserves a second chapter.” Printed on the back of an old receipt, to save paper.'},
+ {id:'bike-bell',name:'Bike bell',rare:false,area:'street',where:'Beside the bike rack outside Spoke & Wheel.',blurb:'Chrome, a little dented, with a clear, cheerful ring. The bike shop keeps a jar of spares.'},
+ {id:'streetcar-token',name:'1926 streetcar token',rare:true,area:'depot',where:'On the shelf above the depot’s parts wall.',blurb:'Brass, stamped “COLLEGE TOWN TRACTION CO. · 1926.” Before the Night Bus, a streetcar ran down Maple Street.'},
+ {id:'pressed-blossom',name:'Pressed cherry blossom',rare:true,area:'street',where:'In a library book left on the bookstore bench.',blurb:'Flat and pale pink, inside a Hollis Library book that was due back in 1998. Somebody kept the spring.'},
 ];
+// The certificate in Room 2B counts the centennial year's finds (Levels 1 to 3), so the Level 4 epilogue
+// added in v0.17 never takes back a certificate someone has already earned.
+export const CORE_FINDS=FINDABLES.filter(f=>LEVEL_OF[f.area]<=3);
 export const FINDABLE_IDS=FINDABLES.map(f=>f.id);
 export const findable=(id:string)=>FINDABLES.find(f=>f.id===id);
 
@@ -99,7 +112,7 @@ export const CASE_FLAGS=['started',...FEATURES,'refs','sample','tested','note','
 export type CaseFlag=typeof CASE_FLAGS[number];
 export const featureCount=(flags:readonly string[])=>FEATURES.filter(f=>flags.includes(f)).length;
 export const canMakeLabel=(flags:readonly string[])=>flags.includes('revealed')||(flags.includes('note')&&flags.includes('tested'));
-export const NPCS=['gus','theo','rosa','ines','sam','dev'] as const;
+export const NPCS=['gus','theo','rosa','ines','sam','dev','lou','noor'] as const;
 export const LEVEL_FINDS=(lv:number)=>FINDABLES.filter(f=>LEVEL_OF[f.area]===lv);
 export type NpcId=typeof NPCS[number];
 
@@ -203,7 +216,7 @@ export function nextHint3(flags:readonly string[]){
  return 'Everything’s ready. Seal the capsule at the stage.';
 }
 // Where a keepsake was found, for callbacks in the room, the capsule and the credits.
-export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party',commons:'in the Student Commons',apartment:'in your apartment'};
+export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party',commons:'in the Student Commons',apartment:'in your apartment',street:'on Maple Street',depot:'in the Night Bus depot'};
 // What your note in the 2126 capsule is about, or null before you choose.
 // A keepsake's name inside a sentence: only the first letter drops, so “Hollis Society” keeps its capitals.
 export const inSentence=(name:string)=>name.charAt(0).toLowerCase()+name.slice(1);
@@ -211,10 +224,11 @@ export function capsuleNote(flags:readonly string[]){const id=chosenItem(flags);
 
 // The next step of an optional case you have started, and where it happens, so the HUD and the
 // journal can point the way. Only for started, unfinished cases: nobody is nudged into a mystery.
-export interface Step {level:1|2|3;case:string;text:string;area:AreaId}
+export interface Step {level:Level;case:string;text:string;area:AreaId}
 const STEP1:Record<string,AreaId>={features:'quad',refs:'quad',sample:'quad',tested:'lab',note:'quad',solved:'quad'};
 const STEP2:Record<string,AreaId>={zine:'hill',dates:'library',paper:'library',log:'hill',feet:'hill',spot:'hill',found:'hill',solved:'library'};
-export function nextStep(level:1|2|3,c1:readonly string[],c2:readonly string[],c3:readonly string[]):Step|null{
+export function nextStep(level:Level,c1:readonly string[],c2:readonly string[],c3:readonly string[],c4:readonly string[]=[]):Step|null{
+ if(level===4){if(!c4.includes('started')||c4.includes('solved'))return null;return {level,case:'The Late Bus',text:nextHint4(c4),area:STEP4[need4(c4)]};}
  if(level===1){if(!c1.includes('started')||c1.includes('solved'))return null;
   const need=c1.includes('revealed')?'solved':featureCount(c1)<2?'features':['refs','sample','tested','note','solved'].find(f=>!c1.includes(f))!;
   return {level,case:'The Goose That Wasn’t',text:nextHint(c1),area:STEP1[need]};}
@@ -226,10 +240,47 @@ export function nextStep(level:1|2|3,c1:readonly string[],c2:readonly string[],c
 }
 // How to get somewhere from where you are: the Night Bus between levels (from outside: the stop is
 // outdoors), a door within one.
-const OUTSIDE:Partial<Record<AreaId,string>>={lab:'the quad',room:'the quad',library:'Library Hill',commons:'the quad',apartment:'the quad'};
+const OUTSIDE:Partial<Record<AreaId,string>>={lab:'the quad',room:'the quad',library:'Library Hill',commons:'the quad',apartment:'the quad',depot:'Maple Street'};
 export function wayTo(from:AreaId,to:AreaId){if(from===to)return '';
- if(LEVEL_OF[from]!==LEVEL_OF[to]){const bus=`take the Night Bus to ${({1:'the Old Quad',2:'Library Hill',3:'Centennial Night'} as const)[LEVEL_OF[to]]}.`;return OUTSIDE[from]?`Head back out to ${OUTSIDE[from]}, then ${bus}`:bus.charAt(0).toUpperCase()+bus.slice(1);}
- return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',commons:'The Student Commons is through the gate behind the statue.',apartment:'Maple Street Apartments are across the street, by the crosswalk on the south side of the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:''} as Record<AreaId,string>)[to];}
+ if(LEVEL_OF[from]!==LEVEL_OF[to]){const bus=`take the Night Bus to ${({1:'the Old Quad',2:'Library Hill',3:'Centennial Night',4:'Maple Street'} as const)[LEVEL_OF[to]]}.`;return OUTSIDE[from]?`Head back out to ${OUTSIDE[from]}, then ${bus}`:bus.charAt(0).toUpperCase()+bus.slice(1);}
+ return ({quad:'Head back out to the quad.',lab:'The Make Lab door is on the quad.',room:'Room 2B is up in Halvard Hall, on the quad.',commons:'The Student Commons is through the gate behind the statue.',apartment:'Maple Street Apartments are across the street, by the crosswalk on the south side of the quad.',hill:'Head back out onto Library Hill.',library:'The Hollis Library doors are at the north end of the hill.',party:'',street:'Head back out onto Maple Street.',depot:'The Night Bus depot is at the east end of Maple Street.'} as Record<AreaId,string>)[to];}
+
+// Level 4 mystery (v0.17), "The Late Bus": riders say the Night Bus is always late; Lou, the driver, says
+// it isn't. Lou's two-week log (made-up numbers) settles it: the bus is on time most nights and late on
+// Thursdays, market nights, when this block of Maple Street closes and the bus goes round by Birch Street.
+export const CASE4_FLAGS=['started','log','plot','day','rain','noor','market','detour','source','revealed','clear','solved'] as const;
+// The 9:40 reaching the Maple Street stop, two weeks: [week, day, rainy, minutes late].
+export const LATE_LOG:[1|2,string,boolean,number][]=[[1,'Mon',false,0],[1,'Tue',true,0],[1,'Wed',false,1],[1,'Thu',false,14],[1,'Fri',false,0],[1,'Sat',false,2],[1,'Sun',false,0],
+ [2,'Mon',false,0],[2,'Tue',false,1],[2,'Wed',false,0],[2,'Thu',true,12],[2,'Fri',false,0],[2,'Sat',true,1],[2,'Sun',false,0]];
+export function logStats(log=LATE_LOG){const m=log.map(r=>r[3]).sort((a,b)=>a-b),n=m.length,sum=m.reduce((a,b)=>a+b,0);return {n,sum,mean:sum/n,median:n%2?m[(n-1)/2]:(m[n/2-1]+m[n/2])/2};}
+export const NOTICE4='Thursdays, market nights: this block of Maple Street is closed 5–10 pm, so the Night Bus comes round by Birch Street. It reaches this stop at about 9:52, not 9:40. Other nights: no change.';
+// The notice under its heading, as posted.
+export const NOTICE4_BODY=NOTICE4.replace(/^Thursdays, market nights: t/,'T');
+export const CLUES4:Record<string,string>={
+ started:'Notes taped to the bus stop timetable on Maple Street: “ALWAYS LATE!!”, “Waited forever Thurs.” and “Is this timetable fiction?” Lou, the driver, says the bus isn’t late. Somebody’s wrong. Or nobody is.',
+ log:'Lou keeps a log of every run: when the 9:40 reaches the Maple Street stop. Two weeks of it are on the dispatcher’s counter in the depot. (The numbers in this game are made up.)',
+ plot:'Fourteen nights. The mean delay is 31 ÷ 14, about 2.2 minutes. The median, the middle of the lined-up delays, is 0. Most nights the bus is right on time.',
+ day:'The two very late nights are both Thursdays: 14 minutes, then 12. Every other night was within 2 minutes.',
+ rain:'Rainy Tuesday: 0 minutes late. Rainy Saturday: 1. Dry Thursday: 14. Comparing like with like, it’s the day, not the weather.',
+ noor:'Noor, the apprentice mechanic: it’s the same bus every night, Bus 7. A worn part would make it late every night, not one night a week.',
+ market:'Rosa: on Thursdays this block of Maple Street closes from 5 to 10 pm for the farmers’ market.',
+ detour:'Lou: on market nights the bus comes round by Birch Street instead. That adds about 12 minutes.',
+ source:'The printed timetable at the stop is dated spring 2019. The market began in 2023. The timetable (a secondary source) has gone stale; Lou’s log, the primary record, shows what really happens.',
+ revealed:'You chose to reveal the answer. Sam, outside the bookstore, can help you word a notice.',
+ clear:'Your notice, tightened with Sam: “'+NOTICE4+'”',
+ solved:'Lou posted the notice at the dispatcher’s window and over the old timetable. Nobody was at fault: the market and the timetable were each made sensibly, separately. Case closed.',
+};
+export const REVEAL4='The Night Bus isn’t always late. Most nights it’s on time: the median delay is 0 minutes, and the mean is about 2.2. It’s late on Thursdays, market nights, when this block of Maple Street closes and Lou drives round by Birch Street, about 12 minutes more. Rain isn’t the cause; the other rainy nights were on time. The printed timetable is older than the market. Sam can help you word a clear notice, and Lou can post it.';
+// Which case-4 step comes next, and where it happens.
+export function need4(c:readonly string[]){const has=(f:string)=>c.includes(f);
+ return has('clear')?'solved':has('source')||has('revealed')?'clear':has('detour')?'source':has('market')?'detour':has('rain')?'market':!has('log')?'log':!has('plot')?'plot':!has('day')?'day':'rain';}
+const STEP4:Record<string,AreaId>={log:'depot',plot:'depot',day:'depot',rain:'depot',market:'street',detour:'depot',source:'street',clear:'street',solved:'depot'};
+export function nextHint4(c:readonly string[]){const has=(f:string)=>c.includes(f);
+ if(has('solved'))return 'Case closed. The framed notice hangs in Room 2B.';
+ if(!has('started'))return 'Read the timetable at the bus stop on Maple Street.';
+ return ({log:'Ask Lou, the driver, in the depot. Drivers keep records.',plot:'Read Lou’s log on the dispatcher’s counter in the depot. How late is the bus on a typical night?',day:'Look at Lou’s log again. Which nights were the late ones?',rain:'The second Thursday was rainy. Check the log’s weather column: could rain explain it?',
+  market:has('noor')?'Something else changes on Thursdays. Rosa is out on Maple Street by the market banner.':'Is it the bus? Noor in the depot would know. Or what else happens on Thursdays? Rosa is out on Maple Street.',
+  detour:'Ask Lou in the depot which way the bus goes on market nights.',source:'Look at the printed timetable at the stop again. When was it made?',clear:'Sam is outside the bookstore on Maple Street. Ask for help with the wording.',solved:'Take your notice to Lou in the depot to post.'} as Record<string,string>)[need4(c)];}
 
 // Hands-on activities (v0.10). They keep their own progress, apart from the ten Campus Life badges,
 // so nothing earned before this update (badges, the certificate) can be taken away.
@@ -279,5 +330,6 @@ export const CREDITS=[
  ['Hands-on: the paper bridge, the mini zine, the Beanery round and the full collection display (v0.10)','Claude Code, from Jason Moon’s request and GPT’s activity brief'],
  ['Campus Life: ten activities, the Student Commons and Apartment 3B (v0.7)','Claude Code, from Jason Moon’s expansion brief'],
  ['Made with','three.js and a great deal of procedural paint'],
- ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Prof. Hollis and Dean'],
+ ['Level 4, Maple Street: the spring epilogue, Lou, Noor and “The Late Bus” (v0.17)','Claude Code, from the approved Level 4 proposal'],
+ ['Starring','Gus, Theo, Rosa, Ines, Sam, Dev, Lou, Noor, Prof. Hollis and Dean'],
 ];

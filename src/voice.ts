@@ -10,7 +10,7 @@ export interface VoiceProfile {
  soft:number;   // low-pass cutoff in Hz: lower is gentler
  gain:number;
 }
-// Six distinct voices: pitch, speed, colour and wander all differ.
+// Eight distinct voices: pitch, speed, colour and wander all differ.
 export const VOICES:Record<string,VoiceProfile>={
  gus:{base:110,wave:'sawtooth',rate:26,span:4,formant:.82,soft:1300,gain:1.95},  // low, warm, unhurried
  theo:{base:208,wave:'triangle',rate:34,span:7,formant:1.12,soft:3200,gain:1.15},// bright, quick, bouncy
@@ -18,6 +18,8 @@ export const VOICES:Record<string,VoiceProfile>={
  ines:{base:147,wave:'triangle',rate:25,span:5,formant:.9,soft:2200,gain:1.8},   // soft, measured
  sam:{base:294,wave:'square',rate:35,span:5,formant:1.22,soft:2400,gain:.8},     // light, eager
  dev:{base:131,wave:'triangle',rate:28,span:6,formant:.94,soft:2600,gain:1.8},   // relaxed, sing-song
+ lou:{base:117,wave:'square',rate:22,span:3,formant:.86,soft:1400,gain:1},       // low, slow, dry
+ noor:{base:247,wave:'triangle',rate:33,span:6,formant:1.08,soft:2900,gain:1.25},// quick, cheerful
 };
 export interface Blip {t:number;freq:number;to:number;formant:number;dur:number;gain:number}
 export interface Plan {times:number[];blips:Blip[];total:number}

@@ -63,7 +63,7 @@ describe('the whole town',()=>{
   expect(t.quad.story).toEqual({title:'The Goose That Wasn’t',state:'in progress'});expect(t.hill.story!.state).toBe('not started');expect(t.party.story!.state).toBe('finished');expect(t.lab.story).toBeNull();
   expect(t.library.here).toBe(true);expect(t.quad.way).toMatch(/Night Bus to the Old Quad/);expect(t.hill.way).toMatch(/Library Hill/);});
  it('knows where each neighbor can be found, and everyone comes to the party',()=>{
-  expect(PEOPLE_AT.party.slice().sort()).toEqual([...NPCS].sort());for(const n of NPCS)expect(PLACES.some(p=>p!=='party'&&PEOPLE_AT[p].includes(n)),n).toBe(true);});
+  expect(PEOPLE_AT.party.slice().sort()).toEqual(NPCS.filter(n=>!['lou','noor'].includes(n)).sort());expect(PEOPLE_AT.depot.slice().sort()).toEqual(['lou','noor']);for(const n of NPCS)expect(PLACES.some(p=>p!=='party'&&PEOPLE_AT[p].includes(n)),n).toBe(true);});
  it('draws the route diagram with the place you are in picked out',()=>{
-  const svg=townSVG('library');expect((svg.match(/class="node/g)??[]).length).toBe(8);expect((svg.match(/class="node on"/g)??[]).length).toBe(1);expect(svg).toMatch(/class="node on"><rect[^>]*><\/rect>|class="node on"><rect[^>]*\/><text[^>]*>Hollis Library/);expect((svg.match(/stroke-dasharray/g)??[]).length).toBe(2);});
+  const svg=townSVG('library');expect((svg.match(/class="node/g)??[]).length).toBe(10);expect((svg.match(/class="node on"/g)??[]).length).toBe(1);expect(svg).toMatch(/class="node on"><rect[^>]*><\/rect>|class="node on"><rect[^>]*\/><text[^>]*>Hollis Library/);expect((svg.match(/stroke-dasharray/g)??[]).length).toBe(3);});
 });

@@ -1,6 +1,6 @@
-# College Town v0.16 — Study Hall
+# College Town v0.17 — Level 4, Maple Street
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. v0.15 moves Campus Ecology's sampling onto the quad's two lawn beds, where you throw a quadrat frame and it stays where it landed. v0.16 adds Study Hall, Sam's optional practice questions in the Hollis Library, the first slice of the roadmap build-out (`ROADMAP.md`). The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. v0.15 moves Campus Ecology's sampling onto the quad's two lawn beds, where you throw a quadrat frame and it stays where it landed. v0.16 adds Study Hall, Sam's optional practice questions in the Hollis Library, the first slice of the roadmap build-out (`ROADMAP.md`). v0.17 adds Level 4, Maple Street: a spring-morning epilogue after the centennial with the Night Bus depot, two new people and the optional mystery "The Late Bus", built from `LEVEL4_PROPOSAL.md` option A at Jason's go-ahead. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,128 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.17 Level 4, Maple Street (Claude Code, 2026-11-24 to 2026-11-25)
+
+**Request and scope.** Jason: “Go with option A, build Level 4” (option A of `LEVEL4_PROPOSAL.md`). Then came the GAME DAY v1 instruction to finish every level and feature the game is meant to have, and “Carry on … take a sensible default wherever a choice would otherwise wait and note it in your report. Commit each finished, tested step locally … Don't push.”
+- Holds unchanged: Theo's 21 lines and the existing review-sheet wording untouched; local only; synthetic saves.
+- **The save format changes to schema 7**, with a tested migration from 6 (below).
+
+**What changed.**
+- **Getting there:** the Night Bus has a fourth stop, “Ride to Maple Street · Level 4 · a spring morning”, and its sign adds MAPLE ST. The caption on arrival reads “Spring, months later. A morning after rain…”. Nothing is locked.
+- **Maple Street (09)**, a bright spring morning after rain:
+  - the Maple Street Apartments front, the Second Chapter bookstore, Spoke & Wheel and the community garden;
+  - blossom trees, puddles and petals, the Night Owl parked for coffee, and the market banner across the street;
+  - the bus stop: its shelter, the Night Bus at the curb, and the printed timetable covered in riders' notes.
+- **The Night Bus depot (10)**, at the east end: Bus 7 over a pit, the parts wall, a workbench, and the dispatcher's window with Lou's log.
+- **People:**
+  - Rosa, Dev, Theo and Sam are on Maple Street with new lines.
+  - New in the depot: **Lou Marchetti**, the Night Bus driver, and **Noor Haddad**, an apprentice mechanic. They have their own looks, voices (musical sounds, not speech) and things they're busy with.
+  - Each person has background topics and one politely declined personal question.
+- **Six finds, two rare:** a transfer slip, a sunflower seed packet, a Second Chapter bookmark and a bike bell; rare: a pressed cherry blossom and a 1926 streetcar token.
+  - Each has a model and a shelf spot in the cabinet. The cabinet already had 27 slots, enough for 18 finds, 3 earned keepsakes and these 6.
+  - Theo has a new tour line for each.
+- **“The Late Bus” (optional).** Riders say the Night Bus is always late; Lou says it isn't. The steps:
+  1. Read the timetable at the stop.
+  2. Ask Lou for his log.
+  3. Read the log as a dot plot and answer three questions:
+     - the typical night: median 0, mean about 2.2;
+     - which nights were late: both Thursdays;
+     - whether rain could explain it: no, the other rainy nights were on time.
+  4. Ask Noor (it's the same bus every night) and Rosa (the Thursday market closes the block 5–10 pm).
+  5. Lou explains the Birch Street detour.
+  6. Check the timetable's date: it was printed in 2019, and the market began in 2023.
+  7. Word a clear notice with Sam: three lines, each a choice between a clear version and a vague one.
+  8. Lou posts the notice.
+  - Nobody is at fault. Wrong answers only say “look again”.
+  - Hints and a two-step reveal are in the journal's new **Late Bus** tab.
+  - Afterwards the notice is posted at the stop and in the depot, and a framed copy hangs in Room 2B.
+- **Journal, map and Where next** know Level 4:
+  - Where next lists it;
+  - the whole-town map has a Level 4 row with Maple Street and the depot;
+  - each place has its plan and people.
+- **Save schema 7** adds `case4`, the case's progress.
+  - A version 6 save gains an empty `case4`.
+  - A version 6 save holding any Level 4 place, find or person is refused.
+  - Versions 1–5 still upgrade through the chain.
+  - `case4` must be in order: for example, `plot` needs `log`, and `solved` needs `clear`.
+- **Version:** 0.17.0; the offline cache is renamed.
+
+**Defaults taken where a choice would otherwise wait (Jason may change any of them):**
+- The apartment stays on Level 1, reached through the quad's crosswalk; the proposal had moved its door onto Maple Street. On Maple Street the apartments are scenery with a line about them.
+- Two counts differ:
+  - The certificate and “with honors” still count the 18 centennial keepsakes (`CORE_FINDS`), so nothing already earned can be taken away.
+  - The find count and “every last one” now count all 24.
+- No new music: Maple Street uses the quad arrangement, and the depot uses the Make Lab's.
+- Lou both drives and posts the notice; there is no separate dispatcher.
+- The log's numbers are made up and labeled so. Its mean is about 2.2 minutes, not the proposal's 4, so that the mean and the median tell different stories.
+- The market began in 2023 and the timetable was printed in 2019. The 1926 streetcar on Maple Street is invented history.
+- Theo has six new tour lines for the new finds; his 21 earlier lines are untouched.
+
+**Details invented in v0.17 (Jason should review; on `REVIEW_SHEET.md` §10):**
+- Maple Street and the depot, and everything in them; Lou and Noor.
+- The new lines for Rosa, Dev, Theo and Sam.
+- The case: its log, questions, notice and wording.
+- The six finds and Theo's six lines; the captions.
+
+**Real-world claims** (general knowledge, not re-checked online): mean and median; robins and worms after rain; the Moon up in daylight; cherry blossom lasting about two weeks.
+
+**Verification (v0.17, Windows 11 on this computer, Node 26.13.1, Playwright's headless Chromium with SwiftShader; `verification/v0.17/`):**
+- **Type check:** PASS.
+- **Unit tests:** 132/132 PASS (10 files; an earlier count of 253 wrongly included a second copy of the tests from a temporary worktree). Existing tests were updated for schema 7 and 24 finds. The new `tests/level4.test.ts` (11) covers:
+  - the v6 → v7 migration, and refusing Level 4 data inside a v6 save;
+  - Level 4 places, finds and people in schema 7;
+  - case4 ordering;
+  - the six finds and the 18 core finds;
+  - the log's statistics;
+  - every step's hint and place;
+  - the questions and the notice lines;
+  - directions to and from Maple Street and the depot;
+  - everyone there having something to say.
+- **Browser:** `tests/level4.mjs` (new, port 5199) 11/11 PASS, no page errors. It covers:
+  - the bus to Maple Street with its caption, and the depot door both ways;
+  - all six finds from walkable spots, with the level celebrated;
+  - talking to all six people;
+  - the whole case from the timetable to Lou posting the notice, including a wrong answer and a vague line;
+  - the posted notice at the stop and the framed copy in Room 2B;
+  - the journal tab and Where next;
+  - the map;
+  - schema 7 through a reload and a backup round trip;
+  - the reveal path;
+  - phone touch emulation.
+  - A phone check once failed with “Target crashed” on the busy PC and passed on the rerun.
+- **Targeted browser suites** (`targeted.txt`; the PC was saturated, often 95% CPU with about 60 Node and Chrome processes from other sessions, so suites took 20–50 minutes each):
+  - study 7/7, keepsake 9/9, campus 20/20, hands 13/13, town 14/14, level4 11/11. No page errors in any of them.
+  - browser 24/26, no page errors. Its last two checks failed on 30-second waits in two runs: two tabs, and hiding the page. Checked separately: the two-tab takeover took 7.4 s alone, the second tab had the first tab's find, and the first tab stepped aside. Hiding the page was not re-checked; Level 4 doesn't touch it. Both passed on v0.16 in the heavy slot.
+  - Early runs failed on 30-second page loads under that load. town and browser now allow 120 seconds for a page load, as study and level4 already did.
+- **Found by looking at the screenshots, and fixed:**
+  - The dot plot's tallest stack was cut off, and its axis label overlapped the 14.
+  - The posted and framed notice began “this block…” in lower case.
+  - The Maple Street arrival view faced the parked bus with a lamp post straight ahead. It now faces down the street, and the lamp stands beside the stop.
+  - The depot arrival faced the side of the bus. It now faces the dispatcher's window, Lou and Noor.
+  - A test bug (restoring the backup as text) was also fixed.
+- **Found by the suites and fixed:**
+  - The journal's Finds tab said “Somewhere in undefined.” for unfound Level 4 finds; its place names had no entry for Maple Street or the depot. level4 now checks the tab before any Level 4 find is picked up.
+  - Old-save fixtures in hands, campus and browser were built from the current fresh save, so they now carried `case4` and the game rightly refused them; each now removes it. The restore preview now expects “Version 7”.
+  - town now expects ten places on the whole-town map.
+- The other browser suites were updated for schema 7 (the save's version and field list), and the keepsake suite's count to 24.
+- **NOT DONE:** the full browser run, the five-minute performance route, builds and packages.
+- **NOT TESTED:** a real phone, Safari, the installed Firefox, a screen reader, listening, a human playtest. Nobody has played the case yet to see whether it is fun or clear; Jason judges that.
+
+## Heavy-slot run on v0.16 (Claude Code, 2026-11-24 to 2026-11-25)
+
+The coordinator's heavy-slot request: run the five-minute performance route and the full browser suite on v0.16 (`df8c893`), one after the other, in a detached copy. Evidence: `verification/v0.16/full/`, including `run-all.txt` and `rerun.txt`.
+- **Type check:** PASS. **Unit tests:** 121/121.
+- **First pass:**
+  - Passed: deliver 10/10, eco 8/8, study 7/7, hands 13/13, browser 26/26, alive 15/15, town 14/14.
+  - Failed: campus, controls, way and bench, on a 30-second page-load timeout at a cold start; keepsake once with “Target crashed”.
+- **Each failed suite rerun alone, once:** campus 20/20, controls 10/10, way 8/8, bench 6/6, keepsake 9/9.
+- No page errors in any suite.
+- **Desktop browsers** (the single file opened from disk):
+  - Microsoft Edge 158.0.4370.33: PASS.
+  - Playwright's WebKit 27.2: PASS (not Safari).
+  - Playwright's Firefox build could not start (“spawn UNKNOWN”, as before).
+- **Performance route:** 300.4 s, 31 rounds, 2.27 fps average, median frame 350 ms, p95 950 ms, max 4,983 ms, 0 page errors, no test hooks, rendering at 1280×720. Other sessions were loading the PC heavily, so this is **not comparable** with earlier runs and says nothing about a real GPU.
 
 ## Built — v0.16 Study Hall (Claude Code, 2026-11-23)
 
@@ -854,6 +976,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-22 (Claude Code):** v0.13 is pushed (`00516d9`). The v0.14 and v0.15 commits on `stage1-prototype` are local on this computer and not pushed. Still no deployment.
 
 **Update 2026-11-23 (Claude Code):** `ROADMAP.md` and v0.16 are committed locally on `stage1-prototype`, not pushed. Still no deployment.
+
+**Update 2026-11-25 (Claude Code):** the v0.16 heavy-slot results and v0.17 (Level 4) are committed locally on `stage1-prototype`, not pushed. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 

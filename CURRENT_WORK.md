@@ -2,7 +2,19 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.16 "Study Hall"
+## Latest milestone: v0.17 "Level 4, Maple Street"
+
+- **Source:** started from v0.16 (`df8c893`) at Jason's “Go with option A, build Level 4”. **Local only, not pushed.** Save schema 7 (new `case4`; a version 6 save upgrades, tested).
+- **Added:** the Night Bus's fourth stop, Maple Street on a spring morning after rain, the Night Bus depot, Lou (driver) and Noor (apprentice mechanic), six finds (two rare), and the optional mystery “The Late Bus” (a two-week log as a dot plot, mean vs median, the Thursday market detour, a stale timetable, and a clear notice worded with Sam). The posted notice appears at the stop, in the depot and framed in Room 2B.
+- **Defaults taken** (listed in `CLAUDE.md`): the apartment stays on Level 1; the certificate still counts the 18 centennial keepsakes; music reused; Lou posts the notice; made-up log numbers with a mean of about 2.2.
+- **Checks:** unit 132/132; level4 11/11 (new); study 7/7, keepsake 9/9, campus 20/20, hands 13/13, town 14/14; browser 24/26 (two-tab and hide-page timed out on a saturated PC; the two-tab takeover passed when checked alone). Found and fixed: "Somewhere in undefined" in the Finds tab. No full run.
+- **New wording for review:** `REVIEW_SHEET.md` §10.
+
+## Heavy slot on v0.16
+
+- Full browser run and performance route on `df8c893` (`verification/v0.16/full/`): every suite passed (five of them on a rerun alone after cold-start timeouts); Edge and WebKit PASS; Firefox build can't start. Performance 2.27 fps on a heavily loaded PC (not comparable).
+
+## Previous milestone: v0.16 "Study Hall"
 
 - **Source:** started from `c80096a` (v0.15) and `460a20b` (`ROADMAP.md`, the finish-to-finale inventory). **Local only, not pushed.** Save schema 6, unchanged.
 - **Added:** the Writing Center's round table is Study Hall: Sam's optional practice questions on what the town already teaches, a miss coming back once at the end, and "Show me the way" to where each answer is taught. Nothing is saved.
@@ -20,8 +32,9 @@ Project: College Town only. Repository `moonj74-glitch/college-town`, branch `st
 
 - Jason reviews Theo's 21 tour lines and the rest of `REVIEW_SHEET.md`.
 - Human play: ChatGPT's advice after v0.14 is that the most useful next step is people playing it, not more features.
-- Roadmap: after Study Hall, everything left in `ROADMAP.md` is reserved for Jason (a Level 4 or new story, the sensitive topics, voices, the hosted link).
-- Still needing Jason's go-ahead: pushing v0.14 to v0.16; a private hosted link for a real phone test; real spoken voices.
+- Roadmap: Level 4 is built (v0.17). Everything left in `ROADMAP.md` is reserved for Jason (any further level or story, the sensitive topics, voices, the hosted link).
+- Jason plays "The Late Bus" and reviews `REVIEW_SHEET.md` §10 (Lou, Noor, the case and its numbers, the six finds, the defaults in `CLAUDE.md`).
+- Still needing Jason's go-ahead: pushing v0.14 to v0.17; a private hosted link for a real phone test; real spoken voices.
 
 ## One next action
 

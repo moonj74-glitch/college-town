@@ -72,7 +72,7 @@ await check('Music and Voices have their own volume, remembered on this device; 
  assert.deepEqual(JSON.parse(await page.evaluate(()=>localStorage.getItem('college-town-audio'))),{music:0,voice:0});await resume(page);
  const a=await sound(page);await page.waitForTimeout(1500);assert.equal((await sound(page)).notes,a.notes,'music is off');
  await talkTo(page,'theo',10.6,3.3);await page.waitForTimeout(800);const l=await line(page);assert(l.said>3,'the line still types with voices off');assert.equal((await sound(page)).blips,a.blips,'and no voice sounds');await resume(page);
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s.settings).sort(),['fov','invertY','reducedMotion','sensitivity','snapTurn','textSize','volume']);
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s.settings).sort(),['fov','invertY','reducedMotion','sensitivity','snapTurn','textSize','volume']);
  await page.evaluate(()=>window.__CT.progress.save());await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(400);
  await page.click('#pause');await page.click('#settings');assert.equal(await page.inputValue('#music-level'),'0');assert.equal(await page.inputValue('#voice-level'),'0');
  await page.fill('#music-level','70');await page.dispatchEvent('#music-level','input');await page.fill('#voice-level','80');await page.dispatchEvent('#voice-level','input');await resume(page);

@@ -24,7 +24,7 @@ await check('Picking up a find holds it up in view with its name and where it ca
  assert.equal((await card(page)).shown,false,'nothing on a fresh start');
  await use(page,'find:quad-rubber-duck',6.4,3.1);await page.waitForTimeout(300);let c=await card(page);
  assert.equal(c.shown,true);assert.match(c.name,/duck/i);assert.match(c.from,/^Found /);assert.equal(c.model,'quad-rubber-duck','the duck itself is in view');
- assert.match(await page.textContent('#notice'),/of 18 found/,'the usual notice with the count is still there');
+ assert.match(await page.textContent('#notice'),/of 24 found/,'the usual notice with the count is still there');
  const r=await page.evaluate(()=>{const W=window.__CT.world,m=W.camera.children.find(g=>g.children[0]?.name==='shown:quad-rubber-duck');const v=m.getWorldPosition(new m.position.constructor()).project(W.camera);return {x:v.x,y:v.y,z:v.z};});
  assert(r.z<1&&Math.abs(r.x)<1&&Math.abs(r.y)<1,'the keepsake is on screen');assert(r.x>.05,'beside the middle, not over the crosshair');
  await page.screenshot({path:`${out}/keepsake-duck.png`});
@@ -48,7 +48,7 @@ await check('A keepsake given inside an activity waits until you are back in the
 await check('Reloading or restoring a backup never replays it; the save is unchanged',async()=>{
  await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(800);assert.equal((await card(page)).shown,false,'not after a reload');
  const s=await state(page),backup=await page.evaluate(()=>window.__CT.progress.export());
- assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
+ assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
  const c2=await browser.newContext({viewport:{width:1280,height:800}});const p=await boot(c2);p.on('pageerror',e=>errors.push(e.message));
  await p.keyboard.press('Escape');await p.waitForSelector('#backup');await p.click('#backup');await p.setInputFiles('#import',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(backup)});await p.waitForSelector('#confirm-import');await p.click('#confirm-import');
  await p.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Restored and saved'));await p.click('#resume');await p.waitForTimeout(800);

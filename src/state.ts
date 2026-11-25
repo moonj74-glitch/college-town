@@ -1,4 +1,4 @@
-import {HANDS,HAND_IDS,KEEP_IDS,FINDABLE_IDS as FIND_IDS,ORDERS,ORDER_IDS,ZINE_KIT,ACTS,ACT_IDS,AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,DECOR,DECOR_IDS,FINDABLES,FINDABLE_IDS,LEVEL_OF,NPCS,PAINTS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type ActId,type HandId,type AreaId,type HairStyle,type GlassesStyle} from './content';
+import {HANDS,HAND_IDS,KEEP_IDS,FINDABLE_IDS as FIND_IDS,ORDERS,ORDER_IDS,ZINE_KIT,ACTS,ACT_IDS,AREAS,AVATAR,CASE_FLAGS,CASE2_FLAGS,CASE3_PEOPLE,CASE4_FLAGS,DECOR,DECOR_IDS,FINDABLES,FINDABLE_IDS,LEVEL_OF,NPCS,PAINTS,ROOM_CELLS,canMakeLabel,canSeal,chosenItem,type ActId,type HandId,type AreaId,type HairStyle,type GlassesStyle} from './content';
 export const DUCK_ID='quad-rubber-duck';
 export const PRINT_ID='blue-duck-print';
 export interface Settings {fov:number;sensitivity:number;invertY:boolean;snapTurn:boolean;reducedMotion:boolean;textSize:number;volume:number}
@@ -9,11 +9,11 @@ export interface ActState {plays:number;best:number;done:boolean;flags:string[]}
 export interface Sticker {k:number;x:number;y:number;s:number;r:number}
 // A zine cover: template, background, a short title and caption, and up to eight stickers on a 0–100 grid.
 export interface Zine {tpl:number;bg:number;title:string;caption:string;stickers:Sticker[]}
-export interface Save {schemaVersion:6; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; case3:string[]; talked:string[]; acts:Record<ActId,ActState>; corner:{wall:number;display:string[]}; keeps:string[]; hands:Record<HandId,ActState>; zine:Zine|null; cafe:{tray:string[];served:string[]}}
+export interface Save {schemaVersion:7; player:{area:AreaId;x:number;z:number;yaw:number;pitch:number}; settings:Settings; items:string[]; displayed:string|null; avatar:Avatar; room:{placed:Placement[];printHung:boolean}; case:string[]; case2:string[]; case3:string[]; talked:string[]; acts:Record<ActId,ActState>; corner:{wall:number;display:string[]}; keeps:string[]; hands:Record<HandId,ActState>; zine:Zine|null; cafe:{tray:string[];served:string[]}; case4:string[]}
 interface SaveV1 {schemaVersion:1; player:{x:number;z:number;yaw:number;pitch:number}; settings:Omit<Settings,'volume'>; items:string[]; displayed:string|null}
 export const freshActs=()=>Object.fromEntries(ACT_IDS.map(id=>[id,{plays:0,best:0,done:false,flags:[]}])) as unknown as Record<ActId,ActState>;
 export const freshHands=()=>Object.fromEntries(HAND_IDS.map(id=>[id,{plays:0,best:0,done:false,flags:[]}])) as unknown as Record<HandId,ActState>;
-export const fresh=():Save=>({schemaVersion:6,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],case3:[],talked:[],acts:freshActs(),corner:{wall:0,display:[]},keeps:[],hands:freshHands(),zine:null,cafe:{tray:[],served:[]}});
+export const fresh=():Save=>({schemaVersion:7,player:{area:'quad',x:0,z:11,yaw:0,pitch:0},settings:{fov:68,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100,volume:60},items:[],displayed:null,avatar:{skin:2,hair:'curly',hairColor:1,top:0,glasses:'none'},room:{placed:[{id:'rug',cell:4,rot:0},{id:'fern',cell:2,rot:0},{id:'lamp',cell:6,rot:1}],printHung:false},case:[],case2:[],case3:[],talked:[],acts:freshActs(),corner:{wall:0,display:[]},keeps:[],hands:freshHands(),zine:null,cafe:{tray:[],served:[]},case4:[]});
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(o:Record<string,unknown>,k:string[])=>Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
 const num=(v:unknown,a:number,b:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
@@ -40,7 +40,7 @@ export function validZine(z:unknown):z is Zine{
  return z.stickers.every(t=>obj(t)&&keys(t,['k','x','y','s','r'])&&int(t.k,0,ZINE_KIT.stickers.length-1)&&int(t.x,0,100)&&int(t.y,0,100)&&int(t.s,1,3)&&int(t.r,0,7));}
 const V2_KEYS=['schemaVersion','player','settings','items','displayed','avatar','room','case','talked'];
 export function validate(v:unknown):Save {
- if(!obj(v)||![1,2,3,4,5,6].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 6.');
+ if(!obj(v)||![1,2,3,4,5,6,7].includes(v.schemaVersion as number))throw Error('Unsupported or malformed backup. This build accepts versions 1 to 7.');
  if(v.schemaVersion===1)return migrate(structuredClone(validateV1(v)));
  // Version 2 (v0.2) is version 3 without Level 2 case notes.
  if(v.schemaVersion===2){const l1=(x:unknown,ok:string[])=>Array.isArray(x)&&x.every(i=>ok.includes(i as string));if(!keys(v,V2_KEYS)||!['quad','lab','room'].includes((v.player as {area?:string})?.area??'')||!l1(v.items,FINDABLES.filter(f=>LEVEL_OF[f.area]===1).map(f=>f.id))||!l1(v.talked,['gus','theo','rosa'])||JSON.stringify(v.room).includes('lantern'))throw Error('Unsupported or malformed backup.');v={...v,schemaVersion:3,case2:[]};}
@@ -53,7 +53,11 @@ export function validate(v:unknown):Save {
  // joins the display after them, as the old automatic shelves showed them all.
  if(obj(v)&&v.schemaVersion===5){const k=v.corner;if(!keys(v,[...V2_KEYS,'case2','case3','acts','corner'])||!obj(k)||!Array.isArray(k.display)||k.display.length>3||!Array.isArray(v.items))throw Error('Unsupported or malformed backup.');
   const shown=k.display as unknown[];v={...v,schemaVersion:6,corner:{...k,display:[...shown,...(v.items as unknown[]).filter(i=>!shown.includes(i))]},keeps:[],hands:freshHands(),zine:null,cafe:{tray:[],served:[]}};}
- if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3','acts','corner','keeps','hands','zine','cafe']))throw Error('Unsupported or malformed backup.');
+ // Version 6 (v0.10–v0.16) is version 7 without Level 4: nothing on Maple Street, in the depot or with Lou and Noor.
+ if(obj(v)&&v.schemaVersion===6){const l4=(x:unknown)=>typeof x==='string'&&(Object.hasOwn(LEVEL_OF,x)?LEVEL_OF[x as AreaId]===4:FINDABLES.some(f=>f.id===x&&LEVEL_OF[f.area]===4)||['lou','noor'].includes(x));
+  if(!keys(v,[...V2_KEYS,'case2','case3','acts','corner','keeps','hands','zine','cafe'])||l4((v.player as {area?:string})?.area)||(Array.isArray(v.items)&&v.items.some(l4))||(Array.isArray(v.talked)&&v.talked.some(l4)))throw Error('Unsupported or malformed backup.');
+  v={...v,schemaVersion:7,case4:[]};}
+ if(!obj(v)||!keys(v,[...V2_KEYS,'case2','case3','acts','corner','keeps','hands','zine','cafe','case4']))throw Error('Unsupported or malformed backup.');
  const p=v.player;
  if(!obj(p)||!keys(p,['area','x','z','yaw','pitch'])||!Object.hasOwn(AREAS,p.area as string)||!num(p.x,-20,20)||!num(p.z,-20,20)||!num(p.yaw,-Math.PI,Math.PI)||!num(p.pitch,-1.2,1.2))throw Error('Backup contains an invalid player position.');
  checkSettings(v.settings,true);
@@ -67,6 +71,8 @@ export function validate(v:unknown):Save {
  const c3=v.case3,items=v.items as string[],okFlag=(f:unknown)=>typeof f==='string'&&(['started','sealed',...CASE3_PEOPLE].includes(f)||(f.startsWith('item:')&&(f==='item:note'||items.includes(f.slice(5)))));
  if(!Array.isArray(c3)||c3.length>10||!c3.every(okFlag)||new Set(c3).size!==c3.length||(c3.length&&!c3.includes('started'))||c3.filter(f=>(f as string).startsWith('item:')).length>1||(c3.includes('sealed')&&!canSeal(c3 as string[])))throw Error('Backup contains inconsistent capsule notes.');
  if(!list(v.talked,NPCS,NPCS.length))throw Error('Backup contains invalid conversation data.');
+ const c4=v.case4,h4=(f:string)=>(c4 as string[]).includes(f);
+ if(!list(c4,CASE4_FLAGS,CASE4_FLAGS.length)||(c4.length&&!h4('started'))||(h4('plot')&&!h4('log'))||((h4('day')||h4('rain'))&&!h4('plot'))||(h4('rain')&&!h4('day'))||((h4('noor')||h4('market'))&&!h4('day'))||(h4('detour')&&!h4('market'))||(h4('source')&&!h4('detour'))||(h4('clear')&&!(h4('source')||h4('revealed')))||(h4('solved')&&!h4('clear')))throw Error('Backup contains inconsistent case notes.');
  const r=v.room;
  if(!obj(r)||!keys(r,['placed','printHung'])||typeof r.printHung!=='boolean'||(r.printHung&&!c.includes('solved'))||!Array.isArray(r.placed)||r.placed.length>DECOR.length)throw Error('Backup contains an invalid room.');
  const acts=v.acts as Record<string,Record<string,unknown>>;
@@ -99,6 +105,7 @@ export function collect(s:Save,id=DUCK_ID):Save{return s.items.includes(id)?s:{.
 export function display(s:Save,on:boolean,id=DUCK_ID):Save{return {...s,displayed:on&&s.items.includes(id)?id:null};}
 export function flag(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case.includes(x));return add.length?{...s,case:[...s.case,...add]}:s;}
 export function flag2(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case2.includes(x));return add.length?{...s,case2:[...s.case2,...add]}:s;}
+export function flag4(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case4.includes(x));return add.length?{...s,case4:[...s.case4,...add]}:s;}
 export function flag3(s:Save,...f:string[]):Save{const add=f.filter(x=>!s.case3.includes(x));return add.length?{...s,case3:[...s.case3,...add]}:s;}
 export function chooseItem(s:Save,id:string):Save{if(!s.case3.includes('started')||s.case3.includes('sealed')||(id!=='note'&&!s.items.includes(id)))return s;return {...s,case3:[...s.case3.filter(f=>!f.startsWith('item:')),'item:'+id]};}
 export { chosenItem };

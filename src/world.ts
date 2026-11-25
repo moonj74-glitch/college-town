@@ -4,6 +4,7 @@ import { buildQuad, buildLab, buildRoom, type Area, type Target, type Shared } f
 import { buildHill, buildLibrary } from './areas2';
 import { buildParty } from './areas3';
 import { buildCommons, buildApartment } from './areas4';
+import { buildStreet, buildDepot } from './areas5';
 import type { AreaId } from './content';
 import type { Save } from './state';
 import { orderModel, trayModel, displayModel, findableModel, disposeModel } from './models';
@@ -15,7 +16,7 @@ export class World {
  camera=new T.PerspectiveCamera(68,1,.1,320);renderer:T.WebGLRenderer;effect:OutlineEffect;
  shared:Shared={owned:new Set(),flags:new Set()};areas:Partial<Record<AreaId,Area>>;area:Area;private last?:Save;
  // Level 2 areas are built the first time someone travels there, keeping startup quick.
- private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared),party:()=>buildParty(this.shared),commons:()=>buildCommons(this.shared),apartment:()=>buildApartment(this.shared)};interaction:Target|null=null;
+ private builders:Record<AreaId,()=>Area>={quad:()=>buildQuad(this.shared),lab:()=>buildLab(this.shared),room:()=>buildRoom(this.shared),hill:()=>buildHill(this.shared),library:()=>buildLibrary(this.shared),party:()=>buildParty(this.shared),commons:()=>buildCommons(this.shared),apartment:()=>buildApartment(this.shared),street:()=>buildStreet(this.shared),depot:()=>buildDepot(this.shared)};interaction:Target|null=null;
  onBurst?:()=>void;private ray=new T.Raycaster();private tray=new T.Group();private trayItems=new Map<string,T.Object3D>();carrying=false;beacon=new T.Group();private beaconAt:{x:number;y:number;z:number}|null=null;private frameCost=0;private frameCount=0;quality=1;
  constructor(public canvas:HTMLCanvasElement){
   this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;

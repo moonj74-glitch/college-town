@@ -10,7 +10,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const results=[],errors=[];let current=null;
 const check=async(name,fn)=>{if(current)await current.evaluate(()=>{const d=document.querySelector('#panel');if(d&&d.open)document.querySelector('#resume')?.click();}).catch(()=>{});try{await fn();results.push({name,result:'PASS'});console.log('PASS',name);}catch(e){results.push({name,result:'FAIL',error:String(e)});console.log('FAIL',name,String(e));}};
 const URL='http://127.0.0.1:5184/?test=1';
-async function boot(context,url=URL,enter=true){const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.waitForSelector('#enter',{timeout:120000});if(enter){await page.click('#enter');await page.waitForTimeout(400);}return page;}
+async function boot(context,url=URL,enter=true){const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{timeout:120000});await page.waitForSelector('#enter',{timeout:120000});if(enter){await page.click('#enter');await page.waitForTimeout(400);}return page;}
 const state=page=>page.evaluate(()=>window.__CT.progress.state);
 async function travel(page,to){await page.evaluate(to=>window.__CT.travel(to),to);await page.waitForFunction(to=>window.__CT.world.area.id===to,to,{timeout:60000});await page.waitForTimeout(500);}
 const resume=async page=>{await page.click('#resume');await page.waitForTimeout(250);};
@@ -53,14 +53,14 @@ await check('The map keeps up: people you have met are named, badges show, and e
   assert.match(await page.textContent('#panel .muted'),new RegExp(title));l=await legend(page);assert.equal(l.length,await mappable(page),id);assert(l.some(x=>x.name===has),`${id}: ${has}`);assert.doesNotMatch(await page.textContent('#panel'),/Pick up|paving/i);await resume(page);}
  await travel(page,'party');await openMap(page);l=await legend(page);assert.equal(l.filter(x=>x.note.startsWith('Closed for the party')).length,3);assert.equal(l.filter(x=>x.kind==='person').length,6);await resume(page);await travel(page,'quad');});
 
-await check('The whole town: eight places, where you are, and who is where (checked against the town itself)',async()=>{
+await check('The whole town: ten places (eight before Level 4), where you are, and who is where (checked against the town itself)',async()=>{
  await openMap(page);await page.click('[data-map="town"]');await page.waitForSelector('svg.town');assert.equal(await page.evaluate(()=>document.activeElement?.dataset.map),'town');
- assert.equal(await page.locator('.map-town li').count(),8);assert.equal(await page.locator('.map-town li.here').count(),1);assert.match(await page.textContent('.map-town li.here'),/The Old Quad\s*YOU ARE HERE/);
- assert.equal(await page.locator('svg.town g.node').count(),8);assert.equal((await page.textContent('svg.town g.node.on')).trim(),'Old Quad');
+ assert.equal(await page.locator('.map-town li').count(),10);assert.equal(await page.locator('.map-town li.here').count(),1);assert.match(await page.textContent('.map-town li.here'),/The Old Quad\s*YOU ARE HERE/);
+ assert.equal(await page.locator('svg.town g.node').count(),10);assert.equal((await page.textContent('svg.town g.node.on')).trim(),'Old Quad');
  const rows=await page.evaluate(()=>[...document.querySelectorAll('.map-town li')].map(li=>li.textContent));assert.match(rows[0],/Keepsakes: 0 of 5 found/);assert.match(rows[0],/To do: Oddities Trail · Campus Ecology ✓/);assert.match(rows.find(r=>r.startsWith('The Hollis Library')),/take the Night Bus to Library Hill/i);
  await page.screenshot({path:out+'/town-whole.png'});await page.click('[data-map="here"]');await page.waitForSelector('svg.plan');await resume(page);
  /* The table of who is where must match the people you can actually talk with in each place. */
- for(const id of ['quad','lab','room','commons','apartment','hill','library','party']){await travel(page,id);
+ for(const id of ['quad','lab','room','commons','apartment','hill','library','party','street','depot']){await travel(page,id);
   const got=await page.evaluate(async id=>{const m=await import('/src/map.ts');const live=window.__CT.world.area.targets.filter(t=>t.id.startsWith('npc:')).map(t=>t.id.slice(4)).sort();return {live,table:[...m.PEOPLE_AT[id]].sort()};},id);assert.deepEqual(got.table,got.live,id);}
  await travel(page,'quad');});
 
@@ -114,8 +114,8 @@ await check('Gus’s table shows the best paper bridge you have built',async()=>
  await set(['tested','brief1','brief2','brief3']);assert.deepEqual(await sheets(),[false,false,false,true]);await page.evaluate(()=>{window.__CT.teleport(-3.6,3.25,0);window.__CT.look(-.62);});await page.waitForTimeout(500);await page.screenshot({path:out+'/town-bridge.png'});
  assert.equal(await standBy(page,'act:bridge'),'act:bridge');await set([]);assert.deepEqual(await sheets(),[true,false,false,false]);await travel(page,'quad');});
 
-await check('The save is untouched by all of this: still schema 6, with the same fields',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);
+await check('The save is untouched by all of this: still schema 7, with the same fields',async()=>{
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);
  assert.equal(await page.evaluate(()=>localStorage.getItem('college-town-firstday')),null,'an existing visit has no first-day record');});
 
 await check('A brand-new visit gets a first-day list: four optional steps, ticked as you do them, then gone for good',async()=>{
@@ -130,7 +130,7 @@ await check('A brand-new visit gets a first-day list: four optional steps, ticke
  await p.click('[data-tab="map"]');await p.waitForSelector('svg.plan');await resume(p);assert.match(await p.textContent('#notice'),/That’s your first day done/);assert.equal(await p.isVisible('#next-step'),false);
  assert.deepEqual(JSON.parse(await p.evaluate(()=>localStorage.getItem('college-town-firstday'))),{on:false,room:true,map:true});
  await p.keyboard.press('KeyJ');await p.waitForSelector('[data-tab="next"]');await p.click('[data-tab="next"]');assert.equal(await p.$('.firstday'),null);await resume(p);
- const s=await state(p);assert.equal(s.schemaVersion,6);assert.equal(Object.keys(s).length,17);
+ const s=await state(p);assert.equal(s.schemaVersion,7);assert.equal(Object.keys(s).length,18);
  await p.evaluate(()=>window.__CT.progress.save());await p.reload();await p.waitForSelector('#enter',{timeout:120000});await p.click('#enter');await p.waitForTimeout(400);assert.equal(await p.isVisible('#next-step'),false,'it does not come back');await c2.close();});
 
 await check('A restored backup is an existing visit: the list ends, and does not start for a backup restored before the first walk',async()=>{
