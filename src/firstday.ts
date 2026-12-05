@@ -3,6 +3,7 @@
 // is never written to the save, so no visit made before this version sees it and nothing depends on it.
 import { wayTo, LEVEL_OF, type AreaId } from './content';
 import type { Save } from './state';
+import type { Topic } from './dialogue';
 
 export const FIRST_DAY_KEY='college-town-firstday';
 // on: the list is showing. room and map: the two steps the save cannot tell us about.
@@ -32,3 +33,17 @@ export function nextLine(fd:FirstDay,s:Save,here:AreaId){if(!fd.on)return '';con
 // What just happened, for the notice: names the steps newly done since `before`.
 export function newlyDone(before:readonly StepId[],fd:FirstDay,s:Save):StepId[]{return steps(fd,s,'quad').filter(x=>x.done&&!before.includes(x.id)).map(x=>x.id);}
 export const DONE_NOTE:Record<StepId,string>={room:'you found your room',hello:'you met a neighbor',keepsake:'you found a keepsake',map:'you opened the map'};
+
+// Move-in day (v0.18): while the first day's room step is still to do, you carry a moving box. It goes
+// down when you reach Room 2B, or away if you skip the list. Like the list, it is kept on this device only.
+export const carryingBox=(fd:FirstDay)=>fd.on&&!fd.room;
+// Added after the room step's notice (whose wording is held), never in place of it.
+export const BOX_DOWN='You set your box down by the bed. Room 2B is home now.';
+export const MOVE_IN_NOTE='Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.';
+// One extra question for the Level 1 neighbors while you carry the box. It changes nothing in the visit.
+const MOVE_IN_LINES:Record<string,string>={
+ rosa:'“Welcome to the neighborhood! Halvard Hall is the building at the far end of the quad, away from the street. 2B’s door is the one on the right. I fixed the hall light up there last week, so you’ll see where you’re going. Lift with your legs.”',
+ theo:'“A new neighbor! Room 2B is in Halvard Hall: far end of the quad from the street, door on the right. Drop that box off and come back for a zine. Every new room needs something on the wall.”',
+ gus:'“Moving in? Then please put that box down anywhere but my bench. Room 2B is just along the quad from here, the other door on this side. Welcome to College Town.”',
+};
+export function moveInTopic(npc:string,fd:FirstDay):Topic|null{const line=MOVE_IN_LINES[npc];return line&&carryingBox(fd)?{id:'movein',ask:'I’m moving in today. Where’s Room 2B?',reply:()=>line}:null;}

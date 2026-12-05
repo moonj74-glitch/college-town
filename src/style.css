@@ -5,7 +5,7 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* v0.2 additions */
 body::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,#3a2a1a2e 100%);z-index:1}
-.hud,#explore-hud,#notice,#prompt,#stick,#action,#look-hint,#crosshair,#save-error{z-index:2}
+.hud,#explore-hud,#prompt,#stick,#action,#look-hint,#crosshair,#save-error{z-index:2}
 #fade{position:fixed;inset:0;background:#1d2a24;opacity:0;pointer-events:none;transition:opacity .26s;z-index:4}#fade.on{opacity:1}
 h2{font:normal 1.6rem/1.15 Georgia,serif;margin:18px 0 8px;letter-spacing:-.02em}
 .topics{display:flex;flex-direction:column;gap:8px;margin:18px 0}.topic{text-align:left;background:#fffaf0;border-color:#c9c3a6}.topic.asked{background:#efe8d6;color:#5b6d60}.topic.asked::after{content:' ✓';color:#7b8f7f}.topic i,.finds i,.done{font-style:normal;font-size:.62rem;letter-spacing:.12em;background:#bd863f;color:#fff8e6;padding:2px 6px;border-radius:4px;vertical-align:2px}.topic.case i{background:#6d4f96}

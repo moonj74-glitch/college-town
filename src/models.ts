@@ -196,5 +196,7 @@ export function orderModel(id:string){const p=new Paint();
   default:p.cyl(.056,.034,'#d9b98a',0,.017,0,{ry:.5},.05,3);for(const [x,z] of [[.012,.008],[-.016,.004],[0,-.02]])p.sphere(.008,'#3f4f8f',x,.036,z);
  }
  return p.mesh();}
+// Move-in day (v0.18): the moving box you carry on your first day, cardboard with a strip of tape and a label.
+export function movingBoxModel(){const p=new Paint();p.box(.4,.26,.3,'#c89b66',0,0,0);p.box(.4,.004,.06,'#e6d6aa',0,.132,0);p.box(.13,.07,.004,'#f3ead3',.08,.02,.152);p.box(.08,.012,.002,'#5a4a3a',.08,.03,.155);p.box(.06,.012,.002,'#5a4a3a',.07,.005,.155);return p.mesh();}
 export function trayModel(){const p=new Paint();p.box(.46,.014,.27,'#b07f57',0,0,0);for(const z of [-.135,.135])p.box(.46,.022,.012,'#8a5f40',0,.012,z);for(const x of [-.23,.23])p.box(.012,.022,.27,'#8a5f40',x,.012,0);p.box(.3,.004,.16,'#f3ead3',0,.009,0,{ry:.04});return p.mesh();}
 export function mallard(){const g=new T.Group(),b=new Builder(g);b.sphere(.22,'#8a7f72',0,.2,0,{scale:[1.1,.8,1.5]});b.sphere(.19,'#d9d2c4',0,.17,.02,{scale:[1,.6,1.3]});b.sphere(.13,'#2f6e4a',0,.42,.24);b.add(new T.TorusGeometry(.085,.012,6,14),mat('#f3ead3',{outline:false}),0,.33,.22,{rx:Math.PI/2});b.box(.1,.04,.14,'#d9b23a',0,.4,.38);for(const a of [-1,1])b.sphere(.018,mat('#1f2a26',{outline:false}),a*.07,.46,.31,{cast:false});b.add(new T.TorusGeometry(.04,.013,6,12,Math.PI*1.5),mat('#2f3d36'),0,.32,-.3,{ry:Math.PI/2});b.box(.05,.03,.08,'#d9b23a',.06,.02,0);b.box(.05,.03,.08,'#d9b23a',-.06,.02,0);b.flush();return g;}

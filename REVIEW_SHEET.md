@@ -152,3 +152,15 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] Mean and median: the median is the middle value once lined up, and a few large values pull the mean up. (v0.17)
 - [ ] Robins find worms near the surface after rain; the Moon is often up in daylight; ornamental cherries bloom for about two weeks. (v0.17)
 - [ ] Primary and secondary sources (already in Level 2): the log as the primary record, the printed timetable gone stale. (v0.17)
+
+## 11. New in v0.18: move-in day (added; nothing above was changed)
+
+- [ ] The moving box you carry on a brand-new visit's first day, until you reach Room 2B (cardboard, a strip of tape, a small label). It goes away if you hide the first-day list. (v0.18)
+- [ ] The arrival notice: “Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.” (v0.18)
+- [ ] The line added after the existing room notice (whose wording is unchanged): “You set your box down by the bed. Room 2B is home now.” (v0.18)
+- [ ] The question “I’m moving in today. Where’s Room 2B?” and the three answers:
+  - Rosa: “Welcome to the neighborhood! Halvard Hall is the building at the far end of the quad, away from the street. 2B’s door is the one on the right. I fixed the hall light up there last week, so you’ll see where you’re going. Lift with your legs.” (v0.18)
+  - Theo: “A new neighbor! Room 2B is in Halvard Hall: far end of the quad from the street, door on the right. Drop that box off and come back for a zine. Every new room needs something on the wall.” (v0.18)
+  - Gus: “Moving in? Then please put that box down anywhere but my bench. Room 2B is just along the quad from here, the other door on this side. Welcome to College Town.” (v0.18)
+- [ ] A new guide card, added beside the existing ones: “And one spring morning: After the centennial, the bus also runs to Maple Street on a spring morning after rain: Level 4, with the Night Bus depot and one more optional mystery.” (v0.18)
+- [ ] **For Jason to decide:** the existing guide card is still headed “Three levels” and names only Levels 1–3. Its wording is held, so it was not changed; say if it may become “Four levels”. (v0.18)
