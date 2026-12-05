@@ -1,0 +1,12 @@
+PASS The guide adds a card for Level 4 and leaves the held "Three levels" card as it was
+PASS Move-in day: you arrive carrying a box, low in view, that never blocks what you aim at
+PASS Rosa, Theo and Gus can point the way while you carry it, and asking changes nothing in the visit
+PASS Reaching Room 2B sets the box down; the held first-day notice is kept and the box line follows it
+PASS Nothing new is saved: schema 7 with the same fields, and the device keeps only the first-day record
+PASS Skipping the first-day list puts the box away at once, and a reload does not bring it back
+PASS A reload in the middle of move-in day keeps the box in your hands
+PASS Restoring a chosen backup in the middle of move-in day puts the box away; a refused one leaves it in your hands
+PASS An existing visit never carries a box and no neighbor asks about moving in
+PASS Phone (touch emulation): the box fits in view above the controls, and the move-in question fits 390 px
+PASS No page errors
+11/11 PASS

@@ -55,7 +55,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
   - who answers and who doesn't;
   - the held notice wording kept;
   - the box's size.
-- **Browser:** `tests/movein.mjs` (new, port 5200): 11/11 PASS, no page errors, on the code before the box was made smaller (the rerun on the final code is recorded below once done). It covers:
+- **Browser:** `tests/movein.mjs` (new, port 5200): 11/11 PASS, no page errors, on the final code (and 11/11 before the box was made smaller; one rerun was needed when Chrome could not start on the loaded PC). It covers:
   - the guide card;
   - the arrival notice and the box low in view, not blocking aim;
   - all three neighbors' answers, with the visit unchanged;
@@ -70,6 +70,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - **Screenshots checked by eye:**
   - The first box was a large flat slab seen from above. It is now smaller and tilted less, so its front and label show.
   - On the phone the notice overlapped the place card (fixed above).
+  - Still visible on the phone: the place card's edges peek out around a short notice, and the box sits partly over the “drag to look” hint at the bottom right. Neither hides anything you can use.
 - **NOT DONE:** the other browser suites on v0.18 (the change touches the first-day list, the talk panel's topic list, the box in view and one CSS layer; `town.mjs` covers the first-day list and was not rerun), the performance route, builds and packages (no staging, by instruction).
 - **NOT TESTED:** a real phone, Safari, the installed Firefox, a screen reader, a human playtest.
 

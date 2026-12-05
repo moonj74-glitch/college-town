@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "The guide adds a card for Level 4 and leaves the held \"Three levels\" card as it was",
+      "result": "PASS"
+    },
+    {
+      "name": "Move-in day: you arrive carrying a box, low in view, that never blocks what you aim at",
+      "result": "PASS"
+    },
+    {
+      "name": "Rosa, Theo and Gus can point the way while you carry it, and asking changes nothing in the visit",
+      "result": "PASS"
+    },
+    {
+      "name": "Reaching Room 2B sets the box down; the held first-day notice is kept and the box line follows it",
+      "result": "PASS"
+    },
+    {
+      "name": "Nothing new is saved: schema 7 with the same fields, and the device keeps only the first-day record",
+      "result": "PASS"
+    },
+    {
+      "name": "Skipping the first-day list puts the box away at once, and a reload does not bring it back",
+      "result": "PASS"
+    },
+    {
+      "name": "A reload in the middle of move-in day keeps the box in your hands",
+      "result": "PASS"
+    },
+    {
+      "name": "Restoring a chosen backup in the middle of move-in day puts the box away; a refused one leaves it in your hands",
+      "result": "PASS"
+    },
+    {
+      "name": "An existing visit never carries a box and no neighbor asks about moving in",
+      "result": "PASS"
+    },
+    {
+      "name": "Phone (touch emulation): the box fits in view above the controls, and the move-in question fits 390 px",
+      "result": "PASS"
+    },
+    {
+      "name": "No page errors",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}
