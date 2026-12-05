@@ -1,0 +1,49 @@
+{
+ "results": [
+  {
+   "name": "The Night Bus goes to Maple Street, Level 4, with its caption, and the depot is through its door",
+   "result": "PASS"
+  },
+  {
+   "name": "All six Level 4 finds can be picked up from where you can stand, with the level celebrated",
+   "result": "PASS"
+  },
+  {
+   "name": "Everyone on Maple Street and in the depot can be talked to, each with several topics",
+   "result": "PASS"
+  },
+  {
+   "name": "The Late Bus, start to finish: the timetable, Lou’s log and its questions, Noor, Rosa, the detour, the date, wording with Sam and Lou posting it",
+   "result": "PASS"
+  },
+  {
+   "name": "Afterwards the notice is posted at the stop, and a framed copy hangs in Room 2B",
+   "result": "PASS"
+  },
+  {
+   "name": "The journal has the Late Bus tab with its clues, and Where next shows Level 4",
+   "result": "PASS"
+  },
+  {
+   "name": "The map: Maple Street has a plan with its people, and the whole-town view shows Level 4 and the depot",
+   "result": "PASS"
+  },
+  {
+   "name": "The save is schema 7 and survives a reload and a backup round trip",
+   "result": "PASS"
+  },
+  {
+   "name": "The reveal path: a hint, then the answer, and Sam can word the notice straight away",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone (touch emulation): Maple Street and the case panels fit 390 px with usable buttons",
+   "result": "PASS"
+  },
+  {
+   "name": "No uncaught page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

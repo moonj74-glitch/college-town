@@ -1,6 +1,6 @@
-# College Town v0.17 — Level 4, Maple Street
+# College Town v0.18 — move-in day
 
-This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. v0.15 moves Campus Ecology's sampling onto the quad's two lawn beds, where you throw a quadrat frame and it stays where it landed. v0.16 adds Study Hall, Sam's optional practice questions in the Hollis Library, the first slice of the roadmap build-out (`ROADMAP.md`). v0.17 adds Level 4, Maple Street: a spring-morning epilogue after the centennial with the Night Bus depot, two new people and the optional mystery "The Late Bus", built from `LEVEL4_PROPOSAL.md` option A at Jason's go-ahead. The project is independent of Riff City and all other games.
+This file is the current project status source of truth. v0.1 was implemented in ChatGPT/Codex from Jason's explicit College Town planning v9 build brief. v0.2 built Level 1, v0.3 Level 2 and v0.5 the finale, Level 3, on top of it in Claude Code. v0.6 polished those three levels. v0.7 added Campus Life: ten activities around the campus, inside the same game. v0.8 makes it a complete app: it plays from one file with no server, installs to a home screen, works offline once hosted, teaches new players, and celebrates finishing everything. v0.9 gives the characters rounder cartoon faces and bodies and makes touch and mouse play easier. v0.10 puts every keepsake on display in Room 2B and adds three hands-on activities. v0.11 makes the town feel alive: moving neighbors, musical voices, music, and passers-by. v0.12 adds a campus map, a first-day list for new players, students indoors, the tray in your hands and the bridge on Gus’s table, plus a review sheet. v0.13 fixes what the independent review of v0.12 found and adds "Show me the way", a gold marker that leads you to an activity you choose; ChatGPT proposed it and Vibe Code reviewed it. v0.14 brings more of the doing into the 3D world: Gus's bridge bends on the table, Theo notices what you display, you hand Dev's orders over in person, and a new keepsake is held up in view; everything clears an iPhone's home bar. v0.15 moves Campus Ecology's sampling onto the quad's two lawn beds, where you throw a quadrat frame and it stays where it landed. v0.16 adds Study Hall, Sam's optional practice questions in the Hollis Library, the first slice of the roadmap build-out (`ROADMAP.md`). v0.17 adds Level 4, Maple Street: a spring-morning epilogue after the centennial with the Night Bus depot, two new people and the optional mystery "The Late Bus", built from `LEVEL4_PROPOSAL.md` option A at Jason's go-ahead. v0.18 adds move-in day: a brand-new visit arrives carrying a box to Room 2B. The project is independent of Riff City and all other games.
 
 ## Provenance
 
@@ -13,6 +13,73 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - Everything after the baseline commit is a separate, later change.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
+
+## Built — v0.18 move-in day (Claude Code, 2026-11-26 to 2026-12-05)
+
+**Request and scope.** Jason, 2026-11-26: finish what was left of Level 4 (the full run, performance, packaging), then “move on to the next planned level or step … picking sensible defaults where there's a choice … Commit locally as you go.” The next planned step was the short, skippable move-in day (v0.11 proposal, step 4). Then, on 2026-12-04, he asked to “preserve your current … move-in/Rosa work … finish the actual arrival-notice/move-in fix”. In the same message he said:
+- further levels, storyline choices, voices and sensitive topics stay held;
+- use focused synthetic checks only;
+- no OneDrive, staging, publishing, email, new timers or real saves.
+- Built in a side worktree (`.wt18`, branch `claude/ct-0.18-movein`), so the v0.17 run in the main folder kept its own dev server. **The save format is unchanged (schema 7).**
+
+**What changed.**
+- **The box.** On a brand-new visit's first day you carry a cardboard moving box, low in view, until the first-day list's room step is done.
+  - Reaching Room 2B sets it down. The held notice “First day: you found your room. 1 of 4 done.” is kept, and “You set your box down by the bed. Room 2B is home now.” follows it.
+  - Hiding the first-day list, or restoring a backup, puts it away at once. A refused backup leaves it in your hands.
+  - It can't be picked or block what you aim at. It hides behind Dev's tray if you somehow hold both.
+  - It is kept on the device with the first-day list and never in the save. A reload keeps it, and an existing visit never sees it.
+- **Arrival:** pressing “Let's go” on the first guide shows “Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.”
+  - Found and fixed: the first version showed this when the guide opened, so it could run out before you pressed Let's go.
+- **Asking the way:** while you carry the box, Rosa, Theo and Gus answer “I'm moving in today. Where's Room 2B?” (first in their list). It changes nothing in the visit.
+- **Guide:** a new card, “And one spring morning”, names Level 4. The existing “Three levels” card is held wording and was not changed; Jason may allow “Four levels”.
+- **Phones:** notices now sit on their own layer above the place card. They overlapped before, for every notice, not only the new one.
+- **Version:** 0.18.0; the offline cache is renamed.
+
+**Defaults taken (Jason may change any of them):**
+- The box is device-only, like the first-day list, so the save format stays the same.
+- “Find your room.” and its notice are held wording, so the box adds a line rather than renaming the step.
+- Only the three Level 1 neighbors answer the move-in question. Students and the Commons don't speak.
+- The box is not left in Room 2B as a decoration.
+
+**Details invented in v0.18 (Jason should review; on `REVIEW_SHEET.md` §11):** the box, the two notices, the question and the three answers, and the Level 4 guide card.
+
+**Checked as Jason's 2026-12-04 list asked:**
+- **Activities and Study Hall:** every activity in `ROADMAP.md` §2–3 is built, and each has its own browser suite. Study Hall already has its practice, feedback and retry steps (each answer explained, where it is taught, a miss coming back once as “SECOND TRY”, a closing tally). No missing player activity or quiz step was found, so none was added.
+- **Restore choice and the two-tab handoff:**
+  - Present since v0.6 (restore preview and confirm; Web Locks takeover) and covered by `browser.mjs`, `hands.mjs` and `town.mjs`.
+  - “47334” was not found anywhere on this computer. The move-in suite now also restores a backup in the middle of the first day.
+
+**Verification (v0.18, Windows 11 on this computer, Node 26.13.1, Playwright's headless Chromium with SwiftShader; `verification/v0.18/`; the PC was at 93–100% CPU from other sessions):**
+- **Type check:** PASS. **Unit tests:** 136/136 PASS (11 files). The new `tests/movein.test.ts` (4) covers:
+  - when you carry the box;
+  - who answers and who doesn't;
+  - the held notice wording kept;
+  - the box's size.
+- **Browser:** `tests/movein.mjs` (new, port 5200): 11/11 PASS, no page errors, on the code before the box was made smaller (the rerun on the final code is recorded below once done). It covers:
+  - the guide card;
+  - the arrival notice and the box low in view, not blocking aim;
+  - all three neighbors' answers, with the visit unchanged;
+  - the box set down in Room 2B with the held notice kept;
+  - nothing new saved, and a reload;
+  - hiding the list;
+  - a reload mid-day;
+  - a refused and then a confirmed restore mid-day;
+  - an existing visit;
+  - phone touch emulation.
+  - Earlier runs crashed the headless browser (“Target crashed”) under load. The suite now closes its first visit when done with it.
+- **Screenshots checked by eye:**
+  - The first box was a large flat slab seen from above. It is now smaller and tilted less, so its front and label show.
+  - On the phone the notice overlapped the place card (fixed above).
+- **NOT DONE:** the other browser suites on v0.18 (the change touches the first-day list, the talk panel's topic list, the box in view and one CSS layer; `town.mjs` covers the first-day list and was not rerun), the performance route, builds and packages (no staging, by instruction).
+- **NOT TESTED:** a real phone, Safari, the installed Firefox, a screen reader, a human playtest.
+
+## v0.17 full run, partial (Claude Code, 2026-11-26)
+
+Run on `845e6e3` in the main folder (`verification/v0.17/full/run-all.txt`):
+- Type check PASS; unit tests 132/132; `build:single` PASS (`dist/assets/index-BGfkl0mY.js` 1,062.43 kB, gzip 322.16 kB; `dist-single/College-Town.html` 1,064.7 kB).
+- level4 11/11, study 7/7, keepsake 9/9, no page errors.
+- The session ended at 12:00 during campus: 11 checks had passed, and the rest failed only because the browser was closed. Campus passed 20/20 in v0.17's targeted run.
+- Not resumed: on 2026-12-04 Jason asked for focused checks only. The performance route, the desktop browsers and packages were not run.
 
 ## Built — v0.17 Level 4, Maple Street (Claude Code, 2026-11-24 to 2026-11-25)
 
@@ -978,6 +1045,8 @@ No repository was attached. No repository was created; no branch, commit hash, p
 **Update 2026-11-23 (Claude Code):** `ROADMAP.md` and v0.16 are committed locally on `stage1-prototype`, not pushed. Still no deployment.
 
 **Update 2026-11-25 (Claude Code):** the v0.16 heavy-slot results and v0.17 (Level 4) are committed locally on `stage1-prototype`, not pushed. Still no deployment.
+
+**Update 2026-12-05 (Claude Code):** v0.18 (move-in day) and the partial v0.17 full run are committed locally on `stage1-prototype`, not pushed. Still no deployment.
 
 ## Verification — v0.3 Levels 1 and 2, executed by Claude Code (2026-11-01)
 

@@ -2,7 +2,14 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.17 "Level 4, Maple Street"
+## Latest milestone: v0.18 "move-in day"
+
+- **Source:** from v0.17 (`845e6e3`). **Local only, not pushed.** The save format is unchanged (schema 7).
+- **Added:** a brand-new visit carries a moving box to Room 2B on its first day. Rosa, Theo and Gus point the way, and the box goes down there (or away if the first-day list is hidden or a backup restored). The arrival notice shows on Let's go. A Level 4 guide card is added. Notices sit above the place card on phones.
+- **Checks:** unit 136/136; movein 11/11 PASS, no page errors, on the code before the box was made smaller (the rerun on the final code is recorded below once done). Other suites not rerun on v0.18. The v0.17 full run stopped partway (level4, study and keepsake passed; campus was interrupted).
+- **New wording for review:** `REVIEW_SHEET.md` §11, including whether the guide's held “Three levels” card may become “Four levels”.
+
+## Previous milestone: v0.17 "Level 4, Maple Street"
 
 - **Source:** started from v0.16 (`df8c893`) at Jason's “Go with option A, build Level 4”. **Local only, not pushed.** Save schema 7 (new `case4`; a version 6 save upgrades, tested).
 - **Added:** the Night Bus's fourth stop, Maple Street on a spring morning after rain, the Night Bus depot, Lou (driver) and Noor (apprentice mechanic), six finds (two rare), and the optional mystery “The Late Bus” (a two-week log as a dot plot, mean vs median, the Thursday market detour, a stale timetable, and a clear notice worded with Sam). The posted notice appears at the stop, in the depot and framed in Room 2B.

@@ -1,0 +1,43 @@
+PASS New places are reached on foot: the Commons gate, the crosswalk, the chess table, the field kit, the library box
+PASS Real-World Apartment: three months planned and lived, rent paid, badge earned
+PASS Bursar’s Aid Lab: every line sorted, schools compared with true reasons, a payment under the goal
+PASS Common Kitchen: shop on budget, safe prep order (a mistake is caught), cook to 165°F, store leftovers
+PASS Wellness Center: a full week with sleep, support and the midterm
+PASS Counselor’s Files: interview three students, recommend fitting pathways and first steps
+PASS Courtyard Pop-Ups: a valid layout, volunteers, three twists, and a stand appears on the quad
+PASS Campus Ecology: equal sampling, a fair comparison, a controlled experiment, a supported conclusion, and a pollinator strip
+PASS Oddities Trail: clues from the board, the counter, Theo and Rosa; a wrong hypothesis is ruled out; the players are named
+PASS Campus Time Machine: every object placed in its decade, history labeled apart from fiction, anachronisms spotted
+FAIL Your Corner: earned decorations placed, three keepsakes displayed, wall painted, room tour scores 100 and shows in 3D Error: page.click: Target page, context or browser has been closed
+Browser logs:
+
+<launching> C:\Users\jason\AppData\Local\ms-playwright\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,AvoidCorsURLLoaderRestartOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --enable-unsafe-swiftshader --user-data-dir=C:\Users\jason\AppData\Local\Temp\playwright_chromiumdev_profile-rXyqar --remote-debugging-pipe --no-startup-window
+<launched> pid=34520
+[pid=34520][err] [1126/113908.064:INFO:CONSOLE:733] "[vite] connecting...", source: http://127.0.0.1:5175/@vite/client (733)
+[pid=34520][err] [1126/113908.492:INFO:CONSOLE:827] "[vite] connected.", source: http://127.0.0.1:5175/@vite/client (827)
+[pid=34520][err] [1126/113910.425:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=34520][err] [1126/113910.476:INFO:CONSOLE:0] "[.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5175/?test=1 (0)
+[pid=34520][err] [1126/113911.218:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=34520][err] [1126/113913.304:INFO:CONSOLE:0] "[.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5175/?test=1 (0)
+[pid=34520][err] [1126/113913.326:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=34520][err] [1126/113913.570:INFO:CONSOLE:0] "[.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5175/?test=1 (0)
+[pid=34520][err] [1126/113913.593:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[pid=34520][err] [1126/113913.794:INFO:CONSOLE:0] "[.WebGL-0xbfc00420200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:5175/?test=1 (0)
+Call log:
+[2m  - waiting for locator('[data-decor="fern"]')[22m
+[2m    - locator resolved to <button class="topic" data-decor="fern" aria-pressed="false">…</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+
+FAIL Journal and Where next show all ten badges; existing saves and rooms are untouched Error: page.evaluate: Target page, context or browser has been closed
+FAIL Progress survives a reload and a backup round trip Error: page.evaluate: Target page, context or browser has been closed
+FAIL A version 4 (v0.6) save loads with empty Campus Life progress and its room intact Error: browser.newContext: Target page, context or browser has been closed
+FAIL An unfinished round can be left and resumed; collected clues persist after a reload Error: browser.newContext: Target page, context or browser has been closed
+FAIL Phone: activities fit a 390-pixel screen with no sideways scrolling, and controls are tappable Error: browser.newContext: Target page, context or browser has been closed
+FAIL Keyboard: an activity opens with focus on a button, and Escape returns to the menu Error: page.waitForTimeout: Target page, context or browser has been closed
+FAIL v0.8: everything done shows a notice and a certificate in Room 2B that can be read Error: page.isVisible: Target page, context or browser has been closed
+FAIL v0.8: the guide opens by itself on a brand-new visit only, and from the menu any time Error: browser.newContext: Target page, context or browser has been closed
+PASS No uncaught page errors

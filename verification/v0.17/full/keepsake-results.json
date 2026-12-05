@@ -1,0 +1,41 @@
+{
+ "results": [
+  {
+   "name": "Picking up a find holds it up in view with its name and where it came from; you can still walk",
+   "result": "PASS"
+  },
+  {
+   "name": "It goes away by itself, and “Got it” puts it away at once",
+   "result": "PASS"
+  },
+  {
+   "name": "Several at once come one after another, none lost",
+   "result": "PASS"
+  },
+  {
+   "name": "“Show me my display” leads to it in Room 2B",
+   "result": "PASS"
+  },
+  {
+   "name": "A keepsake given inside an activity waits until you are back in the town",
+   "result": "PASS"
+  },
+  {
+   "name": "Reloading or restoring a backup never replays it; the save is unchanged",
+   "result": "PASS"
+  },
+  {
+   "name": "Reduced motion: it holds still",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone touch emulation: the card fits, clears the stick and buttons, and its buttons are easy to tap",
+   "result": "PASS"
+  },
+  {
+   "name": "No page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,33 @@
+{
+ "results": [
+  {
+   "name": "The Writing Center’s round table is Study Hall: it opens Sam’s practice questions, and Sam mentions it",
+   "result": "PASS"
+  },
+  {
+   "name": "A round of five: a miss shows the answer and where it is taught, comes back at the end, and the tally counts both tries",
+   "result": "PASS"
+  },
+  {
+   "name": "Show me the way from a missed answer leads to where it is taught",
+   "result": "PASS"
+  },
+  {
+   "name": "Nothing is saved: schema 7 with the same fields and progress, and nothing new stored on the device",
+   "result": "PASS"
+  },
+  {
+   "name": "The library map pins Study Hall",
+   "result": "PASS"
+  },
+  {
+   "name": "Phone touch emulation: the action button opens Study Hall, and a question fits the screen",
+   "result": "PASS"
+  },
+  {
+   "name": "No page errors",
+   "result": "PASS"
+  }
+ ],
+ "errors": []
+}

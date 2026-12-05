@@ -1,0 +1,13 @@
+College Town v0.17 full run, 2026-11-26 11:25, commit 845e6e3
+node v26.13.1
+tsc exit 0
+unit exit 0 :       Tests  132 passed (132)
+build:single exit 0
+--- level4 11:26
+level4 exit 0 : 11 pass, 0 fail
+--- study 11:34
+study exit 0 : 7 pass, 0 fail
+--- keepsake 11:37
+keepsake exit 0 : 9 pass, 0 fail
+--- campus 11:39
+--- stopped: the session ended at 12:00 while campus was running (11 checks had passed; the rest failed only because the browser was closed). Not resumed: on 2026-12-04 Jason asked for focused synthetic checks only.
