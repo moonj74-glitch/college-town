@@ -7,7 +7,7 @@ Project: College Town only. Repository `moonj74-glitch/college-town`, branch `st
 - **Source:** from v0.17 (`845e6e3`). **Local only, not pushed.** The save format is unchanged (schema 7).
 - **Added:** a brand-new visit carries a moving box to Room 2B on its first day. Rosa, Theo and Gus point the way, and the box goes down there (or away if the first-day list is hidden or a backup restored). The arrival notice shows on Let's go. A Level 4 guide card is added. Notices sit above the place card on phones.
 - **Checks:** unit 136/136; movein 11/11 PASS, no page errors, on the final code (and 11/11 before the box was made smaller; one rerun was needed when Chrome could not start on the loaded PC). Other suites not rerun on v0.18. The v0.17 full run stopped partway (level4, study and keepsake passed; campus was interrupted).
-- **New wording for review:** `REVIEW_SHEET.md` §11, including whether the guide's held “Three levels” card may become “Four levels”.
+- **New wording for review:** `REVIEW_SHEET.md` §11, including the guide's “Three levels” card, which became “Four levels” at Jason's yes on 2026-12-09.
 
 ## Previous milestone: v0.17 "Level 4, Maple Street"
 

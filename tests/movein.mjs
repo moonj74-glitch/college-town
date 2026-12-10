@@ -31,8 +31,8 @@ const topics=page=>page.$$eval('[data-topic]',b=>b.map(x=>x.dataset.topic));
 const ctx=await browser.newContext({viewport:{width:1280,height:800}});const page=await newVisit(ctx);
 let saved,backup;
 
-await check('The guide adds a card for Level 4 and leaves the held "Three levels" card as it was',async()=>{
- const t=await page.textContent('.guide');assert.match(t,/Three levels\s*The Old Quad on an autumn afternoon, Library Hill at dusk, and Centennial Night\./);assert.match(t,/And one spring morning/);assert.match(t,/Maple Street/);
+await check('The guide names four levels and has a card for Level 4',async()=>{
+ const t=await page.textContent('.guide');assert.match(t,/Four levels\s*The Old Quad on an autumn afternoon, Library Hill at dusk, Centennial Night, and Maple Street on a spring morning\./);assert.doesNotMatch(t,/Three levels/);assert.match(t,/And one spring morning/);assert.match(t,/Maple Street/);
  saved=await state(page);await page.click('#start-play');await page.waitForTimeout(500);});
 
 await check('Move-in day: you arrive carrying a box, low in view, that never blocks what you aim at',async()=>{

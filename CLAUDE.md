@@ -31,7 +31,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - **Arrival:** pressing “Let's go” on the first guide shows “Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.”
   - Found and fixed: the first version showed this when the guide opened, so it could run out before you pressed Let's go.
 - **Asking the way:** while you carry the box, Rosa, Theo and Gus answer “I'm moving in today. Where's Room 2B?” (first in their list). It changes nothing in the visit.
-- **Guide:** a new card, “And one spring morning”, names Level 4. The existing “Three levels” card is held wording and was not changed; Jason may allow “Four levels”.
+- **Guide:** a new card, “And one spring morning”, names Level 4. The “Three levels” card is held wording, so it was first left alone; on 2026-12-09 Jason said yes to “Four levels”, and its heading and first sentence now name Maple Street too, and the title screen's small print says “Four levels” as well. Type check and `tests/movein.mjs` 11/11 passed after the change (`verification/v0.18/movein-four-levels-log.txt`).
 - **Phones:** notices now sit on their own layer above the place card. They overlapped before, for every notice, not only the new one.
 - **Version:** 0.18.0; the offline cache is renamed.
 
