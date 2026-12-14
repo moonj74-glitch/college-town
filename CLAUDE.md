@@ -14,6 +14,25 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
+## v0.18.3 third review pass (Claude Code, 2026-12-14; branch `claude/grev-fixes-v1`, not merged, not deployed)
+
+**Request and scope.** The same request as v0.18.1. This pass builds the safe, non-held ideas from a third, outside review (Vibe's `GREV CT REV Vibe - College Town`, which read the deployed v0.17 bundle) that v0.18.1 and v0.18.2 had not already done. Holds unchanged: the title, guide, manifest and certificate wording are left alone; no meta description (manifest/description wording is held); no deploy, hosting or header change; no new dependencies. **The save format is unchanged (schema 7).**
+
+**What changed.**
+- **Blank page on a failed load.** `index.html` shows “Opening…” inside `#app` until the game replaces it. If the script can't load or throws while starting, it says “The town could not open. Reload the page to try again.” with Reload; a `<noscript>` line covers JavaScript turned off, and a `nomodule` line covers browsers too old for modules. Inline styles only, so it works before the stylesheet and in the single-file build.
+- **Picture quality comes back.** The adaptive resolution still steps down when frames run long. It now also steps back up one notch after about ten seconds of frames well inside the budget, up to full. A step up that is followed by a step down within three windows becomes the ceiling, so it can't see-saw. Simple shadows stay once chosen.
+- **Space** now interacts too, on release (so it can't go on to press a button in the panel that opens). E is unchanged.
+- **`?test`** skips the first-visit guide and the backup card only on the development server, like the test hooks. A hosted copy ignores it.
+- **Readability.** The room planner's “empty” and the pop-up layout's “walkway” labels are darker (`#66573f`, at least 4.68:1 on every cell colour; was 2.5–2.83:1). The touch stick's MOVE label and the lab's REFERENCE BLANK label are in rem (same size at 100%), so Text size reaches them.
+- **Offline cache.** The service worker caches each start-up file on its own, so one failed download no longer leaves them all out.
+- **Version:** package 0.18.3; the offline cache is renamed `college-town-v0.18.3`. The on-screen label stays “v0.18”.
+
+**Left for Jason (not changed):** the “Three levels”/“Eighteen keepsakes” title and guide wording, the manifest description, the certificate count, a meta description, a Content-Security-Policy, prebuilding areas at idle (phone memory; needs profiling), and the new-feature ideas (Go there fast travel, read-aloud, a printable field-notes summary, forced-colors support).
+
+**New wording** is on `REVIEW_SHEET.md` §14 for Jason.
+
+**Verification.** Offline only (no `node_modules`; nothing installed): type-stripped syntax checks of the changed TypeScript files, `node --check` on `public/sw.js` and on both inline scripts in `index.html`, 24 focused Node checks of the changed code (quality steps, Space on release, the load-failure page on a stand-in DOM, contrast, rem, the service worker), and the existing unit tests that need neither `three` nor `fake-indexeddb` through a minimal stand-in for Vitest (89 of 90, the same as before; the one failure needs `fake-indexeddb`). Not run: `npm test`, `tsc`, the build and every browser suite. Not tested on any phone, Safari or screen reader.
+
 ## v0.18.2 second review pass (Claude Code, 2026-12-14; branch `claude/grev-fixes-v1`, not merged, not deployed)
 
 **Request and scope.** The same request as v0.18.1. This pass builds the safe, non-held ideas from a second, outside review (Z.ai's `GREV CT REV Zai - College Town`) that v0.18.1 had not already done. Holds unchanged: no held wording reworded, the certificate and its count left alone, no manifest or deploy change, no new dependencies. **The save format is unchanged (schema 7).**

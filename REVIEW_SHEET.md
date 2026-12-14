@@ -184,3 +184,11 @@ On-screen wording added from the Z.ai review (branch `claude/grev-fixes-v1`). No
 - [ ] The keepsake card's second button reads “Next ▸” when more new keepsakes are waiting (screen readers hear “Next keepsake”); the last one still says “Got it”. (v0.18.2)
 - [ ] The notice after a saved spot turned out to be blocked now names the place: “Your arrival point was adjusted to a clear spot on the Old Quad.” (and “in the Make Lab”, “in Room 2B” and so on, using the Finds tab's existing phrases). Before, it ended at “a clear spot.” (v0.18.2)
 - [ ] While you hold a Beanery order out, the tray chip shows that order's existing card under “Holding: …” (no new words; the card text is already in §4). (v0.18.2)
+
+
+## 14. New in v0.18.3: third review pass (added; nothing above was changed)
+
+On-screen wording added from the Vibe review (branch `claude/grev-fixes-v1`). None of it rewords held text.
+
+- [ ] Before the game has started, the page shows “Opening…” on the town's green. If the game's script can't load or start, that becomes “The town could not open. Reload the page to try again.” with a Reload button. With JavaScript turned off: “College Town needs JavaScript turned on.” Once the game starts, none of this is seen. (v0.18.3)
+- [ ] Space now also interacts (on release), alongside E. The guide and the key hints still name only E; they are held wording, so whether to mention Space is Jason's call. (v0.18.3)
