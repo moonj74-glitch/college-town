@@ -10,6 +10,9 @@ export class Sound {
  start(){if(this.ctx){if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});return;}
   const C=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!C)return;
   try{this.ctx=new C();}catch{return;}
+  // iPhone/iPad (Safari 17+): Web Audio follows the ringer's silent switch unless the page asks for media playback,
+  // so players could think the game has no sound. Only when the game's volume is up; ignored where unsupported.
+  try{const session=(navigator as unknown as {audioSession?:{type:string}}).audioSession;if(session&&this.volume>0)session.type='playback';}catch{}
   // A gentle limiter last in line, so music, a voice and footsteps together can never clip.
   const limit=this.ctx.createDynamicsCompressor();limit.threshold.value=-8;limit.knee.value=6;limit.ratio.value=12;limit.attack.value=.003;limit.release.value=.2;limit.connect(this.ctx.destination);
   this.master=this.ctx.createGain();this.master.gain.value=this.volume*this.volume;this.master.connect(limit);

@@ -75,16 +75,18 @@ export function playNote(ctx:BaseAudioContext,out:AudioNode,n:{midi:number;inst:
 // Keeps the current place's tune playing: schedules notes about a third of a second ahead, loops,
 // and cross-fades when you go somewhere else.
 export class Music {
- private ctx?:BaseAudioContext;private out?:AudioNode;private noise?:AudioBuffer;private bus?:GainNode;private notes:Note[]=[];private beat=1;private loop=1;private start=0;private idx=0;
+ private ctx?:BaseAudioContext;private out?:AudioNode;private noise?:AudioBuffer;private bus?:GainNode;private echo:AudioNode[]=[];private notes:Note[]=[];private beat=1;private loop=1;private start=0;private idx=0;
  tune:Tune|''='';scheduled=0;
  attach(ctx:BaseAudioContext,out:AudioNode,noise?:AudioBuffer){this.ctx=ctx;this.out=out;this.noise=noise;}
  setTune(tune:Tune){if(!this.ctx||!this.out||tune===this.tune)return;const ctx=this.ctx,now=ctx.currentTime;
-  if(this.bus){const old=this.bus;old.gain.cancelScheduledValues(now);old.gain.setValueAtTime(old.gain.value,now);old.gain.linearRampToValueAtTime(0,now+.6);setTimeout(()=>old.disconnect(),2500);}
+  if(this.bus){const old=this.bus;old.gain.cancelScheduledValues(now);old.gain.setValueAtTime(old.gain.value,now);old.gain.linearRampToValueAtTime(0,now+.6);const chain=this.echo;setTimeout(()=>{old.disconnect();for(const n of chain)n.disconnect();},2500);}
   const a=arrange(tune);this.tune=tune;this.notes=a.notes;this.beat=60/a.bpm;this.loop=a.beats*this.beat;this.idx=0;this.start=now+.75;
   this.bus=ctx.createGain();this.bus.gain.setValueAtTime(0,now);this.bus.gain.linearRampToValueAtTime(1,now+2);
   // A touch of echo for room.
   const d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();d.delayTime.value=this.beat*.75;fb.gain.value=.26;lp.type='lowpass';lp.frequency.value=1800;wet.gain.value=.2;
-  this.bus.connect(this.out);this.bus.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(wet).connect(this.out);}
+  this.bus.connect(this.out);this.bus.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(wet).connect(this.out);
+  // Kept with the bus so the old echo loop is taken apart too when the place changes (it would otherwise stay connected).
+  this.echo=[d,lp,fb,wet];}
  tick(){const ctx=this.ctx;if(!ctx||!this.bus||!this.notes.length)return;const now=ctx.currentTime;
   // After a pause (a hidden tab), pick the tune up where the clock says it should be, not from a backlog.
   if(this.idx<this.notes.length&&now-(this.start+this.notes[this.idx].t*this.beat)>.3){const pos=((now-this.start)%this.loop+this.loop)%this.loop;this.start=now-pos;this.idx=this.notes.findIndex(n=>n.t*this.beat>=pos+.02);if(this.idx<0){this.idx=0;this.start+=this.loop;}}
