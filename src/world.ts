@@ -89,7 +89,17 @@ export class World {
  shift={x:0,y:0};private shifted={x:0,y:0};
  easeShift(dt:number,instant:boolean){const k=instant?1:1-Math.exp(-dt*9),dx=this.shift.x-this.shifted.x,dy=this.shift.y-this.shifted.y;if(Math.abs(dx)+Math.abs(dy)<.0005){if(dx||dy){this.shifted={...this.shift};this.applyShift();}return;}this.shifted.x+=dx*k;this.shifted.y+=dy*k;this.applyShift();}
  private applyShift(){const w=innerWidth,h=innerHeight,{x,y}=this.shifted;if(Math.abs(x)+Math.abs(y)<.0005)this.camera.clearViewOffset();else this.camera.setViewOffset(w,h,Math.round(x*w),Math.round(y*h),w,h);}
- adjustQuality(seconds:number){if(seconds>.25)return;this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022;if(this.frameCost/this.frameCount>budget&&this.quality>.55){this.quality=Math.max(.55,this.quality-.15);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*this.quality);this.resize();if(this.quality<=.7)this.simpleShadows();}this.frameCost=0;this.frameCount=0;}
+ // GREV Vibe: quality also steps back up after a long calm spell (five windows in a row well inside the budget, about ten
+ // seconds), so one busy moment doesn't leave the picture soft for the rest of the visit. A step up that is followed by a
+ // step down within three windows becomes the ceiling, so it can't see-saw. Simple shadows stay once chosen (switching
+ // back would recompile every material).
+ private calm=0;private sinceUp=Infinity;private ceiling=1;
+ adjustQuality(seconds:number){if(seconds>.25)return;this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022,avg=this.frameCost/this.frameCount;this.sinceUp++;
+  if(avg>budget&&this.quality>.55){if(this.sinceUp<=3)this.ceiling=Math.max(.55,this.quality-.15);this.calm=0;this.setQuality(Math.max(.55,this.quality-.15));if(this.quality<=.7)this.simpleShadows();}
+  else if(avg<budget*.8&&this.quality<this.ceiling-.001){if(++this.calm>=5){this.calm=0;this.sinceUp=0;this.setQuality(Math.min(this.ceiling,this.quality+.15));}}
+  else this.calm=0;
+  this.frameCost=0;this.frameCount=0;}
+ private setQuality(q:number){this.quality=Math.round(q*100)/100;this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*this.quality);this.resize();}
  // Struggling devices trade soft shadow edges (five filtered samples per pixel) for one sample.
  simpleShadows(){if(this.renderer.shadowMap.type===T.BasicShadowMap)return;this.renderer.shadowMap.type=T.BasicShadowMap;for(const a of Object.values(this.areas))a!.scene.traverse(o=>{const m=(o as T.Mesh).material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true);});this.renderer.shadowMap.needsUpdate=true;}
  // Small finds must be visible to pick up, so nothing is taken through a tabletop or plinth.
