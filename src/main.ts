@@ -455,6 +455,13 @@ panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFram
 // Save where you are the moment the page is hidden or closed (phones may end a background tab without warning).
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();sound.suspend();}else if(mode==='play')sound.start();else if(mode!=='elsewhere')sound.wake();});
 addEventListener('pagehide',()=>checkpoint());
+// GREV P17: phones can take the graphics back (often after the app was in the background), leaving a frozen or black
+// view. Save where you are, say so plainly and offer a reload. A save that could not finish offers a backup first.
+let contextLost=false;
+$('world').addEventListener('webglcontextlost',async()=>{if(contextLost||mode==='elsewhere')return;contextLost=true;checkpoint();try{await progress.save();}catch{}
+ endTalk();panel.classList.remove('talk','dock');mode='elsewhere';document.body.dataset.mode=mode;input.stop();sound.suspend();const ok=!progress.error&&!progress.protectedSave&&!progress.blocked;
+ panel.innerHTML=`<p class="eyebrow">COLLEGE TOWN <span>${VERSION}</span></p><h1 id="panel-title">The picture needs a restart.</h1><p class="intro">${ok?'Your visit is saved. Reload the page to carry on where you were.':'Download a backup first, then reload the page to carry on.'}</p><div class="buttons">${ok?'':button('Download backup','gl-backup',true)}${button('Reload','gl-reload',ok)}</div>`;
+ bind('gl-backup',download);bind('gl-reload',()=>location.reload());if(!panel.open)panel.showModal();($('gl-backup')??$('gl-reload')).focus();});
 function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
 let snapAccumulator=0,lastSnap=0;
