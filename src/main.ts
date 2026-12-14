@@ -451,14 +451,14 @@ sound.setMusic(audioPrefs.music/100);sound.setVoice(audioPrefs.voice/100);
 input.onPause=()=>open('pause');input.onInteract=()=>interact();input.onTap=(x,y)=>{const t=world.pickAt(x,y);if(t)interact(t);};input.onMode=note;input.onSnap=d=>yaw=wrap(yaw-d*Math.PI/6);input.onJournal=()=>open('journal');input.onMap=()=>{journalTab='map';mapView='here';focusNext='[data-tab="map"]';open('journal');};
 bind('keep-way',keepWay);bind('keep-close',()=>keepShow(keepQueue.shift()??null));bind('tray-btn',()=>{if(mode==='play')open('act','cafe');});bind('pause',()=>open('pause'));bind('journal-btn',()=>open('journal'));bind('action',()=>interact());bind('quick-backup',download);bind('nudge-backup',download);bind('nudge-later',()=>showNudge(false));bind('retry',()=>{if(progress.protectedSave)note('Stored data was left untouched. Use a valid backup in the restore menu, or keep a backup of this temporary visit.');else void progress.save();});
 panel.addEventListener('cancel',e=>{e.preventDefault();if(busy||mode==='title'||mode==='elsewhere')return;if(backdrop)open('title');else open('pause');});
-panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFrame(()=>{if(!panel.open&&mode!=='play')open(backdrop?'title':'pause');});});window.addEventListener('resize',()=>world.resize());
+panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFrame(()=>{if(!panel.open&&mode!=='play')open(backdrop?'title':'pause');});});window.addEventListener('resize',()=>{world.resize();lastRender=0;});
 // Save where you are the moment the page is hidden or closed (phones may end a background tab without warning).
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();sound.suspend();}else if(mode==='play')sound.start();else if(mode!=='elsewhere')sound.wake();});
 addEventListener('pagehide',()=>checkpoint());
 function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
 let snapAccumulator=0,lastSnap=0;
-const frames:number[]=[];
+const frames:number[]=[];let lastRender=0;
 function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)/1000;last=now;const dt=Math.min(.05,elapsed);clock+=dt;frames.push(elapsed*1000);if(frames.length>20000)frames.shift();
  let moving=0;
  if(input.active&&!travelling){world.adjustQuality(elapsed);const s=progress.state.settings;let dx=input.look.x;const dy=input.look.y;input.look={x:0,y:0};if(s.snapTurn){snapAccumulator+=dx;if(Math.abs(snapAccumulator)>65&&now-lastSnap>230){yaw=wrap(yaw-Math.sign(snapAccumulator)*Math.PI/6);snapAccumulator=0;lastSnap=now;}}else yaw=wrap(yaw-dx*.003*s.sensitivity);
@@ -491,7 +491,12 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  else world.camera.rotation.set(pitch,yaw,0);
  keepTick();nudgeTick();if(held&&!progress.state.cafe.tray.includes(held))hold(null);world.holding=held;trayChip();
  world.update(dt,clock,reduced());if(way&&mode==='play'&&now-wayClock>250){wayClock=now;wayTick();}
- if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil)$('notice').textContent='';world.render();}
+ if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil)$('notice').textContent='';
+ // GREV P6: behind the menu, journal, settings, Campus Life panels and the lab, the 3D view is drawn about ten times a
+ // second instead of every frame (it draws twice per frame through the outline pass), to spare phone batteries.
+ // Walking, conversations, the docked bridge, travel and the title screen keep the full rate.
+ const fullRate=mode==='play'||mode==='npc'||docked||travelling||mode==='title';
+ if(fullRate||now-lastRender>=100){lastRender=now;world.render();}}
 requestAnimationFrame(frame);
 // Offline play once hosted: a service worker keeps the last copy of each file (production, http/https only).
 // (The game finishes starting after the page's load event, so register now if it has already fired.)
