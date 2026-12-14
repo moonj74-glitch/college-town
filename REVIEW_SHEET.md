@@ -165,3 +165,13 @@ These need a check. The history items should get the qualified review that `CLAU
 - [ ] A new guide card, added beside the existing ones: “And one spring morning: After the centennial, the bus also runs to Maple Street on a spring morning after rain: Level 4, with the Night Bus depot and one more optional mystery.” (v0.18)
 - [ ] **For Jason to decide:** the existing guide card is still headed “Three levels” and names only Levels 1–3. Its wording is held, so it was not changed; say if it may become “Four levels”. (v0.18)
 - [ ] Jason answered yes (2026-12-09). The card now reads “Four levels: The Old Quad on an autumn afternoon, Library Hill at dusk, Centennial Night, and Maple Street on a spring morning. Wait at the Night Bus stop to ride between them, any time. Doors lead inside.” Only the heading and the first sentence changed. The title screen's small print changes the same way: “Four levels, ten Campus Life activities and three hands-on ones. Your visit stays in this browser.” (v0.18)
+
+## 12. New in v0.18.1: review fixes (added; nothing above was changed)
+
+On-screen wording added by the review-fix pass (branch `claude/grev-fixes-v1`). None of it rewords held text.
+
+- [ ] The backup reminder card, shown at most once a day after a find, badge or case step when there is no backup from the last three days: heading “KEEP YOUR VISIT SAFE”, text “Your visit is saved only in this browser, and browsers can clear saved data. A backup file keeps it safe.”, buttons “Back up now” and “Not now”. (v0.18.1)
+- [ ] A line added under the backup panel's existing text: “On an iPhone or iPad, adding College Town to your Home Screen also helps keep your visit from being cleared.” (v0.18.1)
+- [ ] Undoing a restore: the button “Undo last restore”, the preview heading “Your visit from before the last restore”, the question “Put this visit back? (What you have now is kept the same way, so you can undo this too.)” and the message “There is no earlier visit to put back.” (v0.18.1)
+- [ ] When a phone takes the graphics back: “The picture needs a restart.” with “Your visit is saved. Reload the page to carry on where you were.” and a Reload button; if the save could not finish, “Download a backup first, then reload the page to carry on.” (v0.18.1)
+

@@ -14,6 +14,25 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
+## v0.18.1 review fixes (Claude Code, 2026-12-14; branch `claude/grev-fixes-v1`, not merged, not deployed)
+
+**Request and scope.** Jason asked for every game to be evaluated and for the good feedback to be built. This pass builds the safe, non-held fixes from the independent review `GREV CT REV Claude - College Town` (P1, P4–P7, P11–P15, P17), on a new branch from `ct-movein` (263c956). Holds unchanged: no held wording reworded, no deploy, no new dependencies. **The save format is unchanged (schema 7).**
+
+**What changed.**
+- **Backups (P1).** After the first save the game asks the browser once for persistent storage. The time of the last downloaded backup is kept on this device only (`localStorage` key `college-town-backup`, like the audio levels). After a find, badge or case step, if there is no backup from the last three days, a small card offers “Back up now” (at most once a day; never with `?test`). The backup panel adds a Home Screen line for iPhone and iPad.
+- **Undo a restore (P5).** A confirmed restore first keeps the visit it replaces under a second key, `before-restore`, in the same IndexedDB store; if that copy can't be written, the restore stops and nothing changes. “Undo last restore” on the backup panel previews that copy and needs the same Confirm.
+- **Screen readers (P4).** The save status is no longer a live region; failures still use the alert.
+- **Battery (P6).** Behind the menu, journal, settings, Campus Life panels and the lab, the 3D view is drawn about ten times a second. Walking, conversations, the docked bridge, travel and the title screen keep the full rate.
+- **Audio (P7, P14).** The old tune's echo nodes are disconnected with its bus. On Safari 17+, starting sound asks for media playback so the silent switch doesn't mute the game (only when the game volume is above 0).
+- **Readability (P11–P13).** Darker badge, key-hint and subtitle colours (all at least 5.4:1); small HUD labels in rem so Text size reaches them; 44px touch targets for Show me the way, tabs, chips and swatches.
+- **Backup file on iPhone (P15).** The download's address is kept for 60 s, not 1 s.
+- **Lost graphics (P17).** If the WebGL context is lost, the game saves and explains, with Reload (or Download backup first if the save couldn't finish).
+- **Version:** package 0.18.1; the offline cache is renamed `college-town-v0.18.1`. The on-screen label stays “v0.18” (the browser suite checks it against major.minor).
+
+**New wording** is on `REVIEW_SHEET.md` §12 for Jason.
+
+**Verification.** Offline only (no `node_modules`; nothing installed): type-stripped syntax checks of every changed TypeScript file, `node --check` on `public/sw.js`, a synthetic Node test of restore/undo against `src/state.ts`, and the existing unit tests that need neither `three` nor `fake-indexeddb`, run through a minimal stand-in for Vitest: the same results before and after (89 of 90 pass in state, campus, level4, way, map and controls; the one failure needs `fake-indexeddb`). Not run: `npm test`, `tsc`, the build and every browser suite. Not tested on any phone, Safari or screen reader.
+
 ## Built — v0.18 move-in day (Claude Code, 2026-11-26 to 2026-12-05)
 
 **Request and scope.** Jason, 2026-11-26: finish what was left of Level 4 (the full run, performance, packaging), then “move on to the next planned level or step … picking sensible defaults where there's a choice … Commit locally as you go.” The next planned step was the short, skippable move-in day (v0.11 proposal, step 4). Then, on 2026-12-04, he asked to “preserve your current … move-in/Rosa work … finish the actual arrival-notice/move-in fix”. In the same message he said:
