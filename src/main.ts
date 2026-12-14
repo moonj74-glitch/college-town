@@ -28,7 +28,7 @@ const VERSION='v0.18';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const esc=(t:string)=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 $('app').innerHTML=`<canvas id="world" aria-label="First-person view of College Town"></canvas>
-<header class="hud"><div class="wordmark"><span class="seal">CT</span><div>College Town<small id="level-label">LEVEL 1 · ${VERSION}</small></div></div><div class="hud-actions"><span id="save-status" role="status">Opening…</span><button id="journal-btn" aria-label="Open journal">✎ <span>Journal</span></button><button id="pause" aria-label="Pause and open menu">☰ <span>Menu</span></button></div></header>
+<header class="hud"><div class="wordmark"><span class="seal">CT</span><div>College Town<small id="level-label">LEVEL 1 · ${VERSION}</small></div></div><div class="hud-actions"><span id="save-status">Opening…</span><button id="journal-btn" aria-label="Open journal">✎ <span>Journal</span></button><button id="pause" aria-label="Pause and open menu">☰ <span>Menu</span></button></div></header>
 <div id="notice" role="status"></div><div id="keep-card" hidden><b>NEW KEEPSAKE</b><h2 id="keep-name"></h2><p id="keep-from"></p><div class="kc-buttons"><button id="keep-way">Show me my display</button><button id="keep-close" aria-label="Put it away">Got it</button></div></div><div id="save-error" role="alert" hidden><span id="save-error-text"></span><button id="retry">Retry</button><button id="quick-backup">Back up now</button></div>
 <div id="crosshair" aria-hidden="true">·</div><div id="prompt" hidden></div><div id="fade" aria-hidden="true"><span id="fade-text"></span></div><div id="measure" aria-hidden="true" hidden></div><button id="tray-btn" class="tray-chip" hidden></button>
 <footer id="explore-hud"><div class="location" id="location"></div><div class="key-hints">W A S D <span>walk</span> &nbsp; ↔ <span>look</span> &nbsp; E <span>interact</span> &nbsp; J <span>journal</span> &nbsp; M <span>map</span></div></footer>
@@ -115,7 +115,9 @@ function keepShow(id:string|null){keepNow=id;world.showKeep(id);const c=$('keep-
 let keepClock=performance.now();
 function keepTick(){const on=mode==='play',now=performance.now(),dt=Math.min(.5,(now-keepClock)/1000);keepClock=now;world.shownOn=on;if(!keepNow){if(keepQueue.length&&on)keepShow(keepQueue.shift()!);return;}const c=$('keep-card');if(c.hidden===on)c.hidden=!on;if(on&&(keepLeft-=dt)<=0)keepShow(keepQueue.shift()??null);}
 function keepWay(){const id=keepNow;if(!id)return;const info=keepsakeInfo(id)!,shown=progress.state.corner.display.includes(id);keepShow(keepQueue.shift()??null);showWay({area:'room',target:shown?'look:'+id:'planner',name:shown?`your ${/^Your /.test(info.name)?info.name.slice(5):info.name.startsWith('Beanery')?info.name:inSentence(info.name)} in Room 2B`:'the room planner in Room 2B'});}
-progress.onChange=()=>{firstDayCheck();renderNext();trayChip();keepWatch();$('save-status').textContent=progress.status;$('save-error').hidden=!progress.error;$('save-error-text').textContent=progress.error;world.sync(progress.state);};
+// The save status is plain text, not a live region: it changes about once a second while you walk, and a screen
+// reader would announce every change. Save failures are still announced through #save-error (role=alert).
+progress.onChange=()=>{firstDayCheck();renderNext();trayChip();keepWatch();if($('save-status').textContent!==progress.status)$('save-status').textContent=progress.status;$('save-error').hidden=!progress.error;$('save-error-text').textContent=progress.error;world.sync(progress.state);};
 // One tab at a time. Two tabs would each write their own copy of the visit, and whichever wrote last
 // would erase what the other had found. The tab that has the visit holds a browser lock; another tab
 // asks it to save and step aside, and only then reads the visit and carries on. (Browsers without
