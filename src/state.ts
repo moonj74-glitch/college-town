@@ -149,13 +149,18 @@ export function place(s:Save,id:string,cell:number,rot=0):Save{
 }
 export function rotate(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.map(p=>p.id===id?{...p,rot:(p.rot+1)%4}:p)}};}
 export function unplace(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.filter(p=>p.id!==id)}};}
-export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<void>}
+// keepCopy/readCopy (optional, GREV P5): one spare copy of the visit, kept just before a restore so it can be undone.
+// It sits beside the save under its own key; the save itself and its format are unchanged.
+export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<void>;keepCopy?(s:Save):Promise<void>;readCopy?():Promise<unknown>}
 export class IndexedStore implements StorageBackend {
  private connection?:Promise<IDBDatabase>;
  constructor(public name='college-town-v01'){}
  private db(){return this.connection??=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(this.name,1);r.onupgradeneeded=()=>r.result.createObjectStore('progress');r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result)};r.onerror=()=>{this.connection=undefined;reject(r.error)};r.onblocked=()=>{this.connection=undefined;reject(Error('Storage is blocked by another tab. Close other College Town tabs.'))};});}
  async read(){const db=await this.db();return new Promise<unknown>((resolve,reject)=>{const tx=db.transaction('progress','readonly');const r=tx.objectStore('progress').get('save');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
- async write(s:Save){const db=await this.db();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(s,'save');tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
+ private async put(s:Save,key:string){const db=await this.db();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
+ async write(s:Save){return this.put(s,'save');}
+ async keepCopy(s:Save){return this.put(s,'before-restore');}
+ async readCopy(){const db=await this.db();return new Promise<unknown>((resolve,reject)=>{const tx=db.transaction('progress','readonly');const r=tx.objectStore('progress').get('before-restore');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
 }
 export class Progress {
  state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false; blocked='';
@@ -175,5 +180,7 @@ export class Progress {
  // Stop writing at once (another tab has the visit now). Writes already queued still finish; the promise settles when they have.
  block(reason:string){this.blocked=reason;this.status=reason;this.onChange();return this.tail.then(()=>{});}
  export(){return JSON.stringify(this.state,null,2);}
- async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
+ // The visit as it was just before the last restore, checked like any backup; undefined if there is none.
+ async copy():Promise<Save|undefined>{if(!this.backend.readCopy)return undefined;const raw=await this.backend.readCopy();return raw===undefined?undefined:validate(raw);}
+ async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');if(this.backend.keepCopy)await this.backend.keepCopy(structuredClone(this.state));await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
 }
