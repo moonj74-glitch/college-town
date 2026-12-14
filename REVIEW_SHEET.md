@@ -175,3 +175,12 @@ On-screen wording added by the review-fix pass (branch `claude/grev-fixes-v1`). 
 - [ ] Undoing a restore: the button “Undo last restore”, the preview heading “Your visit from before the last restore”, the question “Put this visit back? (What you have now is kept the same way, so you can undo this too.)” and the message “There is no earlier visit to put back.” (v0.18.1)
 - [ ] When a phone takes the graphics back: “The picture needs a restart.” with “Your visit is saved. Reload the page to carry on where you were.” and a Reload button; if the save could not finish, “Download a backup first, then reload the page to carry on.” (v0.18.1)
 
+
+## 13. New in v0.18.2: second review pass (added; nothing above was changed)
+
+On-screen wording added from the Z.ai review (branch `claude/grev-fixes-v1`). None of it rewords held text.
+
+- [ ] A second line under the backup panel's text: “A backup holds your whole visit and your settings. The Music and Voices levels, the first-day list and the one-time guide are kept on this device only.” (v0.18.2)
+- [ ] The keepsake card's second button reads “Next ▸” when more new keepsakes are waiting (screen readers hear “Next keepsake”); the last one still says “Got it”. (v0.18.2)
+- [ ] The notice after a saved spot turned out to be blocked now names the place: “Your arrival point was adjusted to a clear spot on the Old Quad.” (and “in the Make Lab”, “in Room 2B” and so on, using the Finds tab's existing phrases). Before, it ended at “a clear spot.” (v0.18.2)
+- [ ] While you hold a Beanery order out, the tray chip shows that order's existing card under “Holding: …” (no new words; the card text is already in §4). (v0.18.2)

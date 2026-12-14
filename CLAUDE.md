@@ -14,6 +14,26 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - v0.2 (Level 1) built in Claude Code October 31, 2026, on branch `stage1-prototype`. Jason asked Claude Code to keep improving the game ("complete as many levels as you can", improve graphics, features and robustness). Claude Code built the "First level" plan that this file previously listed under Later, and invented no further levels. The v0.1 scope freeze from College Town planning v15 applied to establishing the baseline; this later request superseded it.
 - v0.3 (Level 2) built in Claude Code November 1, 2026, on `stage1-prototype`. Jason asked to "keep going and build level 2", to improve the graphics, story and characters, and to reach out to Claude chat for dialogue and Perplexity for research. This cloud session cannot contact Claude chat or Perplexity, so Claude Code wrote the dialogue itself. It checked facts with web search until the search tool's usage limit was reached (see "Facts used in Level 2"). Level 2 draws only on non-sensitive topics from the "Later topics" list: sources, numeracy and help-seeking.
 
+## v0.18.2 second review pass (Claude Code, 2026-12-14; branch `claude/grev-fixes-v1`, not merged, not deployed)
+
+**Request and scope.** The same request as v0.18.1. This pass builds the safe, non-held ideas from a second, outside review (Z.ai's `GREV CT REV Zai - College Town`) that v0.18.1 had not already done. Holds unchanged: no held wording reworded, the certificate and its count left alone, no manifest or deploy change, no new dependencies. **The save format is unchanged (schema 7).**
+
+**What changed.**
+- **Saving (M2).** The walking-position checkpoint is written every 3 s instead of every second. Finds, steps, travel and settings still save at once; hiding or closing the page still saves where you stand.
+- **Frame log (M3).** Frame times are kept only for the development test hooks (`?test` on the dev server), and only the last 1,000.
+- **Beanery (M4).** While you hold an order out, the tray chip also shows that order's card.
+- **Keepsake cards (L4).** With more new keepsakes waiting, “Got it” reads “Next ▸”. The card stops counting down while a mouse rests on it or keyboard focus is in it.
+- **Blocked arrival spot (M8).** The notice names the place: “…adjusted to a clear spot on the Old Quad.”
+- **Backup panel (H3).** One line says what stays on this device only: the Music and Voices levels, the first-day list and the one-time guide.
+- **Code (L2, L3).** The Finds tab's “Somewhere in …” names are a constant in `content.ts` covering every area; an `eco:` target id is checked against the two plots.
+- **Version:** package 0.18.2; the offline cache is renamed `college-town-v0.18.2`. The on-screen label stays “v0.18”.
+
+**Left for Jason (not changed):** the certificate, `allDone()` and the “Everything in College Town is done” notice still count the 18 centennial keepsakes and three mysteries (the v0.17 default, and held certificate wording); the title-screen eyebrow (held title wording); the manifest description and display mode; deploying.
+
+**New wording** is on `REVIEW_SHEET.md` §13 for Jason.
+
+**Verification.** Offline only (no `node_modules`; nothing installed): type-stripped syntax checks of every changed TypeScript file, `node --check` on `public/sw.js`, a Node check of the new constants, a stand-in-DOM check of the tray chip and keepsake-card logic, and the existing unit tests that need neither `three` nor `fake-indexeddb` through a minimal stand-in for Vitest (89 of 90, the same as before; the one failure needs `fake-indexeddb`). Not run: `npm test`, `tsc`, the build and every browser suite. Not tested on any phone, Safari or screen reader.
+
 ## v0.18.1 review fixes (Claude Code, 2026-12-14; branch `claude/grev-fixes-v1`, not merged, not deployed)
 
 **Request and scope.** Jason asked for every game to be evaluated and for the good feedback to be built. This pass builds the safe, non-held fixes from the independent review `GREV CT REV Claude - College Town` (P1, P4–P7, P11–P15, P17), on a new branch from `ct-movein` (263c956). Holds unchanged: no held wording reworded, no deploy, no new dependencies. **The save format is unchanged (schema 7).**
