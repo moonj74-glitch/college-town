@@ -3,12 +3,12 @@ import { World,type Target } from './world';
 import { Input } from './input';
 import { serve,Progress,IndexedStore,DUCK_ID,finishAct,flagAct,actsDone,earned,showItem,hideItem,moveItem,showAll,hideAll,paint,chooseItem,chosenItem,collect,display,flag,flag2,flag3,flag4,met,place,rotate,unplace,validate,type Save } from './state';
 import { Lab,lanes,type Band } from './lab';
-import { inSentence,AREAS,AVATAR,CLUES,CLUES2,CASE2_FLAGS,DECOR,FEATURES,FINDABLES,HOLLIS_LETTER,LEVEL_OF,NPCS,REVEAL,REVEAL2,ROOM_CELLS,featureCount,findable,nextHint,nextHint2,nextHint3,nextHint4,CLUES4,CASE4_FLAGS,REVEAL4,NOTICE4_BODY,CORE_FINDS,type Level,CASE3_PEOPLE,CREDITS,contributionText,canSeal,contributionCount,STUDENT_LETTERS,ZINE,FOUND_IN,capsuleNote,nextStep,wayTo,ACTS,ACT_IDS,PAINTS,type ActId,type AreaId,type NpcId } from './content';
+import { inSentence,AREAS,AVATAR,CLUES,CLUES2,CASE2_FLAGS,DECOR,FEATURES,FINDABLES,HOLLIS_LETTER,LEVEL_OF,NPCS,REVEAL,REVEAL2,ROOM_CELLS,featureCount,findable,nextHint,nextHint2,nextHint3,nextHint4,CLUES4,CASE4_FLAGS,REVEAL4,NOTICE4_BODY,CORE_FINDS,SOMEWHERE_IN,type Level,CASE3_PEOPLE,CREDITS,contributionText,canSeal,contributionCount,STUDENT_LETTERS,ZINE,FOUND_IN,capsuleNote,nextStep,wayTo,ACTS,ACT_IDS,PAINTS,type ActId,type AreaId,type NpcId } from './content';
 import { ACTIVITIES, HAND_ACTS, MORE_ACTS, counter } from './acts';
 import { resetStudy } from './acts/study';
 import { resetLateBus } from './acts/latebus';
 import { noteMixup,resetCafe,held,hold } from './acts/cafe';
-import { throwFrame,surveyLeft,resetEcology,LABEL as ECO_LABEL,PLACE as ECO_PLACE,type PlotId } from './acts/ecology';
+import { throwFrame,surveyLeft,resetEcology,isPlot,LABEL as ECO_LABEL,PLACE as ECO_PLACE,type PlotId } from './acts/ecology';
 import { STAGE } from './life';
 import { Speech,VOICES } from './voice';
 import { resetZine } from './acts/zine';
@@ -300,7 +300,7 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
 function trayHTML(id:string){const t=progress.state.cafe.tray;if(!t.length||!(CAFE_PEOPLE as readonly string[]).includes(id)||!['quad','lab'].includes(world.area.id))return '';
  return `<div class="tray-block"><b>From your Beanery tray</b><div class="topics">${t.map(o=>`<button data-serve="${o}" class="topic">Hand over the ${esc(ORDERS.find(x=>x.id===o)!.item)}</button>`).join('')}</div></div>`;}
 function keepsHTML(){const s=progress.state;return `<h3 class="sub">Made and earned</h3><p class="muted">${s.keeps.length} of ${KEEPS.length}. These come from doing things, not finding them, and don’t count toward the ${FINDABLES.length} finds.</p><ul class="finds">${KEEPS.map(k=>s.keeps.includes(k.id)?`<li class="got"><b>${esc(k.name)}</b><span>${esc(k.blurb)} Earned at ${esc(HANDS[k.from].name)}.</span></li>`:`<li><b>???</b><span>Earned at ${esc(HANDS[k.from].name)}: ${esc(HANDS[k.from].place)}.</span></li>`).join('')}</ul>`;}
-function findsHTML(){const s=progress.state;return `<p class="muted">${found()} of ${FINDABLES.length} found${found()===FINDABLES.length?'. Every last one. The town is impressed.':'. Each level hides six, two of them rare; none need crouching or climbing.'}</p><ul class="finds">${FINDABLES.map(f=>s.items.includes(f.id)?`<li class="got"><b>${esc(f.name)}${f.rare?' <i>RARE</i>':''}${chosenItem(s.case3)===f.id?' <i>IN YOUR 2126 NOTE</i>':''}${s.displayed===f.id?' <i>ON THE DISCOVERY SHELF</i>':''}</b><span>${esc(f.blurb)} Found ${FOUND_IN[f.area]}.</span></li>`:`<li><b>???${f.rare?' <i>RARE</i>':''}</b><span>Somewhere in ${({quad:'the quad',lab:'the Make Lab',room:'your room',hill:'Library Hill',library:'the library',party:'the Centennial party',street:'Maple Street',depot:'the Night Bus depot'} as Record<AreaId,string>)[f.area]}.</span></li>`).join('')}</ul>`;}
+function findsHTML(){const s=progress.state;return `<p class="muted">${found()} of ${FINDABLES.length} found${found()===FINDABLES.length?'. Every last one. The town is impressed.':'. Each level hides six, two of them rare; none need crouching or climbing.'}</p><ul class="finds">${FINDABLES.map(f=>s.items.includes(f.id)?`<li class="got"><b>${esc(f.name)}${f.rare?' <i>RARE</i>':''}${chosenItem(s.case3)===f.id?' <i>IN YOUR 2126 NOTE</i>':''}${s.displayed===f.id?' <i>ON THE DISCOVERY SHELF</i>':''}</b><span>${esc(f.blurb)} Found ${FOUND_IN[f.area]}.</span></li>`:`<li><b>???${f.rare?' <i>RARE</i>':''}</b><span>Somewhere in ${SOMEWHERE_IN[f.area]}.</span></li>`).join('')}</ul>`;}
 // Campus Life (v0.7): activities draw into the dialog through this host and save through commit.
 function makeHost(redraw:()=>void):Host{return {panel,state:()=>progress.state,commit,note,sound:{ui:()=>sound.ui(),success:()=>sound.success(),pickup:()=>sound.pickup()},top,back,redraw,resume:()=>resume(),open:(n,a)=>open(n,a),
  finish:(id:ActId,score:number,flags:string[]=[],pass=60)=>{const was=progress.state.acts[id].done;commit(x=>finishAct(x,id,score,pass,flags));if(!was&&progress.state.acts[id].done){sound.success();const d=DECOR.find(x=>x.unlock===id);note(`Badge earned: ${ACTS[id].badge}.${d?` A ${d.name.toLowerCase()} is waiting in your room planner.`:''} ${actsDone(progress.state)} of 10 Campus Life badges.`,7000);}},
@@ -432,7 +432,7 @@ function throwOut(p:PlotId){const r=throwFrame(p);if(!r)return;sound.pickup();co
  note(`Inside the frame: ${what[0].toLowerCase()+what.slice(1)}. ${r.n} of 8 on the ${ECO_PLACE[p]}.${next}`,next?7000:4500);}
 function interact(chosen?:Target|null){if(!input.active||travelling)return;const target=chosen??world.pick();if(!target)return;const id=target.id;if(way&&id===way.target&&world.area.id===way.area)stopWay();
  if(id.startsWith('find:')){const fid=id.slice(5),f=findable(fid)!;commit(x=>collect(x,fid));if(fid===DUCK_ID)sound.squeak();else sound.pickup();const n=found(),lv=LEVEL_OF[f.area],mine=FINDABLES.filter(x=>LEVEL_OF[x.area]===lv),got=mine.filter(x=>progress.state.items.includes(x.id)).length;const done=n===FINDABLES.length?' That’s every last one in College Town!':got===mine.length?` That’s all six on Level ${lv}!`:'';note(`${f.name}${f.rare?' (rare!)':''}. ${f.blurb} · ${n} of ${FINDABLES.length} found.${done}`,6500);if(done)sound.success();}
- else if(id.startsWith('eco:'))throwOut(id.slice(4) as PlotId);
+ else if(id.startsWith('eco:')){const p=id.slice(4);if(isPlot(p))throwOut(p);}
  else if(id.startsWith('door:'))travel(id.slice(5) as AreaId);
  else if(id.startsWith('act:'))open('act',id.slice(4));
  else if(id==='odd:receipts')open('act','counter');
@@ -465,8 +465,9 @@ $('world').addEventListener('webglcontextlost',async()=>{if(contextLost||mode===
 function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
 let snapAccumulator=0,lastSnap=0;
-const frames:number[]=[];let lastRender=0;
-function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)/1000;last=now;const dt=Math.min(.05,elapsed);clock+=dt;frames.push(elapsed*1000);if(frames.length>20000)frames.shift();
+// Frame times are kept only for the development test hooks (window.__CT.frames), at most the last 1,000 (GREV Z.ai M3).
+const recordFrames=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');const frames:number[]=[];let lastRender=0;
+function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)/1000;last=now;const dt=Math.min(.05,elapsed);clock+=dt;if(recordFrames){frames.push(elapsed*1000);if(frames.length>1000)frames.shift();}
  let moving=0;
  if(input.active&&!travelling){world.adjustQuality(elapsed);const s=progress.state.settings;let dx=input.look.x;const dy=input.look.y;input.look={x:0,y:0};if(s.snapTurn){snapAccumulator+=dx;if(Math.abs(snapAccumulator)>65&&now-lastSnap>230){yaw=wrap(yaw-Math.sign(snapAccumulator)*Math.PI/6);snapAccumulator=0;lastSnap=now;}}else yaw=wrap(yaw-dx*.003*s.sensitivity);
  pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.0025*s.sensitivity*(s.invertY?-1:1)));const k=input.keys;
@@ -475,7 +476,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
  const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(len<.01&&Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
  const cp=world.camera.position,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
- world.camera.rotation.set(pitch,yaw,0);const target=world.pick(),give=target&&target.id.startsWith('npc:')&&handsTo(target.id.slice(4)),label=give?`Hand over the ${ORDERS.find(x=>x.id===held)!.item}`:target?.label??'';$('prompt').hidden=!target;$('prompt').textContent=target?(touchy?label:`E  ·  ${label}`):'';$('action').hidden=!target;$('action').textContent=label;saveClock+=dt;if(saveClock>1){saveClock=0;checkpoint();}
+ world.camera.rotation.set(pitch,yaw,0);const target=world.pick(),give=target&&target.id.startsWith('npc:')&&handsTo(target.id.slice(4)),label=give?`Hand over the ${ORDERS.find(x=>x.id===held)!.item}`:target?.label??'';$('prompt').hidden=!target;$('prompt').textContent=target?(touchy?label:`E  ·  ${label}`):'';$('action').hidden=!target;$('action').textContent=label;saveClock+=dt;if(saveClock>3){saveClock=0;checkpoint();}
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);
  const tape=mode==='play'&&world.area.id==='hill'&&progress.state.case2.includes('feet'),tapeText=tape?`📏 ${Math.hypot(world.camera.position.x,world.camera.position.z+2).toFixed(1)} m from the sundial`:'';if($('measure').textContent!==tapeText){$('measure').textContent=tapeText;$('measure').hidden=!tape;}

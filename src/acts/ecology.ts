@@ -12,6 +12,8 @@ const PLOTS={
  wild:{name:'Unmowed edge, by the ginkgo',weights:{grass:6,clover:5,dandelion:3,violet:3,bee:3,beetle:2,ant:2,spider:2,moth:1} as Partial<Record<Species,number>>},
 };
 export type PlotId=keyof typeof PLOTS;
+// A target id names a plot only if it is one of these two (GREV Z.ai L3).
+export const isPlot=(id:string):id is PlotId=>Object.hasOwn(PLOTS,id);
 export function makePlot(id:PlotId,seed:number):Species[]{const r=rng(seed),w=Object.entries(PLOTS[id].weights) as [Species,number][],tot=w.reduce((a,x)=>a+x[1],0);
  return Array.from({length:25},()=>{let x=r()*tot;for(const [s,n] of w){x-=n;if(x<0)return s;}return 'grass';});}
 // v0.15: the two plots are the quad's lawn beds. Walk up to one, look at the grass and throw the frame: it lands on

@@ -217,6 +217,9 @@ export function nextHint3(flags:readonly string[]){
 }
 // Where a keepsake was found, for callbacks in the room, the capsule and the credits.
 export const FOUND_IN:Record<AreaId,string>={quad:'on the Old Quad',lab:'in the Make Lab',room:'in Room 2B',hill:'on Library Hill',library:'in the Hollis Library',party:'at the Centennial party',commons:'in the Student Commons',apartment:'in your apartment',street:'on Maple Street',depot:'in the Night Bus depot'};
+// Where an unfound keepsake is hiding, for the journal's Finds tab ("Somewhere in …"). Every area has an entry, so a new
+// area cannot bring back "Somewhere in undefined" (GREV Z.ai L2). The Commons and the apartment hide no finds today.
+export const SOMEWHERE_IN:Record<AreaId,string>={quad:'the quad',lab:'the Make Lab',room:'your room',hill:'Library Hill',library:'the library',party:'the Centennial party',commons:'the Student Commons',apartment:'your apartment',street:'Maple Street',depot:'the Night Bus depot'};
 // What your note in the 2126 capsule is about, or null before you choose.
 // A keepsake's name inside a sentence: only the first letter drops, so “Hollis Society” keeps its capitals.
 export const inSentence=(name:string)=>name.charAt(0).toLowerCase()+name.slice(1);
