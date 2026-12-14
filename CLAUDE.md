@@ -23,7 +23,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
 - **Picture quality comes back.** The adaptive resolution still steps down when frames run long. It now also steps back up one notch after about ten seconds of frames well inside the budget, up to full. A step up that is followed by a step down within three windows becomes the ceiling, so it can't see-saw. Simple shadows stay once chosen.
 - **Space** now interacts too, on release (so it can't go on to press a button in the panel that opens). E is unchanged.
 - **`?test`** skips the first-visit guide and the backup card only on the development server, like the test hooks. A hosted copy ignores it.
-- **Readability.** The room planner's “empty” and the pop-up layout's “walkway” labels are darker (`#66573f`, at least 4.68:1 on every cell colour; was 2.5–2.83:1). The touch stick's MOVE label and the lab's REFERENCE BLANK label are in rem (same size at 100%), so Text size reaches them.
+- **Readability.** The room planner's “empty” and the pop-up layout's “walkway” labels are darker (`#66573f`, at least 4.68:1 on every cell colour; was 2.2–2.83:1). The touch stick's MOVE label and the lab's REFERENCE BLANK label are in rem (same size at 100%), so Text size reaches them.
 - **Offline cache.** The service worker caches each start-up file on its own, so one failed download no longer leaves them all out.
 - **Version:** package 0.18.3; the offline cache is renamed `college-town-v0.18.3`. The on-screen label stays “v0.18”.
 
