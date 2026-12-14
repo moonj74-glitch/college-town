@@ -40,8 +40,8 @@ setPortrait(s=>portraitSVG(s.avatar,220));
 const groupPhoto=(s:Save,width=640)=>{const you:Face={skin:AVATAR.skin[s.avatar.skin],hair:AVATAR.hairColor[s.avatar.hairColor],style:s.avatar.hair,top:AVATAR.top[s.avatar.top],glasses:s.avatar.glasses};const faces:Face[]=(['gus','theo','rosa','ines','sam','dev'] as const).map(id=>{const l=LOOKS[id] as {skin:string;hair:string;style:string;top:string;glasses?:string};return {skin:l.skin,hair:l.hair,style:l.style,top:l.top,glasses:l.glasses};});faces.splice(3,0,you);return groupPhotoSVG(faces,width);};
 setGroupPhoto(s=>s.case3.includes('sealed')?groupPhoto(s,640):'');
 const input=new Input($('world'),$('stick'));const progress=new Progress(new IndexedStore());const lab=new Lab();const sound=new Sound();
-// The guide opens by itself once, on a brand-new visit (remembered in this browser only).
-let guideFirst=false;const firstTime=()=>{if(hadSave||(new URLSearchParams(location.search).has('test')&&!new URLSearchParams(location.search).has('guide')))return false;try{return !localStorage.getItem('college-town-guided');}catch{return false;}};const markGuided=()=>{try{localStorage.setItem('college-town-guided','1');}catch{}};
+// The guide opens by itself once, on a brand-new visit (remembered in this browser only). Test runs on the dev server skip it.
+let guideFirst=false;const firstTime=()=>{if(hadSave||(import.meta.env.DEV&&new URLSearchParams(location.search).has('test')&&!new URLSearchParams(location.search).has('guide')))return false;try{return !localStorage.getItem('college-town-guided');}catch{return false;}};const markGuided=()=>{try{localStorage.setItem('college-town-guided','1');}catch{}};
 const vel={x:0,z:0};let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',mapView:'here'|'town'='here',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
@@ -56,7 +56,8 @@ const saveAudio=()=>{try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPref
 const BACKUP_KEY='college-town-backup',DAY=864e5;
 const backupLog=(()=>{const n=(x:unknown)=>typeof x==='number'&&Number.isFinite(x)&&x>0?x:0;try{const v=JSON.parse(localStorage.getItem(BACKUP_KEY)||'{}') as Record<string,unknown>;return {last:n(v.last),nudged:n(v.nudged)};}catch{return {last:0,nudged:0};}})();
 const saveBackupLog=()=>{try{localStorage.setItem(BACKUP_KEY,JSON.stringify(backupLog));}catch{}};
-const testRun=new URLSearchParams(location.search).has('test');
+// ?test only changes anything on the development server (GREV Vibe), like the test hooks below.
+const testRun=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');
 let askedPersist=false,milestones=-1,nudgeWaiting=false,nudgedHere=false;
 function askPersist(){if(askedPersist)return;askedPersist=true;try{const st=navigator.storage;if(st&&typeof st.persist==='function')void st.persist().catch(()=>{});}catch{}}
 const milestoneCount=(s:Save)=>s.items.length+s.keeps.length+actsDone(s)+s.case.length+s.case2.length+s.case3.length+s.case4.length;

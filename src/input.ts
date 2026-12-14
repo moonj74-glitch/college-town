@@ -5,7 +5,8 @@ export class Input {
  onPause=()=>{};onTap=(_x:number,_y:number)=>{};onInteract=()=>{};onJournal=()=>{};onMap=()=>{};onSnap=(_d:number)=>{};onMode=(_s:string)=>{};
  constructor(private canvas:HTMLCanvasElement,private pad:HTMLElement){
   window.addEventListener('keydown',e=>{if(!this.active)return;if(e.code==='Escape'){e.preventDefault();this.onPause();return;}if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyR','KeyE','Space'].includes(e.code)){e.preventDefault();this.keys.add(e.code);}if(e.code==='KeyE'&&!e.repeat&&performance.now()>this.cooldown)this.onInteract();if((e.code==='KeyQ'||e.code==='KeyR')&&!e.repeat)this.onSnap(e.code==='KeyQ'?-1:1);if(e.code==='KeyJ'&&!e.repeat&&performance.now()>this.cooldown){e.preventDefault();this.onJournal();}if(e.code==='KeyM'&&!e.repeat&&performance.now()>this.cooldown){e.preventDefault();this.onMap();}});
-  window.addEventListener('keyup',e=>this.keys.delete(e.code));
+  // GREV Vibe: Space also interacts, on release, so the key can't go on to press a button in the panel that opens.
+  window.addEventListener('keyup',e=>{if(e.code==='Space'&&this.active&&this.keys.has('Space')&&performance.now()>this.cooldown)this.onInteract();this.keys.delete(e.code);});
   document.addEventListener('mousemove',e=>{if(this.active&&document.pointerLockElement===canvas){this.look.x+=e.movementX;this.look.y+=e.movementY;}});
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&this.active)this.onPause();});
   document.addEventListener('pointerlockerror',()=>this.onMode('Pointer lock unavailable. Drag the view to look, or use arrow keys.'));
