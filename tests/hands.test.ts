@@ -12,7 +12,7 @@ const zine=(over:Partial<Zine>={}):Zine=>({tpl:1,bg:2,title:'Duck Facts',caption
 
 describe('save schema 6',()=>{
  it('a v0.9 (schema 5) save keeps everything; its three picks stay first and every other find joins the display',()=>{const old=v5Save(),s=validate(old);
-  expect(s.schemaVersion).toBe(6);expect(s.items).toEqual(FINDABLE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...FINDABLE_IDS].sort());
+  expect(s.schemaVersion).toBe(7);expect(s.items).toEqual(FINDABLE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...FINDABLE_IDS].sort());
   expect(s.corner.wall).toBe(3);expect(s.room).toEqual(old.room);expect(s.avatar).toEqual(old.avatar);expect(s.displayed).toBe('kazoo');expect(s.case).toEqual(old.case);expect(s.acts).toEqual(old.acts);
   expect(s.keeps).toEqual([]);expect(s.zine).toBeNull();expect(s.cafe).toEqual({tray:[],served:[]});expect(Object.values(s.hands).every(h=>h.plays===0&&!h.done));
   expect(GOALS.find(g=>g.id==='display')!.met(s)).toBe(true);});

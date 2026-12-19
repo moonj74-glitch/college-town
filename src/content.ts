@@ -245,13 +245,18 @@ export function wayTo(from:AreaId,to:AreaId){if(from===to)return '';
 
 // Hands-on activities (v0.10). They keep their own progress, apart from the ten Campus Life badges,
 // so nothing earned before this update (badges, the certificate) can be taken away.
-export const HAND_IDS=['bridge','zine','cafe'] as const;
+export const HAND_IDS=['bridge','zine','cafe','career-radiology','career-mechanic','career-coding','career-chef'] as const;
 export type HandId=typeof HAND_IDS[number];
 export interface HandDef {name:string;place:string;area:AreaId;who:string;keep:string;flags:readonly string[]}
 export const HANDS:Record<HandId,HandDef>={
  bridge:{name:'Gus’s Paper Bridge',place:'the paper bridge table in the Make Lab, by the pegboard',area:'lab',who:'Gus',keep:'paper-bridge',flags:['tested','brief1','brief2','brief3']},
  zine:{name:'Theo’s Mini Zine',place:'the art club table on the east side of the quad',area:'quad',who:'Theo',keep:'framed-zine',flags:['pinned']},
  cafe:{name:'Dev’s Beanery Round',place:'the Beanery window on the west side of the quad',area:'quad',who:'Dev',keep:'beanery-mug',flags:['served','helped']},
+ // v0.14-draft section G3 (2026-12-18): career try-outs. Wording DRAFT — REVIEW_SHEET.md section 12.
+ 'career-radiology':{name:'Imaging Tech Try-Out',place:'the imaging club table in the Student Commons',area:'commons',who:'the imaging club volunteer',keep:'rad-pin',flags:['scans','modality','alara']},
+ 'career-mechanic':{name:'Mechanic Try-Out',place:'the training bench in the Make Lab',area:'lab',who:'the shop mentor',keep:'mech-wrench',flags:['diag','ordered','shop-safe']},
+ 'career-coding':{name:'Developer Try-Out',place:'the coding club corner of the Hollis Library',area:'library',who:'the coding club',keep:'code-sticker',flags:['isolated','fixed']},
+ 'career-chef':{name:'Line Cook Try-Out',place:'the practice kitchen counter in the Student Commons',area:'commons',who:'the kitchen lead',keep:'chef-towel',flags:['sequenced','temps-safe','clean-kitchen','on-time']},
 };
 // Keepsakes you earn by doing, not ones found lying around. They join the room display, but the
 // count of 18 finds (and everything that depends on it) stays exactly as it was.
@@ -260,6 +265,11 @@ export const KEEPS:Keep[]=[
  {id:'paper-bridge',name:'Paper bridge model',blurb:'One sheet of printer paper, folded until it meant it. Gus signed the base: “Tested.”',from:'bridge'},
  {id:'framed-zine',name:'Your framed zine cover',blurb:'Your own cover, framed by Theo. The original is pinned to the notice board.',from:'zine'},
  {id:'beanery-mug',name:'Beanery mug',blurb:'Green, chipped on purpose (Dev says), with a tiny bean on the side. Thanks for the round.',from:'cafe'},
+ // Section G3 career keepsakes (blurb wording DRAFT — REVIEW_SHEET.md section 12).
+ {id:'rad-pin',name:'Imaging club pin',blurb:'A small enamel pin shaped like a lead apron: “Read first, expose second.”',from:'career-radiology'},
+ {id:'mech-wrench',name:'Training-bench wrench',blurb:'A 10 mm combination wrench from the practice bench, tagged with your name.',from:'career-mechanic'},
+ {id:'code-sticker',name:'“It works now” sticker',blurb:'A laptop sticker from the coding club: a little bug with a line through it.',from:'career-coding'},
+ {id:'chef-towel',name:'Line cook’s towel',blurb:'A folded kitchen towel embroidered with your station number. Smells faintly of garlic.',from:'career-chef'},
 ];
 export const KEEP_IDS=KEEPS.map(k=>k.id);
 // Name, story and origin of anything you can display: a find or an earned keepsake.

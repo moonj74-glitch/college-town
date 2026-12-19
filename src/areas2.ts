@@ -145,6 +145,9 @@ export function buildLibrary(shared:Shared):Area{
  a.obstacles.push([-3.4,-4.6,1.4,.7]);a.targets.push({id:'act:college-history',label:'Study the college-history display',pos:V(-3.4,1.2,-4.3),reach:2.4});
  b.box(1.0,1.7,.35,'#5a3a2a',4.6,.85,3.2);sign(s,'STUDY SKILLS\nTest prep',.9,.3,4.6,1.85,3.2,{bg:'#5a3a2a',fg:'#f6e7c4',size:56});
  a.obstacles.push([4.6,3.2,1.2,.55]);a.targets.push({id:'act:test-prep',label:'Browse the study-skills shelf',pos:V(4.6,1.2,3.2),reach:2.4});
+ // Section G3 (v0.14-draft): coding club corner (career try-out).
+ b.box(1.2,.75,.7,'#5a3a2a',.6,.37,3.8);sign(s,'CODING CLUB\nDeveloper try-out',1.1,.3,.6,1.05,3.8,{bg:'#5a3a2a',fg:'#f6e7c4',size:52});
+ a.obstacles.push([.6,3.8,1.4,.9]);a.targets.push({id:'act:career-coding',label:'Try a developer ticket',pos:V(.6,1.2,3.8),reach:2.4});
  const ines=addNpc(a,'ines',person(LOOKS.ines),-5.2,-5,.05);a.targets.push({id:'npc:ines',label:'Talk with Ines',pos:V(-5.2,1.5,-5),reach:3.4});
  {const ib=new Builder(ines.body);ib.box(.02,.3,.02,'#c9a04a',0,1.22,.17);ib.box(.08,.1,.01,'#efe2c2',0,1.06,.18);ib.flush();}
  // Writing Center corner.

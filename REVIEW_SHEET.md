@@ -138,3 +138,12 @@ All structure built per Jason's overnight assignment; every string below is unre
 - [ ] `src/acts/test-prep.ts` — formats/tips text (LSAT "Analytical Reasoning" noted as format-changed, high-level only), 7-day plan builder wording, quiz. Badge "Prepared Mind".
 - [ ] New venue sign/place strings in `src/areas4.ts` / `src/areas2.ts` (ADMISSIONS, ADVISING, DRINKING LAW & SAFETY, MONEY & GPA LAB, COLLEGE HISTORY, STUDY SKILLS) and the Campus Life board sign now reading "Things to try" instead of "Ten things to try".
 - [ ] Design consequence (with section 10 item): Campus Life is now 18 activities; certificate requires all current acts. Approve or request bonus-only counting.
+
+## 12. Section G3 career try-outs wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+Four complete profession mini-games built as structure per Jason's overnight assignment; every string unreviewed.
+
+- [ ] `src/acts/careers.ts` — ALL content tables: `MODALITIES`, `SCANS` (synthetic scan grids, not real patient data), `ALARA` radiation-safety text, `SYMPTOMS`/`CAUSES`/`TESTS`/`MECH_CASES`/`SHOP_SAFETY`, `BUGS` (pseudocode listings), `TICKETS`/`BOARD_PLANS`, `CAREER_FACTS` (pay/entry-path facts are explicitly APPROXIMATE — no specific salaries stated), `CAREER_KEEPS` blurbs, and all intro/debrief copy for radiology, mechanic, coding and chef.
+- [ ] Food-safety temperatures use US FDA Food Code values (74 °C poultry, 60 °C hot holding) — confirm US framing is wanted.
+- [ ] New `HANDS`/`KEEPS` metadata in `src/content.ts` (names, places, who, keepsake names/blurbs) and venue signs in `src/areas.ts`/`src/areas2.ts`/`src/areas4.ts` (IMAGING CLUB, TRAINING BENCH, CODING CLUB, PRACTICE KITCHEN).
+- [ ] Schema 6→7 migration (new content gains fresh defaults under existing progress) — design note, not wording; old saves verified loading in unit and browser tests.

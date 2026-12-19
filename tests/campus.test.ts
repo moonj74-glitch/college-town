@@ -14,7 +14,7 @@ import {GOALS,cornerScore,clearPath} from '../src/acts/corner';
 
 describe('save schema v5: Campus Life progress',()=>{
  it('a fresh visit has all ten activities untried and the original room',()=>{const s=fresh();expect(Object.keys(s.acts)).toEqual([...ACT_IDS]);expect(actsDone(s)).toBe(0);expect(s.corner).toEqual({wall:0,display:[]});});
- it('version 4 saves gain empty progress; version 4 data with campus decorations is rejected',()=>{const {acts:_a,corner:_c,keeps:_kp,hands:_h,zine:_z,cafe:_cf,...v4}={...fresh(),schemaVersion:4} as Record<string,unknown>;const s=validate(v4);expect(s.schemaVersion).toBe(6);expect(s.acts.kitchen.plays).toBe(0);
+ it('version 4 saves gain empty progress; version 4 data with campus decorations is rejected',()=>{const {acts:_a,corner:_c,keeps:_kp,hands:_h,zine:_z,cafe:_cf,...v4}={...fresh(),schemaVersion:4} as Record<string,unknown>;const s=validate(v4);expect(s.schemaVersion).toBe(7);expect(s.acts.kitchen.plays).toBe(0);
   const bad={...v4,room:{placed:[{id:'globe',cell:0,rot:0}],printHung:false}};expect(()=>validate(bad)).toThrow();});
  it('finishing keeps the best score, counts plays, passes at 60 and only accepts known milestones',()=>{let s=fresh();s=finishAct(s,'kitchen',40,60,['r-omelet','nonsense']);expect(s.acts.kitchen).toEqual({plays:1,best:40,done:false,flags:['r-omelet']});
   s=finishAct(s,'kitchen',85);s=finishAct(s,'kitchen',50);expect(s.acts.kitchen).toMatchObject({plays:3,best:85,done:true});expect(validate(s)).toEqual(s);});

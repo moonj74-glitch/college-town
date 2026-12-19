@@ -19,6 +19,7 @@ import { campusSkillsAct } from './campus-skills';
 import { drinkingLawAct } from './drinking-law';
 import { collegeHistoryAct } from './college-history';
 import { testPrepAct } from './test-prep';
+import { radiologyAct, mechanicAct, codingAct, chefAct } from './careers';
 import { GOALS, cornerScore } from './corner';
 import { bridge } from './bridge';
 import { zine } from './zine';
@@ -36,4 +37,4 @@ const corner:Activity={id:'corner',render(h:Host){const s=h.state();
 export const ACTIVITIES:Record<ActId,Activity>={counselor,apartment,aid,kitchen,wellness,timemachine,oddities,corner,popups,ecology,safety:safetyAct,'sexual-health':sexualHealthAct,applications:applicationsAct,money:moneyAct,'campus-skills':campusSkillsAct,'drinking-law':drinkingLawAct,'college-history':collegeHistoryAct,'test-prep':testPrepAct};
 
 // v0.10 hands-on activities: their own progress, opened the same way as Campus Life.
-export const HAND_ACTS:Record<HandId,{id:HandId;render(h:Host):void}>={bridge,zine,cafe};
+export const HAND_ACTS:Record<HandId,{id:HandId;render(h:Host):void}>={bridge,zine,cafe,'career-radiology':radiologyAct,'career-mechanic':mechanicAct,'career-coding':codingAct,'career-chef':chefAct};
