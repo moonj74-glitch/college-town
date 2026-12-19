@@ -2,7 +2,16 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.13 "the v0.12 review, and Show me the way"
+## Latest milestone: v0.14-draft "section G1: safety scenarios" (2026-12-18, Vibe Computer Code)
+
+- **Source:** `00516d9` (v0.13 tree) on new branch `vibe/20261218-sectionG`. Save schema 6, unchanged (new acts derive from `ACT_IDS`/`ACTS`; old saves verified loading in the browser suite).
+- **Added (Jason's overnight assignment, section G1):** two Campus Life activities in the existing Student Commons Wellness venue (no new building system): **Safety Scenarios** (`src/acts/safety.ts` — drink-covering practice, bystander 4-D moves, reporting paths with escalation when the first contact is unhelpful) and **Sexual Health Basics** (`src/acts/sexual-health.ts` — a SEPARATE, omission-safe module: banana-demo anatomy, sperm/egg, consent, contraception/STI high-level, where to get care). Age-appropriate 14–15, educational, not graphic, drinking framed as safety only.
+- **ALL WORDING IS DRAFT, awaiting Jason's audio review.** Every content table is marked in code and listed in `REVIEW_SHEET.md` section 10. Final wording is HELD per Jason's instruction.
+- **Design consequence flagged for Jason:** Campus Life now has 12 activities; the certificate and everything-done notice require ALL current acts (`ACT_IDS.length`), and hardcoded "ten"/"10" copy in `main.ts` was made dynamic. `tests/campus.mjs` gained a G1 check (both acts open from their real Commons targets and complete through the real `finishAct` pipeline) and its badge-count expectations are now dynamic. If Jason would rather new acts be bonus-only (certificate stays at the original ten), that is a small change — say so.
+- **Checks on this draft:** `tsc --noEmit` clean; vitest **131/131** (15 new in `tests/safety-acts.test.ts`); browser suites on installed Chrome via `CHROMIUM_EXECUTABLE` (no downloads): campus **21/21** (incl. the new G1 check), browser **26/26**, hands **13/13**, controls **10/10**, alive/town/way recorded in the filing note. Not tested: by ear, real phone, Safari, human playtest.
+- **Next:** section G2 (practical-life curriculum) and G3 (career try-outs), same pattern; Jason reviews the G1 wording in `REVIEW_SHEET.md` section 10.
+
+## Previous milestone: v0.13 "the v0.12 review, and Show me the way"
 
 - **Source:** started from `482a2e2` (v0.12.0 plus the v21 handoff). Review fix `e56a032`; feature `6ce8a19`. Save schema 6, unchanged.
 - **Review of v0.12** (Claude Code, plus Vibe Code independently): one real bug fixed. A restored backup kept the first-day list running. No map spoilers. Students block nothing, and a new walk-to check proves it. Three Vibe points rejected with reasons (see `CLAUDE.md`).

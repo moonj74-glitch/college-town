@@ -127,9 +127,27 @@ await check('Your Corner: earned decorations placed, three keepsakes displayed, 
  const a=await act(page,'corner');assert(a.done);const s=await state(page);assert.deepEqual(s.corner,{wall:2,display:['quad-rubber-duck','ginkgo-leaf','galaxy-marble']});
  assert.deepEqual(await page.evaluate(()=>{const r=window.__CT.world.areas.room.scene;return [r.getObjectByName('paint-wall').visible,r.getObjectByName('display-shelf').children.length];}),[true,3]);await resume(page);});
 
-await check('Journal and Where next show all ten badges; existing saves and rooms are untouched',async()=>{
- const s=await state(page);assert.equal(Object.values(s.acts).filter(a=>a.done).length,10);
- await page.keyboard.press('KeyJ');await click(page,'[data-tab="campus"]');assert.equal((await page.$$('.where-next li.here')).length,10);await click(page,'[data-tab="next"]');assert.match(await page.textContent('#panel'),/Campus Life · 10 of 10 badges/);await resume(page);
+await check('G1 (v0.14-draft): safety and sexual-health acts open from their Commons targets and complete through the real pipeline',async()=>{
+ await travel(page,'commons');
+ for(const [id,x,z] of [['act:safety',5.4,-.9],['act:sexual-health',2.2,-.3]]){
+  await use(page,id,x,z);
+  await page.waitForSelector('#panel-title',{timeout:5000});
+  assert.ok((await page.textContent('#panel-title')).length>0,`panel title for ${id}`);
+  if(await page.isVisible('#resume'))await resume(page);
+ }
+ // Scoring itself is unit-tested (tests/safety-acts.test.ts); here completion goes
+ // through the real finishAct pipeline so flags are validated against ACTS metadata.
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=st.finishAct(s,'safety',100,60,['drink-smart','bystander','escalated','reported']);n=st.finishAct(n,'sexual-health',100,60,['consent','health-info','quiz-passed']);return n;});
+  return P.save();});
+ const s=await state(page);
+ assert.equal(s.acts.safety.done,true);assert.equal(s.acts['sexual-health'].done,true);
+});
+
+await check('Journal and Where next show every badge; existing saves and rooms are untouched',async()=>{
+ const s=await state(page);const done=Object.values(s.acts).filter(a=>a.done).length;const total=Object.keys(s.acts).length;
+ assert.equal(done,total);
+ await page.keyboard.press('KeyJ');await click(page,'[data-tab="campus"]');assert.equal((await page.$$('.where-next li.here')).length,total);await click(page,'[data-tab="next"]');assert.match(await page.textContent('#panel'),new RegExp('Campus Life · '+done+' of '+total+' badges'));await resume(page);
  assert.deepEqual(s.room.placed.filter(p=>['rug','lamp'].includes(p.id)).map(p=>p.id).sort(),['lamp','rug'],'starter decorations still placed');});
 
 await check('Progress survives a reload and a backup round trip',async()=>{

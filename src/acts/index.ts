@@ -1,4 +1,5 @@
-// All ten Campus Life activities. Your Corner's goals live here; its decorating stays in the room planner.
+// Campus Life activities. Your Corner's goals live here; its decorating stays in the room planner.
+// The set grows over time; ACTIVITIES is keyed by ActId from content.ts.
 import type { ActId } from '../content';
 import { type Activity, type Host, btn, bindId, esc } from './host';
 import { apartment } from './apartment';
@@ -10,6 +11,8 @@ import { timemachine } from './timemachine';
 import { ecology } from './ecology';
 import { oddities, counter } from './oddities';
 import { popups } from './popups';
+import { safetyAct } from './safety';
+import { sexualHealthAct } from './sexual-health';
 import { GOALS, cornerScore } from './corner';
 import { bridge } from './bridge';
 import { zine } from './zine';
@@ -24,7 +27,7 @@ const corner:Activity={id:'corner',render(h:Host){const s=h.state();
   box.innerHTML=`<p class="eyebrow">THEO’S ROOM TOUR <span>${sc}/100</span></p>${GOALS.map(g=>`<p>${esc(g.theo[g.met(st)?0:1])}</p>`).join('')}<p><b>${sc>=100?'“Ten out of ten. I’m putting this room in a zine.”':sc>=60?'“Honestly? I’d live here.”':'“It’s getting there. Want to try a couple of the goals?”'}</b></p>`;
   h.finish('corner',sc,met);});
 }};
-export const ACTIVITIES:Record<ActId,Activity>={counselor,apartment,aid,kitchen,wellness,timemachine,oddities,corner,popups,ecology};
+export const ACTIVITIES:Record<ActId,Activity>={counselor,apartment,aid,kitchen,wellness,timemachine,oddities,corner,popups,ecology,safety:safetyAct,'sexual-health':sexualHealthAct};
 
 // v0.10 hands-on activities: their own progress, opened the same way as Campus Life.
 export const HAND_ACTS:Record<HandId,{id:HandId;render(h:Host):void}>={bridge,zine,cafe};

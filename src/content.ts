@@ -61,9 +61,11 @@ export const ROOM_CELLS=9;
 // Room 2B wall paints (Your Corner). Index 0 is the original sage.
 export const PAINTS:[string,string][]=[['Sage','#a9bfa8'],['Butter','#e9d39a'],['Lake','#9bb6cf'],['Terracotta','#d49a7a'],['Plum','#b79ab7'],['Chalk','#e8e2d4']];
 
-// Campus Life (v0.7): ten activities around College Town. Each saves plays, a best score (0–100),
-// whether it has been completed, and a few named milestones (flags).
-export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology'] as const;
+// Campus Life (v0.7): activities around College Town. Each saves plays, a best score (0–100),
+// whether it has been completed, and a few named milestones (flags). The set grows over
+// time (v0.14-draft added safety + sexual-health); UI copy uses ACT_IDS.length, not a
+// hardcoded count.
+export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology','safety','sexual-health'] as const;
 export type ActId=typeof ACT_IDS[number];
 export interface ActDef {name:string;place:string;area:AreaId;badge:string;who:string;flags:readonly string[]}
 export const ACTS:Record<ActId,ActDef>={
@@ -77,6 +79,9 @@ export const ACTS:Record<ActId,ActDef>={
  corner:{name:'Your Corner',place:'the room planner in Room 2B',area:'room',badge:'Homebody',who:'you',flags:['nook','light','path','display','paint']},
  popups:{name:'Courtyard Pop-Ups',place:'the events office in the Student Commons',area:'commons',badge:'Crowd Pleaser',who:'Dev, Theo and Rosa',flags:['market','showcase','openhouse','stand']},
  ecology:{name:'Campus Ecology',place:'the field kit by the lawn on the quad',area:'quad',badge:'Field Notes',who:'Rosa, the birdwatcher',flags:['survey','experiment','strip','lights','leaves']},
+ // v0.14-draft (section G1, 2026-12-18): wording DRAFT awaiting Jason's audio review — see REVIEW_SHEET.md.
+ safety:{name:'Safety Scenarios',place:'the wellness peer-educator table in the Student Commons',area:'commons',badge:'Safe Keeper',who:'the wellness peer educators',flags:['drink-smart','bystander','escalated','reported']},
+ 'sexual-health':{name:'Sexual Health Basics',place:'the health-resource shelf in the Student Commons',area:'commons',badge:'Health Smart',who:'the campus health educator',flags:['consent','health-info','quiz-passed']},
 };
 export const actDef=(id:ActId)=>ACTS[id];
 

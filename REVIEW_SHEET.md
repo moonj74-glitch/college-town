@@ -112,3 +112,16 @@ These need a check. The history items should get the qualified review that `CLAU
 - Nobody has listened to the music or the voices. Levels were measured, not heard.
 - A real iPhone or Android phone, Safari, Firefox and a real screen reader are untested.
 - No human playtest of difficulty, fun or comfort.
+
+## 10. Section G1 wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+Everything below is invented draft wording built as STRUCTURE per Jason's overnight assignment; final wording is HELD until Jason listens. Nothing here has been reviewed by a person.
+
+- [ ] `src/acts/safety.ts` — every string in `SCENARIOS` (6 scenario titles/texts, all choice labels and `say` feedback): unattended cup, own-drink habits, suspected tampering + get help; bystander distract/delegate/escalate scenarios.
+- [ ] `src/acts/safety.ts` — `BYSTANDER_MOVES` (Distract / Delegate / Delay / Direct wording).
+- [ ] `src/acts/safety.ts` — `CONTACTS` names and when-to-use text (friend, RA, security, Title IX, counseling, emergency). These are GENERIC example campus paths with "verify your own campus" framing; real contact names/phones/offices are deliberately not invented.
+- [ ] `src/acts/safety.ts` — intro/disclaimer/result copy and the badge name "Safe Keeper".
+- [ ] `src/acts/sexual-health.ts` — all `LESSONS` text (5 lessons), especially the banana-demonstration anatomy phrasing, the sperm/egg lesson, consent/boundaries, the contraception/STI high-level lesson (including any abstinence sentence), and the where-to-get-info/care lesson.
+- [ ] `src/acts/sexual-health.ts` — all 5 `QUIZ` questions, options and `why` explanations; intro/result copy; badge name "Health Smart".
+- [ ] `src/content.ts` / `src/areas4.ts` — the new `place`/`who`/sign strings ("Safety Scenarios", "Sexual Health Basics", "SAFETY · Peer educators", "HEALTH · RESOURCES").
+- [ ] Design consequence: Campus Life grew from 10 to 12 activities and the certificate now requires all current acts (was hardcoded "ten"). Approve, or ask for bonus-only counting.

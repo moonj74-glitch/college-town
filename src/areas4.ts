@@ -47,6 +47,13 @@ export function buildCommons(_shared:Shared):Area{
  for(const x of [2.7,4.5]){b.blob(.42,'#c98bc2',x,.3,-3.4,{scale:[1,.6,1]},2);}b.cyl(.18,.35,'#b7714a',5.6,.17,-3.9);for(let i=0;i<7;i++){const q=i/7*Math.PI*2;b.cone(.06,.5,'#5f8a4f',5.6+Math.cos(q)*.1,.6,-3.9+Math.sin(q)*.1,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}
  sign(s,'WELLNESS CENTER\nRest · Move · Talk',2,.6,3.6,2.6,-4.72,{bg:'#6f8d80',fg:'#f6f1e2',size:72});
  a.obstacles.push([2.7,-3.4,.9,.9],[4.5,-3.4,.9,.9]);a.targets.push({id:'act:wellness',label:'Step into the Wellness Center',pos:V(3.6,1.2,-3.3),reach:2.8});
+ // Section G1 (v0.14-draft): safety peer-educator table + health-resource shelf, same Commons
+ // venue, no new building system. Wording DRAFT awaiting Jason's audio review (REVIEW_SHEET.md).
+ // Platform builds that omit the sexual-health module must omit its target and registration too.
+ b.box(1.2,.75,.7,'#c9a86a',5.4,.37,-2.2);sign(s,'SAFETY\nPeer educators',1.1,.3,5.4,1.0,-2.2,{bg:'#6f8d80',fg:'#f6f1e2',size:60});
+ a.obstacles.push([5.4,-2.2,1.4,.9]);a.targets.push({id:'act:safety',label:'Talk to the safety peer educators',pos:V(5.4,1.2,-2.2),reach:2.4});
+ b.box(1.0,1.6,.35,'#9bbf8a',2.2,.8,-1.6);sign(s,'HEALTH\nRESOURCES',.9,.3,2.2,1.75,-1.6,{bg:'#6f8d80',fg:'#f6f1e2',size:60});
+ a.obstacles.push([2.2,-1.6,1.2,.55]);a.targets.push({id:'act:sexual-health',label:'Browse the health-resource shelf',pos:V(2.2,1.2,-1.6),reach:2.4});
  // Common Kitchen (east).
  b.box(.8,.92,3.6,'#e9e1cf',6.95,.46,-.4);b.box(.86,.06,3.7,'#6f8d80',6.95,.95,-.4);b.box(.7,.04,.5,'#2f2f2f',6.95,.99,-1.4);for(const z of [-1.55,-1.25])b.cyl(.09,.01,'#c6683f',6.95,1.02,z);
  b.box(.4,.15,.5,'#9aa3a0',6.95,1.0,.4);b.box(.8,1.9,.8,'#dfe3e0',6.95,.95,1.9);b.box(.02,1.7,.02,'#9aa3a0',6.54,1,1.65);
