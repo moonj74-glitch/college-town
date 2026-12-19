@@ -27,7 +27,7 @@ describe('the first-day list',()=>{
   expect(steps(fd,s,'library').find(x=>x.id==='hello')!.hint).toBe('');expect(steps(fd,s,'party').find(x=>x.id==='keepsake')!.hint).toBe('');expect(nextLine(fd,s,'party')).toBe('First day · Say hello to a neighbor.');});
  it('never shows for a visit that did not start it, and never touches the save',()=>{
   let s:Save=collect(fresh(),'quad-rubber-duck');s=met(s,'theo');expect(nextLine(OFF,s,'quad')).toBe('');expect(nextLine(parse(null),fresh(),'quad')).toBe('');
-  /* The save format is exactly what it was: schema 6, and a round trip through validation changes nothing. */
+  /* A round trip through validation changes nothing: schema 7, same fields. */
   expect(Object.keys(fresh()).sort()).toEqual(['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);expect(fresh().schemaVersion).toBe(7);expect(validate(JSON.parse(JSON.stringify(s)))).toEqual(s);});
 });
 

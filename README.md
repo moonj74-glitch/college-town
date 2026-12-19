@@ -56,7 +56,7 @@ Ten things to try, inside the same town. Each has a full scenario, a result scre
 - **Conversations keep the speaker in view.** The talk panel docks along the bottom (or the side on a wide, short screen) and the view shifts so you can see who you’re talking with.
 - **Music.** One original College Town theme, arranged for each place: plucked on the afternoon quad, playful in the Make Lab, mellow at home, bells at dusk on Library Hill, sparse in the library, an oom-pah at the party. It steps back while someone speaks.
 - **Passers-by.** Three students walk the quad and two walk Library Hill, finding their own way around; they stop and wave if you’re close and step aside if you crowd them. A mallard waddles the quad by day and quacks when you come near.
-- **Volumes.** Settings has Music and Voices sliders beside Sound volume. Those two are remembered on the device, not in your saved visit, so the save format is unchanged (version 6).
+- **Volumes.** Settings has Music and Voices sliders beside Sound volume. Those two are remembered on the device, not in your saved visit, so the save format is unchanged by them (current format: version 7).
 - Reduced motion keeps everyone still, shows lines at once and skips the view glide.
 
 ## Hands-on (v0.10)
@@ -129,7 +129,7 @@ Saves belong to a browser and origin. Changing the hostname, port, browser or de
 
 ## Save behavior
 
-Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept. Version 3 adds Level 2 notes, version 4 the capsule for 2126, version 5 Campus Life progress and Your Corner, and version 6 (v0.10) your earned keepsakes, hands-on progress, your zine cover and a Beanery tray in progress, with no limit on how many keepsakes are on display. Every earlier version still loads; a version 5 save keeps its three display picks first and shows every other find after them.
+Dedicated database: `college-town-v01`, object store `progress`, key `save`. The name is unchanged from v0.1, so existing visits load. No other game's data is read or changed. The schema is `Save` and `validate` in `src/state.ts`. Version 2 adds the current area, sound volume, avatar, room layout, case notes and people met. Version 1 saves and backups are upgraded automatically: the duck, display choice, settings and position are kept. Version 3 adds Level 2 notes, version 4 the capsule for 2126, version 5 Campus Life progress and Your Corner, and version 6 (v0.10) your earned keepsakes, hands-on progress, your zine cover and a Beanery tray in progress, with no limit on how many keepsakes are on display. Version 7 (v0.14-draft) adds no fields; it merges fresh defaults under saved activity progress so older saves keep loading as content grows. Every earlier version still loads; a version 5 save keeps its three display picks first and shows every other find after them.
 
 Writes are serialized; "Saved" means a write transaction completed. Failed saves keep the live visit available for export. JSON restore validates before showing a confirmation and commits before replacing live progress. Existing unreadable stored data stays untouched; a temporary session is clearly labeled. One tab plays at a time: a second tab offers “Play here instead”, and the first tab saves and steps aside.
 
@@ -137,9 +137,9 @@ Browser data can be removed, and home-screen installation is not a permanent-sav
 
 ## Tests and evidence
 
-- `npm test`: 116 tests (39 state, room, case and lab tests, 16 Campus Life rule tests, 5 touch-stick tests, 14 v0.10 tests for save schema 6, the display and the hands-on rules, 16 v0.11 tests for voices, music, poses and pathfinding, 22 v0.12 tests for the map, the first-day list, the students and the tray, and 4 v0.13 tests for Show me the way), including fake IndexedDB round trips, v1 migration and injected failures.
+- `npm test`: 215 tests across 13 files (39 state and save tests, 5 schema 6→7 migration tests, 16 Campus Life rule tests, 15 G1 safety-act tests, 23 and 25 G2 curriculum tests, 31 G3 career try-out tests, 14 hands-on tests, 16 voices/music/poses tests, 13 map tests, 9 town tests, 5 touch-stick tests and 4 Show-me-the-way tests), including fake IndexedDB round trips, earlier-version migrations and injected failures.
 - `node tests/browser.mjs`: 26 browser checks covering all three levels, the next-step guide and two open tabs, using Playwright and a temporary Vite server. They cover movement and collision, every findable (reachable and in plain sight), doors, conversations and declines, the full case and the reveal path, room decorating (including never trapping the player), the avatar, save/reload, backup failure paths, v0.1 backup upgrade, pointer lock, Escape handling, and phone touch and layout. Install a browser first with `npx playwright install chromium`, or set `CHROMIUM_EXECUTABLE` (and optional JSON `CHROMIUM_ARGS`).
-- `node tests/campus.mjs`: browser checks that play all ten Campus Life activities through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
+- `node tests/campus.mjs`: browser checks that play all 18 Campus Life activities and the four G3 career try-outs through the real interface, plus saves, reload, backup, v0.6 save upgrade, phone layout and keyboard focus.
 - `node tests/hands.mjs`: v0.10 browser checks: a schema 5 save upgrading from storage, each hands-on activity from discovery to keepsake, the café round across areas with a reload mid-round, all 21 keepsakes displayed apart and readable, display controls, replays, the room exit, export and fresh-profile restore, refused invalid imports, two tabs and the phone layout (touch emulation).
 - `node tests/alive.mjs`: v0.11 browser checks: neighbors moving, waving and blinking; the docked conversation with the speaker in view; typed captions, skip and say-again; a voice for every neighbor; a tune for every place; the two new volumes; walking students and the mallard; reduced motion; cheering at the party; pausing sound when hidden; and loudness measured offline (nothing clips, voices match). Audio is checked by schedule and measurement, not by ear.
 - `node tests/town.mjs`: v0.12 browser checks: the map (no keepsakes on it, every usable thing pinned, who is where matching each place), students indoors (nothing blocked), the carried tray, the bridge on Gus's table, the first-day list, and phone emulation.
@@ -162,14 +162,14 @@ The browser suite uses a development-only `?test=1` inspection interface for set
 - `src/models.ts`: people, ducks, findables, decorations, trees, benches, lamps, planters.
 - `src/content.ts`: areas, findables, decorations, avatar options, case flags, clues and hints.
 - `src/dialogue.ts`: what Gus, Theo and Rosa say.
-- `src/state.ts`: save schema (version 6), migrations from versions 1–5, validation, IndexedDB, queued writes, restore.
+- `src/state.ts`: save schema (version 7), migrations from versions 1–6, validation, IndexedDB, queued writes, restore.
 - `src/lab.ts`: experiment state machine and band data.
 - `src/portrait.ts`: avatar portrait SVG (dialogs and the room mirror).
 - `src/audio.ts`: procedural sound, plus the voice and music buses, limiter and ducking (v0.11).
 - `src/input.ts`: pointer lock, drag look, keyboard and independent touch pointers.
 - `src/style.css`: responsive interface and touch controls.
 - `src/areas4.ts`: the Student Commons, Apartment 3B, Your Corner's room pieces and the new quad spots (v0.7).
-- `src/acts/`: the ten Campus Life activities (`host.ts` is the shared framework) and the three hands-on activities (`bridge.ts`, `zine.ts`, `cafe.ts`, v0.10).
+- `src/acts/`: the 18 Campus Life activities (`host.ts` is the shared framework) and the seven hands-on activities (`bridge.ts`, `zine.ts`, `cafe.ts`, `careers.ts`).
 - `src/life.ts`: poses, neighbor animation, pathfinding, walking students and the mallard (v0.11).
 - `src/voice.ts`: turns a line into a timed plan of voice sounds and letters (v0.11).
 - `src/music.ts`: the theme, its arrangement for each place, instruments and the scheduler (v0.11).

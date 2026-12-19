@@ -4,7 +4,7 @@ One list of everything in the game that was invented or looked up along the way,
 
 How to use it: tick a box to approve, or write what to change next to the line. Nothing here has been reviewed by a person yet. Nothing in the game depends on a tick; this sheet only records decisions.
 
-Current as of v0.13.
+Sections 1–9 current as of v0.13; sections 10–12 (v0.14-draft, 2026-12-18) are DRAFT awaiting Jason's review.
 
 ## 1. People
 
