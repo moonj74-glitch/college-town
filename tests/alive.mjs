@@ -10,15 +10,21 @@ const out=process.env.QA_OUTPUT||'test-results';fs.mkdirSync(out,{recursive:true
 const server=await createServer({server:{host:'127.0.0.1',port:5178},logLevel:'error'});await server.listen();
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--enable-unsafe-swiftshader']});
 const results=[],errors=[];let current=null;
-const check=async(name,fn)=>{if(current)await current.evaluate(()=>{const d=document.querySelector('#panel');if(d&&d.open)document.querySelector('#resume')?.click();}).catch(()=>{});try{await fn();results.push({name,result:'PASS'});console.log('PASS',name);}catch(e){results.push({name,result:'FAIL',error:String(e)});console.log('FAIL',name,String(e));}};
+const check=async(name,fn)=>{try{if(current&&await current.locator('#panel[open] #resume').isVisible())await resume(current);await fn();results.push({name,result:'PASS'});console.log('PASS',name);}catch(e){results.push({name,result:'FAIL',error:String(e)});console.log('FAIL',name,String(e));}};
 const URL='http://127.0.0.1:5178/?test=1';
 async function boot(context,enter=true){const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(URL);await page.waitForSelector('#enter',{timeout:120000});if(enter){await page.click('#enter');await page.waitForTimeout(400);}return page;}
 const state=page=>page.evaluate(()=>window.__CT.progress.state);
 async function travel(page,to){await page.evaluate(to=>window.__CT.travel(to),to);await page.waitForFunction(to=>window.__CT.world.area.id===to,to);await page.waitForTimeout(500);}
 const stand=(page,x,z,yaw=0,pitch=0)=>page.evaluate(([x,z,yaw,pitch])=>{window.__CT.teleport(x,z,yaw);window.__CT.look(pitch);},[x,z,yaw,pitch]);
 // Stand at (x,z) facing a neighbor and press E.
-async function talkTo(page,id,x,z){await page.evaluate(([id,x,z])=>{const W=window.__CT.world,t=W.area.targets.find(t=>t.id==='npc:'+id);const dx=t.pos.x-x,dz=t.pos.z-z;window.__CT.teleport(x,z,Math.atan2(-dx,-dz));window.__CT.look(Math.atan2(t.pos.y-1.65,Math.hypot(dx,dz)));},[id,x,z]);await page.waitForTimeout(150);await page.keyboard.press('KeyE');await page.waitForSelector('#line');}
-const resume=async page=>{await page.click('#resume');await page.waitForTimeout(250);};
+async function talkTo(page,id,x,z,touch=false){
+ if(await page.locator('#panel[open] #resume').isVisible())await resume(page);
+ await page.evaluate(([id,x,z])=>{const W=window.__CT.world,t=W.area.targets.find(t=>t.id==='npc:'+id);if(!t)throw Error(`Neighbor ${id} is absent in ${W.area.id}`);const dx=t.pos.x-x,dz=t.pos.z-z;window.__CT.teleport(x,z,Math.atan2(-dx,-dz));window.__CT.look(Math.atan2(t.pos.y-1.65,Math.hypot(dx,dz)));},[id,x,z]);
+ await page.waitForFunction(id=>{const {world,input}=window.__CT;return input.active&&performance.now()>input.cooldown&&world.interaction?.id==='npc:'+id;},id,{timeout:8000});
+ if(touch)await page.locator('#action').tap();else await page.keyboard.press('KeyE');
+ await page.locator('#panel[open] #line').waitFor({state:'visible',timeout:8000});
+}
+const resume=async page=>{await page.locator('#panel[open] #resume').click();await page.waitForFunction(()=>window.__CT.input.active&&performance.now()>window.__CT.input.cooldown,null,{timeout:8000});};
 const joints=(page,id)=>page.evaluate(id=>{const r=window.__CT.world.area.npcs.find(n=>n.id===id).fig.rig;return [r.armL.rotation.x,r.armL.rotation.z,r.elbowL.rotation.x,r.armR.rotation.x,r.armR.rotation.z,r.elbowR.rotation.x,r.elbowR.rotation.z].map(v=>+v.toFixed(3));},id);
 const line=page=>page.evaluate(()=>({said:document.querySelector('#line .said').textContent.length,full:[...document.querySelector('#line').dataset.full].length,text:document.querySelector('#line').textContent,sr:document.querySelector('#panel .sr-only').textContent,skipOff:document.querySelector('#say-skip').disabled}));
 const sound=page=>page.evaluate(()=>{const s=window.__CT.sound;return {blips:s.stats.blips,quacks:s.stats.quacks,notes:s.music.scheduled,tune:s.music.tune,running:s.running};});
@@ -47,9 +53,9 @@ await check('Talking: the panel docks low, the speaker stays in view above it, a
 
 await check('The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work',async()=>{
  await talkTo(page,'theo',10.6,3.3);await page.waitForTimeout(500);const a=await line(page),s0=await sound(page);assert(s0.blips>0,'voice blips were played');
- await page.waitForFunction(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible,null,{timeout:8000}).catch(()=>{});
+ await page.waitForFunction(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible,null,{timeout:8000});
  await page.click('[data-topic="path"]');await page.waitForTimeout(350);const b=await line(page);assert(b.said>0&&b.said<b.full,'a new line starts typing');assert.equal(b.skipOff,false);
- assert(await page.evaluate(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible||true));const j1=await joints(page,'theo');await page.waitForTimeout(400);assert.notDeepEqual(await joints(page,'theo'),j1,'gesturing while speaking');
+ const j1=await joints(page,'theo');await page.waitForTimeout(400);assert.notDeepEqual(await joints(page,'theo'),j1,'gesturing while speaking');
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.topic),'path','keyboard focus stays on the topic you chose');
  await page.focus('#say-skip');await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement?.id),'say-again','focus moves on when Skip switches off');const c=await line(page);assert.equal(c.said,c.full,'skip shows the whole line');assert.equal(c.skipOff,true);const n=(await sound(page)).blips;await page.waitForTimeout(700);assert.equal((await sound(page)).blips,n,'and the voice stops');
  assert.equal(await page.evaluate(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.smile.visible),true,'mouth closes into a smile');
@@ -64,19 +70,20 @@ await check('Each neighbor speaks in their own voice, on every level',async()=>{
  for(const id of ['rosa','gus','dev','ines','sam'])assert(heard[id]>3,`${id} spoke (${heard[id]} blips)`);});
 
 await check('Music: a tune for each place, changing as you travel',async()=>{const seen={};
- for(const [area,tune] of [['library','library'],['hill','hill'],['quad','quad'],['lab','lab'],['room','home'],['commons','commons'],['party','party']]){if((await state(page)).player.area!==area||true)await travel(page,area);const a=await sound(page);assert.equal(a.tune,tune);await page.waitForTimeout(1500);const b=await sound(page);assert(b.notes>a.notes,`${tune} keeps playing`);seen[tune]=b.notes-a.notes;}
+ for(const [area,tune] of [['library','library'],['hill','hill'],['quad','quad'],['lab','lab'],['room','home'],['commons','commons'],['party','party']]){if((await state(page)).player.area!==area)await travel(page,area);const a=await sound(page);assert.equal(a.tune,tune);await page.waitForFunction(n=>window.__CT.sound.running&&window.__CT.sound.music.scheduled>n,a.notes,{timeout:12000});const b=await sound(page);assert(b.notes>a.notes,`${tune} keeps playing`);seen[tune]=b.notes-a.notes;}
  assert((await sound(page)).running);await travel(page,'quad');});
 
 await check('Music and Voices have their own volume, remembered on this device; the save format is unchanged',async()=>{
+ if((await state(page)).player.area!=='quad')await travel(page,'quad');
  await page.click('#pause');await page.click('#settings');await page.fill('#music-level','0');await page.dispatchEvent('#music-level','input');await page.fill('#voice-level','0');await page.dispatchEvent('#voice-level','input');
  assert.deepEqual(JSON.parse(await page.evaluate(()=>localStorage.getItem('college-town-audio'))),{music:0,voice:0});await resume(page);
  const a=await sound(page);await page.waitForTimeout(1500);assert.equal((await sound(page)).notes,a.notes,'music is off');
  await talkTo(page,'theo',10.6,3.3);await page.waitForTimeout(800);const l=await line(page);assert(l.said>3,'the line still types with voices off');assert.equal((await sound(page)).blips,a.blips,'and no voice sounds');await resume(page);
- const s=await state(page);assert.equal(s.schemaVersion,6);assert.deepEqual(Object.keys(s.settings).sort(),['fov','invertY','reducedMotion','sensitivity','snapTurn','textSize','volume']);
+ const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s.settings).sort(),['fov','invertY','reducedMotion','sensitivity','snapTurn','textSize','volume']);
  await page.evaluate(()=>window.__CT.progress.save());await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(400);
  await page.click('#pause');await page.click('#settings');assert.equal(await page.inputValue('#music-level'),'0');assert.equal(await page.inputValue('#voice-level'),'0');
  await page.fill('#music-level','70');await page.dispatchEvent('#music-level','input');await page.fill('#voice-level','80');await page.dispatchEvent('#voice-level','input');await resume(page);
- const b=await sound(page);await page.waitForTimeout(1500);assert((await sound(page)).notes>b.notes,'music is back');});
+ const b=await sound(page);await page.waitForFunction(n=>window.__CT.sound.running&&window.__CT.sound.music.scheduled>n,b.notes,{timeout:12000});assert((await sound(page)).notes>b.notes,'music is back');});
 
 await check('Students walk the quad on clear ground, stop for you, and never block what you are aiming at',async()=>{await travel(page,'quad');await stand(page,14,12);
  const sample=()=>page.evaluate(()=>{const a=window.__CT.world.area;return a.walkers.map(w=>({x:w.x,z:w.z,duck:!!w.look.duck,moving:w.moving,free:window.__CT.world.inBounds(w.x,w.z)&&!a.obstacles.some(([cx,cz,ww,d])=>Math.abs(w.x-cx)<ww/2+.25&&Math.abs(w.z-cz)<d/2+.25)}));});
@@ -123,11 +130,11 @@ await check('Loudness, measured offline at full volume: nothing clips, voices ma
 
 await check('Phone (touch emulation): upright, the panel is below the speaker; sideways, it is beside them',async()=>{
  const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const p=await boot(c);
- await talkTo(p,'theo',10.6,3.3);await p.waitForTimeout(900);let f=await framing(p,'theo');assert(f.top>f.h*.35&&f.bottom>=f.h-1,'docked at the bottom');assert(f.y>0&&f.y<f.top-10&&f.x>20&&f.x<f.w-20,`face above the panel (${Math.round(f.x)},${Math.round(f.y)})`);
+ await talkTo(p,'theo',10.6,3.3,true);await p.waitForTimeout(900);let f=await framing(p,'theo');assert(f.top>f.h*.35&&f.bottom>=f.h-1,'docked at the bottom');assert(f.y>0&&f.y<f.top-10&&f.x>20&&f.x<f.w-20,`face above the panel (${Math.round(f.x)},${Math.round(f.y)})`);
  assert(await p.evaluate(()=>[...document.querySelectorAll('#panel button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.right<=innerWidth+1&&r.height>=36;})),'buttons fit and are tappable');
- await p.screenshot({path:out+'/alive-phone-talk.png'});await p.click('#resume');await p.waitForTimeout(200);
- await p.setViewportSize({width:844,height:390});await p.waitForTimeout(400);if(await p.$('#resume'))await p.click('#resume');
- await talkTo(p,'theo',10.6,3.3);await p.waitForTimeout(900);f=await framing(p,'theo');assert(f.left>f.w*.35&&f.top<=1,'docked at the side');assert(f.x>10&&f.x<f.left-10&&f.y>10&&f.y<f.h-10,`face beside the panel (${Math.round(f.x)},${Math.round(f.y)})`);
+ await p.screenshot({path:out+'/alive-phone-talk.png'});await resume(p);
+ await p.setViewportSize({width:844,height:390});await p.waitForTimeout(400);if(await p.locator('#panel[open] #resume').isVisible())await resume(p);
+ await talkTo(p,'theo',10.6,3.3,true);await p.waitForTimeout(900);f=await framing(p,'theo');assert(f.left>f.w*.35&&f.top<=1,'docked at the side');assert(f.x>10&&f.x<f.left-10&&f.y>10&&f.y<f.h-10,`face beside the panel (${Math.round(f.x)},${Math.round(f.y)})`);
  await p.screenshot({path:out+'/alive-phone-wide.png'});await c.close();});
 
 await check('No uncaught page errors',async()=>assert.deepEqual(errors,[]));
