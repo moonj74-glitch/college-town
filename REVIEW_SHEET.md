@@ -125,3 +125,16 @@ Everything below is invented draft wording built as STRUCTURE per Jason's overni
 - [ ] `src/acts/sexual-health.ts` — all 5 `QUIZ` questions, options and `why` explanations; intro/result copy; badge name "Health Smart".
 - [ ] `src/content.ts` / `src/areas4.ts` — the new `place`/`who`/sign strings ("Safety Scenarios", "Sexual Health Basics", "SAFETY · Peer educators", "HEALTH · RESOURCES").
 - [ ] Design consequence: Campus Life grew from 10 to 12 activities and the certificate now requires all current acts (was hardcoded "ten"). Approve, or ask for bonus-only counting.
+
+## 11. Section G2 curriculum wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+All structure built per Jason's overnight assignment; every string below is unreviewed draft wording.
+
+- [ ] `src/acts/applications.ts` — all 11 scenarios and choice feedback (applications/letters, recommendations, volunteering), the recommender picker, and specifically the **"why not your mom"** scenario wording. Badge "Strong Candidate".
+- [ ] `src/acts/money.ts` — all 9 scenarios, the aid-offer numbers (made-up example: $24,000 cost / $8,400 gap), subsidized-vs-unsubsidized wording, FAFSA/loan explanations, borrow choices, and the GPA-lab transcript/arithmetic examples. Badge "Money Smart".
+- [ ] `src/acts/campus-skills.ts` — map/syllabus quiz content, weightedGrade examples, office-hours and roommate scenario scripts. Badge "Campus Smart".
+- [ ] `src/acts/drinking-law.ts` — `LAW_FACTS` and all 6 scenarios: age 21; standard drink ≈14 g alcohol (12-oz beer 5% / 5-oz wine 12% / 1.5-oz shot 40%); "one drink an hour max" pacing; 0.08% BAC limit (drivers 21+), zero-tolerance under 21; poisoning signs + 911; Good-Samaritan framing ("policies vary — verify your campus"). Safety-only framing, never endorsement. Badge "Safety First".
+- [ ] `src/acts/college-history.ts` — `HISTORY_FACTS` incl. **Kent State, May 4 1970**: Ohio National Guard fired on anti-war protesters; four killed (Krause, Miller, Scheuer, Schroeder — **confirm name inclusion is wanted**), nine wounded; sources labeled (Kent State University Libraries, U.S. National Archives); documented-vs-fiction labels. Badge "History Keeper".
+- [ ] `src/acts/test-prep.ts` — formats/tips text (LSAT "Analytical Reasoning" noted as format-changed, high-level only), 7-day plan builder wording, quiz. Badge "Prepared Mind".
+- [ ] New venue sign/place strings in `src/areas4.ts` / `src/areas2.ts` (ADMISSIONS, ADVISING, DRINKING LAW & SAFETY, MONEY & GPA LAB, COLLEGE HISTORY, STUDY SKILLS) and the Campus Life board sign now reading "Things to try" instead of "Ten things to try".
+- [ ] Design consequence (with section 10 item): Campus Life is now 18 activities; certificate requires all current acts. Approve or request bonus-only counting.

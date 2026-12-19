@@ -144,6 +144,28 @@ await check('G1 (v0.14-draft): safety and sexual-health acts open from their Com
  assert.equal(s.acts.safety.done,true);assert.equal(s.acts['sexual-health'].done,true);
 });
 
+await check('G2 (v0.14-draft): six curriculum acts open from their venue targets and complete through the real pipeline',async()=>{
+ for(const [id,x,z,area] of [['act:applications',-3.6,2.2,'commons'],['act:campus-skills',.4,3.5,'commons'],['act:drinking-law',3.5,0,'commons'],['act:money',5.2,-.2,'library'],['act:college-history',-3.4,-3.1,'library'],['act:test-prep',4.2,4,'library']]){
+  await travel(page,area);
+  await use(page,id,x,z);
+  await page.waitForSelector('#panel-title',{timeout:5000});
+  assert.ok((await page.textContent('#panel-title')).length>0,`panel title for ${id}`);
+  if(await page.isVisible('#resume'))await resume(page);
+ }
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=s;const done=(id,flags)=>{n=st.finishAct(n,id,100,60,flags);};
+   done('applications',['apps-smart','rec-smart','volunteer','recommender-ok']);
+   done('money',['fafsa-smart','gpa-smart','aid-read','borrow-smart','gpa-planner']);
+   done('campus-skills',['map-reader','syllabus-savvy','office-hours','roommate-ready']);
+   done('drinking-law',['legal-age','never-drive','emergency-ready','safety-passed']);
+   done('college-history',['kent-state','sourced','history-passed']);
+   done('test-prep',['plan-spaced','quiz-passed','formats-known']);
+   return n;});
+  return P.save();});
+ const s=await state(page);
+ for(const id of ['applications','money','campus-skills','drinking-law','college-history','test-prep'])assert.equal(s.acts[id].done,true,id+' done');
+});
+
 await check('Journal and Where next show every badge; existing saves and rooms are untouched',async()=>{
  const s=await state(page);const done=Object.values(s.acts).filter(a=>a.done).length;const total=Object.keys(s.acts).length;
  assert.equal(done,total);

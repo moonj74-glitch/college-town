@@ -65,7 +65,7 @@ export const PAINTS:[string,string][]=[['Sage','#a9bfa8'],['Butter','#e9d39a'],[
 // whether it has been completed, and a few named milestones (flags). The set grows over
 // time (v0.14-draft added safety + sexual-health); UI copy uses ACT_IDS.length, not a
 // hardcoded count.
-export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology','safety','sexual-health'] as const;
+export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology','safety','sexual-health','applications','money','campus-skills','drinking-law','college-history','test-prep'] as const;
 export type ActId=typeof ACT_IDS[number];
 export interface ActDef {name:string;place:string;area:AreaId;badge:string;who:string;flags:readonly string[]}
 export const ACTS:Record<ActId,ActDef>={
@@ -82,6 +82,13 @@ export const ACTS:Record<ActId,ActDef>={
  // v0.14-draft (section G1, 2026-12-18): wording DRAFT awaiting Jason's audio review — see REVIEW_SHEET.md.
  safety:{name:'Safety Scenarios',place:'the wellness peer-educator table in the Student Commons',area:'commons',badge:'Safe Keeper',who:'the wellness peer educators',flags:['drink-smart','bystander','escalated','reported']},
  'sexual-health':{name:'Sexual Health Basics',place:'the health-resource shelf in the Student Commons',area:'commons',badge:'Health Smart',who:'the campus health educator',flags:['consent','health-info','quiz-passed']},
+ // v0.14-draft section G2 (2026-12-18): practical-life curriculum. Wording DRAFT — REVIEW_SHEET.md section 11.
+ applications:{name:'Applications & Involvement',place:'the admissions table in the Student Commons',area:'commons',badge:'Strong Candidate',who:'the admissions student ambassador',flags:['apps-smart','rec-smart','volunteer','recommender-ok']},
+ money:{name:'Money & GPA Lab',place:'the financial-literacy workshop corner of the Hollis Library',area:'library',badge:'Money Smart',who:'Sam, the peer money mentor',flags:['fafsa-smart','gpa-smart','aid-read','borrow-smart','gpa-planner']},
+ 'campus-skills':{name:'Campus Skills',place:'the advising board in the Student Commons',area:'commons',badge:'Campus Smart',who:'the advising office',flags:['map-reader','syllabus-savvy','office-hours','roommate-ready']},
+ 'drinking-law':{name:'Drinking Law & Safety',place:'the wellness peer-educator table in the Student Commons',area:'commons',badge:'Safety First',who:'the wellness peer educators',flags:['legal-age','never-drive','emergency-ready','safety-passed']},
+ 'college-history':{name:'College History',place:'the archive corner of the Hollis Library',area:'library',badge:'History Keeper',who:'Ines, the archivist',flags:['kent-state','sourced','history-passed']},
+ 'test-prep':{name:'Test Prep',place:'the study-skills shelf in the Hollis Library',area:'library',badge:'Prepared Mind',who:'the library study-skills guide',flags:['plan-spaced','quiz-passed','formats-known']},
 };
 export const actDef=(id:ActId)=>ACTS[id];
 

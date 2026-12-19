@@ -2,7 +2,14 @@
 
 Project: College Town only. Repository `moonj74-glitch/college-town`, branch `stage1-prototype` (the only branch). `CLAUDE.md` is the full status history; this file is the short working record.
 
-## Latest milestone: v0.14-draft "section G1: safety scenarios" (2026-12-18, Vibe Computer Code)
+## Latest milestone: v0.14-draft "section G2: practical-life curriculum" (2026-12-18, Vibe Computer Code)
+
+- **Added (Jason's overnight assignment, section G2):** six more Campus Life acts, all wording DRAFT awaiting Jason's audio review (`REVIEW_SHEET.md` section 11): **Applications & Involvement** (`applications.ts` — applications/letters, recommendation letters incl. why-not-your-mom, volunteering), **Money & GPA Lab** (`money.ts` — FAFSA/loans/aid offers, GPA recovery with real credit-hour math), **Campus Skills** (`campus-skills.ts` — find your classroom, read a syllabus with grading-weight math, office hours, dorm/roommate life), **Drinking Law & Safety** (`drinking-law.ts` — 21, standard drinks, pacing, 0.08, never drive, poisoning/911, Good-Samaritan; safety only), **College History** (`college-history.ts` — sourced documented-vs-fiction facts incl. Kent State May 4 1970), **Test Prep** (`test-prep.ts` — SAT/GRE/LSAT-style formats, spaced-study plan builder). Venue targets in the existing Commons and Hollis Library; no new building system; save schema still 6.
+- **Campus Life is now 18 activities;** certificate/everything-done requires all current acts (flagged in REVIEW_SHEET sections 10–11; Jason may override to bonus-only).
+- **Checks:** `tsc --noEmit` clean; vitest **179/179** (23 new G2a + 25 new G2b); browser on installed Chrome: campus suite incl. new G1+G2 checks (all six new acts open from their real targets and complete via the real `finishAct` pipeline) — full counts in the filing note. Pre-existing `alive.mjs` 2 timeouts reproduced identically on pristine base `00516d9` (scratch worktree) — NOT caused by G work.
+- **Next:** G3 career try-outs (hands-on pattern), then section H.
+
+## Previous milestone: v0.14-draft "section G1: safety scenarios" (2026-12-18, Vibe Computer Code)
 
 - **Source:** `00516d9` (v0.13 tree) on new branch `vibe/20261218-sectionG`. Save schema 6, unchanged (new acts derive from `ACT_IDS`/`ACTS`; old saves verified loading in the browser suite).
 - **Added (Jason's overnight assignment, section G1):** two Campus Life activities in the existing Student Commons Wellness venue (no new building system): **Safety Scenarios** (`src/acts/safety.ts` — drink-covering practice, bystander 4-D moves, reporting paths with escalation when the first contact is unhelpful) and **Sexual Health Basics** (`src/acts/sexual-health.ts` — a SEPARATE, omission-safe module: banana-demo anatomy, sperm/egg, consent, contraception/STI high-level, where to get care). Age-appropriate 14–15, educational, not graphic, drinking framed as safety only.
