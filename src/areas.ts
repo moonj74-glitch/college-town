@@ -279,8 +279,8 @@ export function buildLab(shared:Shared):Area{
  sign(s,'PAPER BRIDGE · TRY IT',1.1,.18,-3.6,.62,2.41,{bg:'#315b50',fg:'#f5e7c3',size:70});
  a.obstacles.push([-3.6,2,1.7,.9]);a.targets.push({id:'act:bridge',label:'Try Gus’s paper bridge',pos:V(-3.6,1.1,2),reach:2.4});
  // Section G3 (v0.14-draft): mechanic training bench (career try-out), same Make Lab.
- b.box(1.4,.8,.8,'#6b4a33',-.6,.4,3.4);b.box(.3,.2,.2,'#9aa3a0',-.6,.9,3.4);sign(s,'TRAINING BENCH\nMechanic try-out',1.2,.3,-.6,1.15,3.4,{bg:'#315b50',fg:'#f5e7c3',size:52});
- a.obstacles.push([-.6,3.4,1.6,1.0]);a.targets.push({id:'act:career-mechanic',label:'Try the mechanic training bench',pos:V(-.6,1.2,3.4),reach:2.4});
+ b.box(1.4,.8,.8,'#6b4a33',2.4,.4,3.2);b.box(.3,.2,.2,'#9aa3a0',2.4,.9,3.2);sign(s,'TRAINING BENCH\nMechanic try-out',1.2,.3,2.4,1.15,3.2,{bg:'#315b50',fg:'#f5e7c3',size:52});
+ a.obstacles.push([2.4,3.2,1.6,1.0]);a.targets.push({id:'act:career-mechanic',label:'Try the mechanic training bench',pos:V(2.4,1.2,3.2),reach:2.4});
  const gus=addNpc(a,'gus',person(LOOKS.gus),-1.1,-2.5,.15);a.targets.push({id:'npc:gus',label:'Talk with Gus',pos:V(-1.1,1.5,-2.5),reach:3});
  const gb=new Builder(gus.body);gb.box(.08,.14,.02,'#3f5b8f',.11,1.2,.17);gb.cyl(.01,.12,'#c6683f',.09,1.27,.18);gb.cyl(.01,.12,'#2f453d',.13,1.27,.18);gb.flush();blobShadow(s,-1.1,-2.5,.4);
  b.flush();walls.flush();s.traverse(o=>{if((o as T.Mesh).isMesh&&o.parent===s&&!o.castShadow)o.receiveShadow=true;});

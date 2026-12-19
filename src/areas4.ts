@@ -64,8 +64,8 @@ export function buildCommons(_shared:Shared):Area{
  // Section G3 (v0.14-draft): imaging club table + practice kitchen counter (career try-outs).
  b.box(1.2,.75,.7,'#9aa3a0',-5.8,.37,1.8);sign(s,'IMAGING CLUB\nTry-out',1.0,.3,-5.8,1.0,1.8,{bg:'#3f5b8f',fg:'#f6e7c4',size:56});
  a.obstacles.push([-5.8,1.8,1.4,.9]);a.targets.push({id:'act:career-radiology',label:'Try the imaging tech station',pos:V(-5.8,1.2,1.8),reach:2.4});
- b.box(1.4,.85,.8,'#c9a86a',1.8,.42,2.8);sign(s,'PRACTICE KITCHEN\nLine cook try-out',1.2,.3,1.8,1.1,2.8,{bg:'#6f8d80',fg:'#f6f1e2',size:52});
- a.obstacles.push([1.8,2.8,1.6,1.0]);a.targets.push({id:'act:career-chef',label:'Try a line-cook shift',pos:V(1.8,1.2,2.8),reach:2.4});
+ b.box(1.4,.85,.8,'#c9a86a',-1.4,.42,2.4);sign(s,'PRACTICE KITCHEN\nLine cook try-out',1.2,.3,-1.4,1.1,2.4,{bg:'#6f8d80',fg:'#f6f1e2',size:52});
+ a.obstacles.push([-1.4,2.4,1.6,1.0]);a.targets.push({id:'act:career-chef',label:'Try a line-cook shift',pos:V(-1.4,1.2,2.4),reach:2.4});
  // Common Kitchen (east).
  b.box(.8,.92,3.6,'#e9e1cf',6.95,.46,-.4);b.box(.86,.06,3.7,'#6f8d80',6.95,.95,-.4);b.box(.7,.04,.5,'#2f2f2f',6.95,.99,-1.4);for(const z of [-1.55,-1.25])b.cyl(.09,.01,'#c6683f',6.95,1.02,z);
  b.box(.4,.15,.5,'#9aa3a0',6.95,1.0,.4);b.box(.8,1.9,.8,'#dfe3e0',6.95,.95,1.9);b.box(.02,1.7,.02,'#9aa3a0',6.54,1,1.65);

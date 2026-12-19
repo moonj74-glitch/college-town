@@ -167,7 +167,7 @@ await check('G2 (v0.14-draft): six curriculum acts open from their venue targets
 });
 
 await check('G3 (v0.14-draft): four career try-outs open from their targets and complete through the real hands-on pipeline',async()=>{
- for(const [id,x,z,area] of [['act:career-radiology',-5.8,1,'commons'],['act:career-chef',1.4,3.6,'commons'],['act:career-coding',1,3,'library'],['act:career-mechanic',-.6,2.6,'lab']]){
+ for(const [id,x,z,area] of [['act:career-radiology',-5.8,1,'commons'],['act:career-chef',-1.4,1.2,'commons'],['act:career-coding',1,3,'library'],['act:career-mechanic',2.4,2,'lab']]){
   await travel(page,area);
   await use(page,id,x,z);
   await page.waitForSelector('#panel-title',{timeout:5000});
