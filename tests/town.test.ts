@@ -28,7 +28,7 @@ describe('the first-day list',()=>{
  it('never shows for a visit that did not start it, and never touches the save',()=>{
   let s:Save=collect(fresh(),'quad-rubber-duck');s=met(s,'theo');expect(nextLine(OFF,s,'quad')).toBe('');expect(nextLine(parse(null),fresh(),'quad')).toBe('');
   /* The save format is exactly what it was (schema 7 since v0.17's Level 4), and a round trip through validation changes nothing. */
-  expect(Object.keys(fresh()).sort()).toEqual(['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine','case4'].sort());expect(fresh().schemaVersion).toBe(7);expect(validate(JSON.parse(JSON.stringify(s)))).toEqual(s);});
+  expect(Object.keys(fresh()).sort()).toEqual(['acts','avatar','cafe','case','case2','case3','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine','case4'].sort());expect(fresh().schemaVersion).toBe(8);expect(validate(JSON.parse(JSON.stringify(s)))).toEqual(s);});
 });
 
 // A stand-in figure: the joints npcLife moves, without any drawing.

@@ -123,7 +123,7 @@ python3 -m http.server 8080 --bind 0.0.0.0 --directory college-town-site
 
 On that computer open `http://localhost:8080`. For a phone on the same Wi-Fi, use `http://YOUR-COMPUTER-LAN-IP:8080`. Stop the server with Ctrl+C.
 
-`netlify.toml` lets Netlify build the site from this repository (build command `npm run build`, publish directory `dist`). Nothing has been deployed. A drag-and-drop deploy of the extracted `college-town-site` folder also works.
+Hosting for College Town is GitHub Pages from its own repository only, following Jason's December 19, 2026 decision. Build with `npm run build` and use the resulting `dist` directory when a release is approved. Do not connect this repository to Netlify or use drag-and-drop hosting. This development candidate has not been deployed.
 
 Saves belong to a browser and origin. Changing the hostname, port, browser or device does not move the save; export a backup and restore it in the other browser.
 

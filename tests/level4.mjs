@@ -69,7 +69,7 @@ await check('The map: Maple Street has a plan with its people, and the whole-tow
  await page.click('[data-map="town"]');await page.waitForTimeout(300);t=await text(page);assert.match(t,/Maple Street/);assert.match(t,/Night Bus Depot/i);assert.match(t,/Level 4/);
  await page.screenshot({path:`${out}/l4-map-town.png`});await resume(page);});
 await check('The save is schema 7 and survives a reload and a backup round trip',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,7);assert.equal(s.case4.length,11);await page.evaluate(()=>window.__CT.progress.save());
+ const s=await state(page);assert.equal(s.schemaVersion,8);assert.equal(s.case4.length,11);await page.evaluate(()=>window.__CT.progress.save());
  const backup=await page.evaluate(()=>window.__CT.progress.export());await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(800);
  assert.deepEqual((await state(page)).case4,s.case4);assert.equal(await page.evaluate(()=>window.__CT.world.area.id),s.player.area);
  await page.evaluate(v=>window.__CT.progress.restore(JSON.parse(v)),backup);assert.deepEqual((await state(page)).case4,s.case4);});

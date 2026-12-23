@@ -115,7 +115,7 @@ await check('Gus’s table shows the best paper bridge you have built',async()=>
  assert.equal(await standBy(page,'act:bridge'),'act:bridge');await set([]);assert.deepEqual(await sheets(),[true,false,false,false]);await travel(page,'quad');});
 
 await check('The save is untouched by all of this: still schema 7, with the same fields',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);
+ const s=await state(page);assert.equal(s.schemaVersion,8);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);
  assert.equal(await page.evaluate(()=>localStorage.getItem('college-town-firstday')),null,'an existing visit has no first-day record');});
 
 await check('A brand-new visit gets a first-day list: four optional steps, ticked as you do them, then gone for good',async()=>{
@@ -130,7 +130,7 @@ await check('A brand-new visit gets a first-day list: four optional steps, ticke
  await p.click('[data-tab="map"]');await p.waitForSelector('svg.plan');await resume(p);assert.match(await p.textContent('#notice'),/That’s your first day done/);assert.equal(await p.isVisible('#next-step'),false);
  assert.deepEqual(JSON.parse(await p.evaluate(()=>localStorage.getItem('college-town-firstday'))),{on:false,room:true,map:true});
  await p.keyboard.press('KeyJ');await p.waitForSelector('[data-tab="next"]');await p.click('[data-tab="next"]');assert.equal(await p.$('.firstday'),null);await resume(p);
- const s=await state(p);assert.equal(s.schemaVersion,7);assert.equal(Object.keys(s).length,18);
+ const s=await state(p);assert.equal(s.schemaVersion,8);assert.equal(Object.keys(s).length,18);
  await p.evaluate(()=>window.__CT.progress.save());await p.reload();await p.waitForSelector('#enter',{timeout:120000});await p.click('#enter');await p.waitForTimeout(400);assert.equal(await p.isVisible('#next-step'),false,'it does not come back');await c2.close();});
 
 await check('A restored backup is an existing visit: the list ends, and does not start for a backup restored before the first walk',async()=>{

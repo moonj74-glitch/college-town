@@ -49,7 +49,7 @@ await check('Show me the way from a missed answer leads to where it is taught',a
  assert.ok(await marker(page),'a marker is shown');assert.match(await page.textContent('#next-step'),/^Showing the way/);
  await page.evaluate(()=>window.__CT.open('act','study'));await page.waitForTimeout(150);assert.match(await text(page),/✗ Not quite/,'the round waits where you left it');await page.click('#next');await page.click('#resume');});
 await check('Nothing is saved: schema 7 with the same fields and progress, and nothing new stored on the device',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),KEYS);
+ const s=await state(page);assert.equal(s.schemaVersion,8);assert.deepEqual(Object.keys(s).sort(),KEYS);
  assert.deepEqual(s.acts,before.acts);assert.deepEqual(s.hands,before.hands);assert.deepEqual(s.keeps,before.keeps);
  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).sort()),storeBefore);
  await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(500);await page.evaluate(()=>window.__CT.open('act','study'));await page.waitForTimeout(150);

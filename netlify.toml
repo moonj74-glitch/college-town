@@ -1,7 +1,2 @@
-# Lets Netlify build College Town from this repository. Nothing is deployed until someone connects a site.
-[build]
-  command = "npm run build"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "22"
+# Historical configuration retired under Jason's 2026-12-19 GitHub-only rule.
+# No Netlify build or publish settings are authorized.

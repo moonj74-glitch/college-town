@@ -48,7 +48,7 @@ await check('A keepsake given inside an activity waits until you are back in the
 await check('Reloading or restoring a backup never replays it; the save is unchanged',async()=>{
  await page.reload();await page.waitForSelector('#enter');await page.click('#enter');await page.waitForTimeout(800);assert.equal((await card(page)).shown,false,'not after a reload');
  const s=await state(page),backup=await page.evaluate(()=>window.__CT.progress.export());
- assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
+ assert.equal(s.schemaVersion,8);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine'].sort());
  const c2=await browser.newContext({viewport:{width:1280,height:800}});const p=await boot(c2);p.on('pageerror',e=>errors.push(e.message));
  await p.keyboard.press('Escape');await p.waitForSelector('#backup');await p.click('#backup');await p.setInputFiles('#import',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(backup)});await p.waitForSelector('#confirm-import');await p.click('#confirm-import');
  await p.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Restored and saved'));await p.click('#resume');await p.waitForTimeout(800);

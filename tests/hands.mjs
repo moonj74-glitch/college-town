@@ -30,7 +30,7 @@ await check('A v0.9 (schema 5) save in storage upgrades on load: its three picks
    acts:{...s.acts,corner:{plays:2,best:100,done:true,flags:['display','paint']},kitchen:{plays:1,best:80,done:true,flags:['r-omelet']}},corner:{wall:3,display:['ticket-1926','kazoo','galaxy-marble']},avatar:{skin:4,hair:'bun',hairColor:2,top:3,glasses:'round'}};});
  await page.evaluate(v=>new Promise((res,rej)=>{const r=indexedDB.open('college-town-v01',1);r.onupgradeneeded=()=>r.result.createObjectStore('progress');r.onsuccess=()=>{const tx=r.result.transaction('progress','readwrite');tx.objectStore('progress').put(v,'save');tx.oncomplete=()=>{r.result.close();res();};tx.onerror=()=>rej(tx.error);};}),v5);
  await page.reload();await page.waitForSelector('#enter');const s=await state(page);
- assert.equal(s.schemaVersion,7);assert.deepEqual(s.items,v5.items);assert.deepEqual(s.corner.display.slice(0,3),['ticket-1926','kazoo','galaxy-marble']);assert.deepEqual([...s.corner.display].sort(),[...FINDS].sort());
+ assert.equal(s.schemaVersion,8);assert.deepEqual(s.items,v5.items);assert.deepEqual(s.corner.display.slice(0,3),['ticket-1926','kazoo','galaxy-marble']);assert.deepEqual([...s.corner.display].sort(),[...FINDS].sort());
  assert.deepEqual(s.room,v5.room);assert.equal(s.corner.wall,3);assert.deepEqual(s.avatar,v5.avatar);assert.deepEqual(s.acts,v5.acts);assert.deepEqual(s.case,v5.case);assert.equal(s.displayed,'kazoo');assert.deepEqual(s.keeps,[]);
  assert.match(await page.textContent('#enter'),/Return/);await page.click('#enter');await page.waitForTimeout(400);});
 

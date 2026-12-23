@@ -1,4 +1,4 @@
-// v0.10: save schema 6 (whole-collection display, earned keepsakes, hands-on progress, zine, café round).
+// v0.10: save schema 7 (whole-collection display, earned keepsakes, hands-on progress, zine, café round; 6→7 migration in g3-migration.test.ts).
 import { describe, it, expect } from 'vitest';
 import { fresh, validate, collect, showItem, hideItem, moveItem, showAll, hideAll, toggleDisplay, grantKeep, finishHand, flagHand, setZine, startRound, serve, endRound, owns, type Save, type Zine } from '../src/state';
 import { FINDABLE_IDS, KEEP_IDS, CORE_FINDS } from '../src/content';
@@ -12,13 +12,13 @@ function v5Save(){const s=fresh() as unknown as Record<string,unknown>;const {ke
  return {...rest,schemaVersion:5,items:[...CORE_IDS],displayed:'kazoo',case:['started','bill','tail','refs','sample','tested','note','solved'],room:{placed:[{id:'rug',cell:4,rot:0},{id:'herb-pot',cell:1,rot:0}],printHung:true},acts,corner:{wall:3,display:['ticket-1926','kazoo','galaxy-marble']},avatar:{skin:4,hair:'bun',hairColor:2,top:3,glasses:'round'}};}
 const zine=(over:Partial<Zine>={}):Zine=>({tpl:1,bg:2,title:'Duck Facts',caption:'Mallards have curly tails. Mostly.',stickers:[{k:0,x:50,y:40,s:2,r:0},{k:1,x:20,y:80,s:1,r:3}],...over});
 
-describe('save schema 6',()=>{
+describe('save schema 7',()=>{
  it('a v0.9 (schema 5) save keeps everything; its three picks stay first and every other find joins the display',()=>{const old=v5Save(),s=validate(old);
-  expect(s.schemaVersion).toBe(7);expect(s.items).toEqual(CORE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...CORE_IDS].sort());expect(s.case4).toEqual([]);
+  expect(s.schemaVersion).toBe(8);expect(s.items).toEqual(CORE_IDS);expect(s.corner.display.slice(0,3)).toEqual(['ticket-1926','kazoo','galaxy-marble']);expect([...s.corner.display].sort()).toEqual([...CORE_IDS].sort());expect(s.case4).toEqual([]);
   expect(s.corner.wall).toBe(3);expect(s.room).toEqual(old.room);expect(s.avatar).toEqual(old.avatar);expect(s.displayed).toBe('kazoo');expect(s.case).toEqual(old.case);expect(s.acts).toEqual(old.acts);
   expect(s.keeps).toEqual([]);expect(s.zine).toBeNull();expect(s.cafe).toEqual({tray:[],served:[]});expect(Object.values(s.hands).every(h=>h.plays===0&&!h.done));
   expect(GOALS.find(g=>g.id==='display')!.met(s)).toBe(true);});
- it('rejects a schema 5 save whose display breaks the old three-item rule, and a v6 display of things you don’t own',()=>{const bad={...v5Save(),corner:{wall:0,display:['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble']}};expect(()=>validate(bad)).toThrow();
+ it('rejects a schema 5 save whose display breaks the old three-item rule, and a v7 display of things you don’t own',()=>{const bad={...v5Save(),corner:{wall:0,display:['kazoo','ginkgo-leaf','chess-pawn','galaxy-marble']}};expect(()=>validate(bad)).toThrow();
   expect(()=>validate({...fresh(),corner:{wall:0,display:['kazoo']}})).toThrow();expect(()=>validate({...fresh(),keeps:['paper-bridge'],corner:{wall:0,display:['paper-bridge','paper-bridge']}})).toThrow();});
  it('display operations change presentation, never ownership',()=>{let s:Save={...fresh(),items:['kazoo','ginkgo-leaf','chess-pawn'],keeps:['paper-bridge']};const own=()=>[s.items,s.keeps];const before=JSON.stringify(own());
   s=showAll(s);expect(s.corner.display).toEqual(['ginkgo-leaf','chess-pawn','kazoo','paper-bridge']);s=moveItem(s,'paper-bridge',-3);expect(s.corner.display[0]).toBe('paper-bridge');expect(moveItem(s,'paper-bridge',-1)).toBe(s);

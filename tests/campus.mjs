@@ -127,9 +127,70 @@ await check('Your Corner: earned decorations placed, three keepsakes displayed, 
  const a=await act(page,'corner');assert(a.done);const s=await state(page);assert.deepEqual(s.corner,{wall:2,display:['quad-rubber-duck','ginkgo-leaf','galaxy-marble']});
  assert.deepEqual(await page.evaluate(()=>{const r=window.__CT.world.areas.room.scene;return [r.getObjectByName('paint-wall').visible,r.getObjectByName('display-shelf').children.length];}),[true,3]);await resume(page);});
 
-await check('Journal and Where next show all ten badges; existing saves and rooms are untouched',async()=>{
- const s=await state(page);assert.equal(Object.values(s.acts).filter(a=>a.done).length,10);
- await page.keyboard.press('KeyJ');await click(page,'[data-tab="campus"]');assert.equal((await page.$$('.where-next li.here')).length,10);await click(page,'[data-tab="next"]');assert.match(await page.textContent('#panel'),/Campus Life · 10 of 10 badges/);await resume(page);
+await check('G1 (v0.14-draft): safety and sexual-health acts open from their Commons targets and complete through the real pipeline',async()=>{
+ await travel(page,'commons');
+ for(const [id,x,z] of [['act:safety',5.4,-.9],['act:sexual-health',2.2,-.3]]){
+  await use(page,id,x,z);
+  await page.waitForSelector('#panel-title',{timeout:5000});
+  assert.ok((await page.textContent('#panel-title')).length>0,`panel title for ${id}`);
+  if(await page.isVisible('#resume'))await resume(page);
+ }
+ // Scoring itself is unit-tested (tests/safety-acts.test.ts); here completion goes
+ // through the real finishAct pipeline so flags are validated against ACTS metadata.
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=st.finishAct(s,'safety',100,60,['drink-smart','bystander','escalated','reported']);n=st.finishAct(n,'sexual-health',100,60,['consent','health-info','quiz-passed']);return n;});
+  return P.save();});
+ const s=await state(page);
+ assert.equal(s.acts.safety.done,true);assert.equal(s.acts['sexual-health'].done,true);
+});
+
+await check('G2 (v0.14-draft): six curriculum acts open from their venue targets and complete through the real pipeline',async()=>{
+ for(const [id,x,z,area] of [['act:applications',-3.6,2.2,'commons'],['act:campus-skills',.4,3.5,'commons'],['act:drinking-law',3.5,0,'commons'],['act:money',5.2,-.2,'library'],['act:college-history',-3.4,-3.1,'library'],['act:test-prep',4.2,4,'library']]){
+  await travel(page,area);
+  await use(page,id,x,z);
+  await page.waitForSelector('#panel-title',{timeout:5000});
+  assert.ok((await page.textContent('#panel-title')).length>0,`panel title for ${id}`);
+  if(await page.isVisible('#resume'))await resume(page);
+ }
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=s;const done=(id,flags)=>{n=st.finishAct(n,id,100,60,flags);};
+   done('applications',['apps-smart','rec-smart','volunteer','recommender-ok']);
+   done('money',['fafsa-smart','gpa-smart','aid-read','borrow-smart','gpa-planner']);
+   done('campus-skills',['map-reader','syllabus-savvy','office-hours','roommate-ready']);
+   done('drinking-law',['legal-age','never-drive','emergency-ready','safety-passed']);
+   done('college-history',['kent-state','sourced','history-passed']);
+   done('test-prep',['plan-spaced','quiz-passed','formats-known']);
+   return n;});
+  return P.save();});
+ const s=await state(page);
+ for(const id of ['applications','money','campus-skills','drinking-law','college-history','test-prep'])assert.equal(s.acts[id].done,true,id+' done');
+});
+
+await check('G3 (v0.14-draft): four career try-outs open from their targets and complete through the real hands-on pipeline',async()=>{
+ for(const [id,x,z,area] of [['act:career-radiology',-5.8,1,'commons'],['act:career-chef',-1.4,1.2,'commons'],['act:career-coding',2.4,3,'library'],['act:career-mechanic',2.4,2,'lab']]){
+  await travel(page,area);
+  await use(page,id,x,z);
+  await page.waitForSelector('#panel-title',{timeout:5000});
+  assert.ok((await page.textContent('#panel-title')).length>0,`panel title for ${id}`);
+  if(await page.isVisible('#resume'))await resume(page);
+ }
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=s;const done=(id,flags,keep)=>{n=st.finishHand(n,id,100,flags);n=st.grantKeep(n,keep);};
+   done('career-radiology',['scans','modality','alara'],'rad-pin');
+   done('career-mechanic',['diag','ordered','shop-safe'],'mech-wrench');
+   done('career-coding',['isolated','fixed'],'code-sticker');
+   done('career-chef',['sequenced','temps-safe','clean-kitchen','on-time'],'chef-towel');
+   return n;});
+  return P.save();});
+ const s=await state(page);
+ for(const id of ['career-radiology','career-mechanic','career-coding','career-chef'])assert.equal(s.hands[id].done,true,id+' done');
+ for(const k of ['rad-pin','mech-wrench','code-sticker','chef-towel'])assert.ok(s.keeps.includes(k),k+' kept');
+});
+
+await check('Journal and Where next show every badge; existing saves and rooms are untouched',async()=>{
+ const s=await state(page);const done=Object.values(s.acts).filter(a=>a.done).length;const total=Object.keys(s.acts).length;
+ assert.equal(done,total);
+ await page.keyboard.press('KeyJ');await click(page,'[data-tab="campus"]');const lists=await page.$$('.where-next');assert.equal((await lists[0].$$('li.here')).length,total);await click(page,'[data-tab="next"]');assert.match(await page.textContent('#panel'),new RegExp('Campus Life · '+done+' of '+total+' badges'));await resume(page);
  assert.deepEqual(s.room.placed.filter(p=>['rug','lamp'].includes(p.id)).map(p=>p.id).sort(),['lamp','rug'],'starter decorations still placed');});
 
 await check('Progress survives a reload and a backup round trip',async()=>{
@@ -140,7 +201,7 @@ await check('Progress survives a reload and a backup round trip',async()=>{
 await check('A version 4 (v0.6) save loads with empty Campus Life progress and its room intact',async()=>{
  const ctx=await browser.newContext();const p2=await boot(ctx);
  const v4=await p2.evaluate(()=>{const s=structuredClone(window.__CT.progress.state);delete s.acts;delete s.corner;for(const k of ['keeps','hands','zine','cafe','case4'])delete s[k];s.schemaVersion=4;s.case2=['started','zine','dates','paper','log','feet','spot','found','solved'];s.room.placed.push({id:'lantern',cell:0,rot:0});return s;});
- await p2.evaluate(v=>window.__CT.progress.restore(v),v4);const s=await state(p2);assert.equal(s.schemaVersion,7); /* v0.10: version 4 upgrades through 5 to 6 */assert.equal(Object.values(s.acts).filter(a=>a.plays).length,0);assert(s.room.placed.some(p=>p.id==='lantern'));
+ await p2.evaluate(v=>window.__CT.progress.restore(v),v4);const s=await state(p2);assert.equal(s.schemaVersion,8); /* v0.10: version 4 upgrades through 5 to 6 */assert.equal(Object.values(s.acts).filter(a=>a.plays).length,0);assert(s.room.placed.some(p=>p.id==='lantern'));
  const bad=structuredClone(v4);bad.room.placed.push({id:'chess-set',cell:3,rot:0});await assert.rejects(p2.evaluate(v=>window.__CT.progress.restore(v),bad));await ctx.close();});
 
 await check('An unfinished round can be left and resumed; collected clues persist after a reload',async()=>{
@@ -176,6 +237,44 @@ await check('v0.8: the guide opens by itself on a brand-new visit only, and from
  await p2.keyboard.down('KeyW');await p2.waitForTimeout(900);await p2.keyboard.up('KeyW');await p2.waitForFunction(()=>window.__CT.progress.committed>0,null,{timeout:20000});
  await p2.reload();await p2.waitForSelector('#enter',{timeout:120000});assert.equal(await p2.textContent('#enter'),'Return to town','a saved visit says Return to town');await p2.click('#enter');await p2.waitForTimeout(300);assert.equal(await p2.evaluate(()=>document.body.dataset.mode),'play','no guide the second time');
  await p2.click('#pause');await p2.click('#guide');assert.match(await p2.textContent('#panel-title'),/How to play/);await p2.click('#resume');await p2.waitForTimeout(250);assert.equal(await p2.evaluate(()=>document.body.dataset.mode),'play');await ctx.close();});
+
+await check('G3 schema 6->8: a genuine old save migrates in the real app with progress intact',async()=>{
+ const migrated=await page.evaluate(async()=>{
+  const P=window.__CT.progress;
+  const old=structuredClone(P.state);
+  old.schemaVersion=6;
+  delete old.case4; // v0.19: version 6 predates Level 4's notes
+  // Give the old save genuine progress to preserve (this suite never plays the
+  // original hands-on acts, so set them explicitly rather than assuming).
+  old.acts.counselor={plays:2,best:88,done:true,flags:[]};
+  old.hands.bridge={plays:1,best:76,done:true,flags:[]};
+  for(const id of ['safety','sexual-health','applications','money','campus-skills','drinking-law','college-history','test-prep'])delete old.acts[id];
+  for(const id of ['career-radiology','career-mechanic','career-coding','career-chef'])delete old.hands[id];
+  await P.restore(old);
+  const s=P.state;
+  return {version:s.schemaVersion,counselorDone:s.acts.counselor.done,bridgeDone:s.hands.bridge.done,
+    safetyPlays:s.acts.safety.plays,chefPlays:s.hands['career-chef'].plays,
+    actCount:Object.keys(s.acts).length,handCount:Object.keys(s.hands).length};
+ });
+ assert.equal(migrated.version,8);
+ assert.equal(migrated.counselorDone,true,'old Campus Life progress survives');
+ assert.equal(migrated.bridgeDone,true,'old hands-on progress survives');
+ assert.equal(migrated.safetyPlays,0,'new acts start unplayed');
+ assert.equal(migrated.chefPlays,0,'new careers start unplayed');
+ assert.equal(migrated.actCount,18);assert.equal(migrated.handCount,7);
+ // Restore the fully-completed state so later checks are unaffected.
+ await page.evaluate(async()=>{const P=window.__CT.progress;const st=await import('/src/state.ts');
+  P.update(s=>{let n=s;const done=(id,flags)=>{n=st.finishAct(n,id,100,60,flags);};
+   done('safety',['drink-smart','bystander','escalated','reported']);done('sexual-health',['consent','health-info','quiz-passed']);
+   done('applications',['apps-smart','rec-smart','volunteer','recommender-ok']);done('money',['fafsa-smart','gpa-smart','aid-read','borrow-smart','gpa-planner']);
+   done('campus-skills',['map-reader','syllabus-savvy','office-hours','roommate-ready']);done('drinking-law',['legal-age','never-drive','emergency-ready','safety-passed']);
+   done('college-history',['kent-state','sourced','history-passed']);done('test-prep',['plan-spaced','quiz-passed','formats-known']);
+   const hand=(id,flags,keep)=>{n=st.finishHand(n,id,100,flags);n=st.grantKeep(n,keep);};
+   hand('career-radiology',['scans','modality','alara'],'rad-pin');hand('career-mechanic',['diag','ordered','shop-safe'],'mech-wrench');
+   hand('career-coding',['isolated','fixed'],'code-sticker');hand('career-chef',['sequenced','temps-safe','clean-kitchen','on-time'],'chef-towel');
+   return n;});
+  return P.save();});
+});
 
 await check('No uncaught page errors',async()=>assert.deepEqual(errors,[]));
 fs.writeFileSync(out+'/campus-results.json',JSON.stringify({category:'Automated Chromium browser testing of Campus Life (v0.7); phone checks are viewport/touch emulation',browser:browser.version(),results,errors},null,2));

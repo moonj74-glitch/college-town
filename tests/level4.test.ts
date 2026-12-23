@@ -9,7 +9,7 @@ const v6=(over:Record<string,unknown>={})=>{const {case4:_c4,...rest}={...fresh(
 const ORDER=['started','log','plot','day','rain','noor','market','detour','source','clear','solved'];
 
 describe('Level 4: save schema 7',()=>{
- it('upgrades a version 6 save with an empty case4 and keeps everything else',()=>{const s=validate(v6({items:['quad-rubber-duck'],talked:['theo']}));expect(s.schemaVersion).toBe(7);expect(s.case4).toEqual([]);expect(s.items).toEqual(['quad-rubber-duck']);expect(s.talked).toEqual(['theo']);});
+ it('upgrades a version 6 save with an empty case4 and keeps everything else',()=>{const s=validate(v6({items:['quad-rubber-duck'],talked:['theo']}));expect(s.schemaVersion).toBe(8);expect(s.case4).toEqual([]);expect(s.items).toEqual(['quad-rubber-duck']);expect(s.talked).toEqual(['theo']);});
  it('rejects Level 4 data inside a version 6 save',()=>{const f=fresh();
   for(const bad of [{player:{...f.player,area:'street'}},{player:{...f.player,area:'depot'}},{items:['transfer-slip']},{talked:['lou']},{talked:['noor']},{case4:[]}])expect(()=>validate(v6(bad))).toThrow();});
  it('accepts Level 4 areas, finds and people in schema 7',()=>{const f=fresh();const s=validate({...f,player:{...f.player,area:'depot'},items:['streetcar-token','bike-bell'],talked:['lou','noor']});expect(s.items).toHaveLength(2);});

@@ -39,6 +39,11 @@ export const THEO_ON:Record<string,string>={
  'paper-bridge':'“Gus’s bridge model up front? He’ll pretend not to care, then come and visit it weekly.”',
  'framed-zine':'“Your zine cover first on the shelf. As the person who framed it: I’m honored.”',
  'beanery-mug':'“The Beanery mug, by the door. I pull espresso there three mornings a week and I’m still jealous.”',
+ // v0.19 (joined Section G3 career keepsakes, 2026-12-23). Wording DRAFT, like the try-outs: REVIEW_SHEET.md section 12.
+ 'rad-pin':'“The imaging club pin, front and center. ‘Read first, expose second.’ Good advice for a shelf, too.”',
+ 'mech-wrench':'“A wrench with your name on it, first thing people see. Nobody is going to argue with this room.”',
+ 'code-sticker':'“The ‘It works now’ sticker up front. Bold. I’d have put it somewhere it could still be peeled off.”',
+ 'chef-towel':'“Your line-cook towel by the door. It still smells a little of garlic, which I’m choosing to call cozy.”',
  // v0.17, Level 4's six finds: new lines (the 21 above are unchanged and still await Jason's review).
  'transfer-slip':'“A Night Bus transfer slip by the door. ‘Thurs = late?’ on the back. Somebody else was noticing too.”',
  'seed-packet':'“Sunflower seeds up front. Plant them and this shelf gets taller than me.”',

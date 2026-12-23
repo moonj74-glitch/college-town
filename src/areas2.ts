@@ -138,6 +138,17 @@ export function buildLibrary(shared:Shared):Area{
  b.box(.5,.26,.36,'#9a6b47',-5.95,1.04,-3.95);b.box(.52,.03,.38,'#6b4a33',-5.95,1.18,-3.95);b.box(.08,.12,.08,'#c9a04a',-5.75,1.25,-3.9);b.cyl(.04,.14,'#d9d2bf',-6.1,1.26,-3.95,{rz:1.2});sign(s,'TIME MACHINE · 1926–2026',.5,.08,-5.95,1.05,-3.76,{bg:'#5a3a2a',fg:'#f6e7c4',size:50,border:false});
  a.targets.push({id:'act:timemachine',label:'Open Ines’s Campus Time Machine box',pos:V(-5.95,1.1,-3.85),reach:2.6});
  a.obstacles.push([-5.2,-4.1,2.3,.9],[-7.1,-1.9,1,.8]);a.targets.push({id:'microfilm',label:'Use the microfilm reader',pos:V(-6.9,1.2,-1.9),reach:2.6});
+ // Section G2 (v0.14-draft): money & GPA workshop table, college-history display, study-skills shelf.
+ b.box(1.3,.78,.8,'#7a5236',5.6,.39,-1.0);sign(s,'MONEY & GPA LAB',1.2,.26,5.6,1.05,-1.0,{bg:'#5a3a2a',fg:'#f6e7c4',size:56});
+ a.obstacles.push([5.6,-1.0,1.5,1.0]);a.targets.push({id:'act:money',label:'Visit the Money & GPA Lab',pos:V(5.6,1.2,-1.0),reach:2.4});
+ b.box(1.2,1.1,.5,'#5a3a2a',-3.4,.55,-4.6);b.box(1.0,.7,.04,'#efe2c2',-3.4,.95,-4.33);sign(s,'COLLEGE HISTORY',1.1,.24,-3.4,1.35,-4.6,{bg:'#5a3a2a',fg:'#f6e7c4',size:56});
+ a.obstacles.push([-3.4,-4.6,1.4,.7]);a.targets.push({id:'act:college-history',label:'Study the college-history display',pos:V(-3.4,1.2,-4.3),reach:2.4});
+ b.box(1.0,1.7,.35,'#5a3a2a',4.6,.85,3.2);sign(s,'STUDY SKILLS\nTest prep',.9,.3,4.6,1.85,3.2,{bg:'#5a3a2a',fg:'#f6e7c4',size:56});
+ a.obstacles.push([4.6,3.2,1.2,.55]);a.targets.push({id:'act:test-prep',label:'Browse the study-skills shelf',pos:V(4.6,1.2,3.2),reach:2.4});
+ // Section G3 (v0.14-draft): coding club corner (career try-out).
+ // v0.19: moved east (it was at x .6, partly inside the exhibit case at x 0).
+ b.box(1.2,.75,.7,'#5a3a2a',2.2,.37,4.0);sign(s,'CODING CLUB\nDeveloper try-out',1.1,.3,2.2,1.05,4.0,{bg:'#5a3a2a',fg:'#f6e7c4',size:52});
+ a.obstacles.push([2.2,4.0,1.4,.9]);a.targets.push({id:'act:career-coding',label:'Try a developer ticket',pos:V(2.2,1.2,4.0),reach:2.4});
  const ines=addNpc(a,'ines',person(LOOKS.ines),-5.2,-5,.05);a.targets.push({id:'npc:ines',label:'Talk with Ines',pos:V(-5.2,1.5,-5),reach:3.4});
  {const ib=new Builder(ines.body);ib.box(.02,.3,.02,'#c9a04a',0,1.22,.17);ib.box(.08,.1,.01,'#efe2c2',0,1.06,.18);ib.flush();}
  // Writing Center corner.

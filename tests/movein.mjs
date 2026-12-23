@@ -60,7 +60,7 @@ await check('Reaching Room 2B sets the box down; the held first-day notice is ke
  await travel(page,'quad');await use(page,'npc:rosa');assert(!(await topics(page)).includes('movein'),'no move-in question once the box is down');await resume(page);});
 
 await check('Nothing new is saved: schema 7 with the same fields, and the device keeps only the first-day record',async()=>{
- const s=await state(page);assert.equal(s.schemaVersion,7);assert.deepEqual(Object.keys(s).sort(),Object.keys(saved).sort());
+ const s=await state(page);assert.equal(s.schemaVersion,8);assert.deepEqual(Object.keys(s).sort(),Object.keys(saved).sort());
  const fd=JSON.parse(await page.evaluate(()=>localStorage.getItem('college-town-firstday')));assert.deepEqual(Object.keys(fd).sort(),['map','on','room']);assert.equal(fd.room,true);
  await page.reload();await page.waitForSelector('#enter',{timeout:120000});await page.click('#enter');await page.waitForTimeout(500);assert.equal((await box(page)).boxing,false,'no box after a reload once it is down');backup=await page.evaluate(()=>window.__CT.progress.export());});
 // The first visit is done with; closing it keeps the busy PC's renderer from running out of memory.

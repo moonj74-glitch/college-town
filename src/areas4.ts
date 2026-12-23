@@ -48,6 +48,25 @@ export function buildCommons(_shared:Shared):Area{
  for(const x of [2.7,4.5]){b.blob(.42,'#c98bc2',x,.3,-3.4,{scale:[1,.6,1]},2);}b.cyl(.18,.35,'#b7714a',5.6,.17,-3.9);for(let i=0;i<7;i++){const q=i/7*Math.PI*2;b.cone(.06,.5,'#5f8a4f',5.6+Math.cos(q)*.1,.6,-3.9+Math.sin(q)*.1,{rx:Math.sin(q)*.6,rz:-Math.cos(q)*.6});}
  sign(s,'WELLNESS CENTER\nRest · Move · Talk',2,.6,3.6,2.6,-4.72,{bg:'#6f8d80',fg:'#f6f1e2',size:72});
  a.obstacles.push([2.7,-3.4,.9,.9],[4.5,-3.4,.9,.9]);a.targets.push({id:'act:wellness',label:'Step into the Wellness Center',pos:V(3.6,1.2,-3.3),reach:2.8});
+ // Section G1 (v0.14-draft): safety peer-educator table + health-resource shelf, same Commons
+ // venue, no new building system. Wording DRAFT awaiting Jason's audio review (REVIEW_SHEET.md).
+ // Platform builds that omit the sexual-health module must omit its target and registration too.
+ b.box(1.2,.75,.7,'#c9a86a',5.4,.37,-2.2);sign(s,'SAFETY\nPeer educators',1.1,.3,5.4,1.0,-2.2,{bg:'#6f8d80',fg:'#f6f1e2',size:60});
+ a.obstacles.push([5.4,-2.2,1.4,.9]);a.targets.push({id:'act:safety',label:'Talk to the safety peer educators',pos:V(5.4,1.2,-2.2),reach:2.4});
+ b.box(1.0,1.6,.35,'#9bbf8a',2.2,.8,-1.6);sign(s,'HEALTH\nRESOURCES',.9,.3,2.2,1.75,-1.6,{bg:'#6f8d80',fg:'#f6f1e2',size:60});
+ a.obstacles.push([2.2,-1.6,1.2,.55]);a.targets.push({id:'act:sexual-health',label:'Browse the health-resource shelf',pos:V(2.2,1.2,-1.6),reach:2.4});
+ // Section G2 (v0.14-draft): admissions table, advising board, drinking-law & safety table.
+ b.box(1.3,.78,.8,'#b98e62',-3.2,.39,1.4);sign(s,'ADMISSIONS\nApplications & letters',1.2,.3,-3.2,1.05,1.4,{bg:'#3f5b8f',fg:'#f6e7c4',size:60});
+ a.obstacles.push([-3.2,1.4,1.5,1.0]);a.targets.push({id:'act:applications',label:'Visit the admissions table',pos:V(-3.2,1.2,1.4),reach:2.4});
+ b.box(1.6,1.2,.06,'#2f453d',.4,1.7,4.55);sign(s,'ADVISING\nCampus skills',1.4,.9,.4,1.7,4.5,{bg:'#2f453d',fg:'#eef0e4',size:64,ry:Math.PI});
+ a.targets.push({id:'act:campus-skills',label:'Read the advising board',pos:V(.4,1.6,4.3),reach:2.4});
+ b.box(1.1,.75,.7,'#c9a86a',3.9,.37,-.8);sign(s,'DRINKING LAW\n& SAFETY',1.0,.3,3.9,1.0,-.8,{bg:'#6f8d80',fg:'#f6f1e2',size:56});
+ a.obstacles.push([3.9,-.8,1.3,.9]);a.targets.push({id:'act:drinking-law',label:'Talk about drinking law and safety',pos:V(3.9,1.2,-.8),reach:2.4});
+ // Section G3 (v0.14-draft): imaging club table + practice kitchen counter (career try-outs).
+ b.box(1.2,.75,.7,'#9aa3a0',-5.8,.37,1.8);sign(s,'IMAGING CLUB\nTry-out',1.0,.3,-5.8,1.0,1.8,{bg:'#3f5b8f',fg:'#f6e7c4',size:56});
+ a.obstacles.push([-5.8,1.8,1.4,.9]);a.targets.push({id:'act:career-radiology',label:'Try the imaging tech station',pos:V(-5.8,1.2,1.8),reach:2.4});
+ b.box(1.4,.85,.8,'#c9a86a',-1.4,.42,2.4);sign(s,'PRACTICE KITCHEN\nLine cook try-out',1.2,.3,-1.4,1.1,2.4,{bg:'#6f8d80',fg:'#f6f1e2',size:52});
+ a.obstacles.push([-1.4,2.4,1.6,1.0]);a.targets.push({id:'act:career-chef',label:'Try a line-cook shift',pos:V(-1.4,1.2,2.4),reach:2.4});
  // Common Kitchen (east).
  b.box(.8,.92,3.6,'#e9e1cf',6.95,.46,-.4);b.box(.86,.06,3.7,'#6f8d80',6.95,.95,-.4);b.box(.7,.04,.5,'#2f2f2f',6.95,.99,-1.4);for(const z of [-1.55,-1.25])b.cyl(.09,.01,'#c6683f',6.95,1.02,z);
  b.box(.4,.15,.5,'#9aa3a0',6.95,1.0,.4);b.box(.8,1.9,.8,'#dfe3e0',6.95,.95,1.9);b.box(.02,1.7,.02,'#9aa3a0',6.54,1,1.65);
@@ -60,7 +79,7 @@ export function buildCommons(_shared:Shared):Area{
  b.box(1.6,.08,.8,'#b98e62',4.8,.85,3.6);b.box(1.5,.82,.7,'#8a5f40',4.8,.42,3.6);a.obstacles.push([4.8,3.6,1.7,.9]);
  a.targets.push({id:'act:popups',label:'Plan a Courtyard Pop-Up',pos:V(4.8,1.4,4),reach:2.6});
  // Campus Life board by the door (south-west).
- b.box(2,1.4,.06,'#2f453d',-4.6,1.8,4.55);sign(s,'CAMPUS LIFE\nTen things to try.\nNone of them are graded.',1.8,1.1,-4.6,1.8,4.5,{bg:'#2f453d',fg:'#eef0e4',size:70,ry:Math.PI});
+ b.box(2,1.4,.06,'#2f453d',-4.6,1.8,4.55);sign(s,'CAMPUS LIFE\nThings to try.\nNone of them are graded.',1.8,1.1,-4.6,1.8,4.5,{bg:'#2f453d',fg:'#eef0e4',size:70,ry:Math.PI});
  a.targets.push({id:'campusboard',label:'Read the Campus Life board',pos:V(-4.6,1.6,4.3),reach:2.6});
  // Posters, plants, a rug and a bookshelf.
  for(const [x,t,c] of [[-6.4,'WRITING CENTER\nany draft, any stage\n— Sam','#d9ecf2'],[1.8,'NIGHT MARKET\nFriday on the quad','#f6d5c8'],[-2.2,'WALK-IN HOURS\nWellness 4–7 pm','#e8f0d4']] as [number,string,string][])sign(s,t,1,.75,x,1.75,4.44,{bg:c,fg:'#315549',size:66,ry:Math.PI});

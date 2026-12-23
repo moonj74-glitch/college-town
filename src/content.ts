@@ -74,9 +74,11 @@ export const ROOM_CELLS=9;
 // Room 2B wall paints (Your Corner). Index 0 is the original sage.
 export const PAINTS:[string,string][]=[['Sage','#a9bfa8'],['Butter','#e9d39a'],['Lake','#9bb6cf'],['Terracotta','#d49a7a'],['Plum','#b79ab7'],['Chalk','#e8e2d4']];
 
-// Campus Life (v0.7): ten activities around College Town. Each saves plays, a best score (0–100),
-// whether it has been completed, and a few named milestones (flags).
-export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology'] as const;
+// Campus Life (v0.7): activities around College Town. Each saves plays, a best score (0–100),
+// whether it has been completed, and a few named milestones (flags). The set grows over
+// time (v0.14-draft added safety + sexual-health); UI copy uses ACT_IDS.length, not a
+// hardcoded count.
+export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology','safety','sexual-health','applications','money','campus-skills','drinking-law','college-history','test-prep'] as const;
 export type ActId=typeof ACT_IDS[number];
 export interface ActDef {name:string;place:string;area:AreaId;badge:string;who:string;flags:readonly string[]}
 export const ACTS:Record<ActId,ActDef>={
@@ -90,6 +92,16 @@ export const ACTS:Record<ActId,ActDef>={
  corner:{name:'Your Corner',place:'the room planner in Room 2B',area:'room',badge:'Homebody',who:'you',flags:['nook','light','path','display','paint']},
  popups:{name:'Courtyard Pop-Ups',place:'the events office in the Student Commons',area:'commons',badge:'Crowd Pleaser',who:'Dev, Theo and Rosa',flags:['market','showcase','openhouse','stand']},
  ecology:{name:'Campus Ecology',place:'the field kit by the lawn on the quad',area:'quad',badge:'Field Notes',who:'Rosa, the birdwatcher',flags:['survey','experiment','strip','lights','leaves']},
+ // v0.14-draft (section G1, 2026-12-18): wording DRAFT awaiting Jason's audio review — see REVIEW_SHEET.md.
+ safety:{name:'Safety Scenarios',place:'the wellness peer-educator table in the Student Commons',area:'commons',badge:'Safe Keeper',who:'the wellness peer educators',flags:['drink-smart','bystander','escalated','reported']},
+ 'sexual-health':{name:'Sexual Health Basics',place:'the health-resource shelf in the Student Commons',area:'commons',badge:'Health Smart',who:'the campus health educator',flags:['consent','health-info','quiz-passed']},
+ // v0.14-draft section G2 (2026-12-18): practical-life curriculum. Wording DRAFT — REVIEW_SHEET.md section 11.
+ applications:{name:'Applications & Involvement',place:'the admissions table in the Student Commons',area:'commons',badge:'Strong Candidate',who:'the admissions student ambassador',flags:['apps-smart','rec-smart','volunteer','recommender-ok']},
+ money:{name:'Money & GPA Lab',place:'the financial-literacy workshop corner of the Hollis Library',area:'library',badge:'Money Smart',who:'Sam, the peer money mentor',flags:['fafsa-smart','gpa-smart','aid-read','borrow-smart','gpa-planner']},
+ 'campus-skills':{name:'Campus Skills',place:'the advising board in the Student Commons',area:'commons',badge:'Campus Smart',who:'the advising office',flags:['map-reader','syllabus-savvy','office-hours','roommate-ready']},
+ 'drinking-law':{name:'Drinking Law & Safety',place:'the wellness peer-educator table in the Student Commons',area:'commons',badge:'Safety First',who:'the wellness peer educators',flags:['legal-age','never-drive','emergency-ready','safety-passed']},
+ 'college-history':{name:'College History',place:'the archive corner of the Hollis Library',area:'library',badge:'History Keeper',who:'Ines, the archivist',flags:['kent-state','sourced','history-passed']},
+ 'test-prep':{name:'Test Prep',place:'the study-skills shelf in the Hollis Library',area:'library',badge:'Prepared Mind',who:'the library study-skills guide',flags:['plan-spaced','quiz-passed','formats-known']},
 };
 export const actDef=(id:ActId)=>ACTS[id];
 
@@ -287,13 +299,18 @@ export function nextHint4(c:readonly string[]){const has=(f:string)=>c.includes(
 
 // Hands-on activities (v0.10). They keep their own progress, apart from the ten Campus Life badges,
 // so nothing earned before this update (badges, the certificate) can be taken away.
-export const HAND_IDS=['bridge','zine','cafe'] as const;
+export const HAND_IDS=['bridge','zine','cafe','career-radiology','career-mechanic','career-coding','career-chef'] as const;
 export type HandId=typeof HAND_IDS[number];
 export interface HandDef {name:string;place:string;area:AreaId;who:string;keep:string;flags:readonly string[]}
 export const HANDS:Record<HandId,HandDef>={
  bridge:{name:'Gus’s Paper Bridge',place:'the paper bridge table in the Make Lab, by the pegboard',area:'lab',who:'Gus',keep:'paper-bridge',flags:['tested','brief1','brief2','brief3']},
  zine:{name:'Theo’s Mini Zine',place:'the art club table on the east side of the quad',area:'quad',who:'Theo',keep:'framed-zine',flags:['pinned']},
  cafe:{name:'Dev’s Beanery Round',place:'the Beanery window on the west side of the quad',area:'quad',who:'Dev',keep:'beanery-mug',flags:['served','helped']},
+ // v0.14-draft section G3 (2026-12-18): career try-outs. Wording DRAFT — REVIEW_SHEET.md section 12.
+ 'career-radiology':{name:'Imaging Tech Try-Out',place:'the imaging club table in the Student Commons',area:'commons',who:'the imaging club volunteer',keep:'rad-pin',flags:['scans','modality','alara']},
+ 'career-mechanic':{name:'Mechanic Try-Out',place:'the training bench in the Make Lab',area:'lab',who:'the shop mentor',keep:'mech-wrench',flags:['diag','ordered','shop-safe']},
+ 'career-coding':{name:'Developer Try-Out',place:'the coding club corner of the Hollis Library',area:'library',who:'the coding club',keep:'code-sticker',flags:['isolated','fixed']},
+ 'career-chef':{name:'Line Cook Try-Out',place:'the practice kitchen counter in the Student Commons',area:'commons',who:'the kitchen lead',keep:'chef-towel',flags:['sequenced','temps-safe','clean-kitchen','on-time']},
 };
 // Keepsakes you earn by doing, not ones found lying around. They join the room display, but the
 // count of 18 finds (and everything that depends on it) stays exactly as it was.
@@ -302,6 +319,11 @@ export const KEEPS:Keep[]=[
  {id:'paper-bridge',name:'Paper bridge model',blurb:'One sheet of printer paper, folded until it meant it. Gus signed the base: “Tested.”',from:'bridge'},
  {id:'framed-zine',name:'Your framed zine cover',blurb:'Your own cover, framed by Theo. The original is pinned to the notice board.',from:'zine'},
  {id:'beanery-mug',name:'Beanery mug',blurb:'Green, chipped on purpose (Dev says), with a tiny bean on the side. Thanks for the round.',from:'cafe'},
+ // Section G3 career keepsakes (blurb wording DRAFT — REVIEW_SHEET.md section 12).
+ {id:'rad-pin',name:'Imaging club pin',blurb:'A small enamel pin shaped like a lead apron: “Read first, expose second.”',from:'career-radiology'},
+ {id:'mech-wrench',name:'Training-bench wrench',blurb:'A 10 mm combination wrench from the practice bench, tagged with your name.',from:'career-mechanic'},
+ {id:'code-sticker',name:'“It works now” sticker',blurb:'A laptop sticker from the coding club: a little bug with a line through it.',from:'career-coding'},
+ {id:'chef-towel',name:'Line cook’s towel',blurb:'A folded kitchen towel embroidered with your station number. Smells faintly of garlic.',from:'career-chef'},
 ];
 export const KEEP_IDS=KEEPS.map(k=>k.id);
 // Name, story and origin of anything you can display: a find or an earned keepsake.

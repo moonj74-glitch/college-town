@@ -192,3 +192,44 @@ On-screen wording added from the Vibe review (branch `claude/grev-fixes-v1`). No
 
 - [ ] Before the game has started, the page shows “Opening…” on the town's green. If the game's script can't load or start, that becomes “The town could not open. Reload the page to try again.” with a Reload button. With JavaScript turned off: “College Town needs JavaScript turned on.” Once the game starts, none of this is seen. (v0.18.3)
 - [ ] Space now also interacts (on release), alongside E. The guide and the key hints still name only E; they are held wording, so whether to mention Space is Jason's call. (v0.18.3)
+
+<!-- v0.19 (Claude Duet, 2026-12-23): Jason chose the Dec 9 to 14 line (v0.18.3) as the real game. Sections 15 to 17 below
+come unchanged from the Section G line (built Dec 18 to 19 on v0.13 and numbered 10 to 12 there) and were joined onto it.
+Their wording is still DRAFT awaiting Jason's audio review. New in the join and also DRAFT: Theo's four shelf lines for the
+career keepsakes (src/acts/corner.ts), and the title line's activity counts. The Developer Try-Out desk moved east in the
+library (it overlapped the exhibit case). -->
+
+## 15. Section G1 wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+Everything below is invented draft wording built as STRUCTURE per Jason's overnight assignment; final wording is HELD until Jason listens. Nothing here has been reviewed by a person.
+
+- [ ] `src/acts/safety.ts` — every string in `SCENARIOS` (6 scenario titles/texts, all choice labels and `say` feedback): unattended cup, own-drink habits, suspected tampering + get help; bystander distract/delegate/escalate scenarios.
+- [ ] `src/acts/safety.ts` — `BYSTANDER_MOVES` (Distract / Delegate / Delay / Direct wording).
+- [ ] `src/acts/safety.ts` — `CONTACTS` names and when-to-use text (friend, RA, security, Title IX, counseling, emergency). These are GENERIC example campus paths with "verify your own campus" framing; real contact names/phones/offices are deliberately not invented.
+- [ ] `src/acts/safety.ts` — intro/disclaimer/result copy and the badge name "Safe Keeper".
+- [ ] `src/acts/sexual-health.ts` — all `LESSONS` text (5 lessons), especially the banana-demonstration anatomy phrasing, the sperm/egg lesson, consent/boundaries, the contraception/STI high-level lesson (including any abstinence sentence), and the where-to-get-info/care lesson.
+- [ ] `src/acts/sexual-health.ts` — all 5 `QUIZ` questions, options and `why` explanations; intro/result copy; badge name "Health Smart".
+- [ ] `src/content.ts` / `src/areas4.ts` — the new `place`/`who`/sign strings ("Safety Scenarios", "Sexual Health Basics", "SAFETY · Peer educators", "HEALTH · RESOURCES").
+- [ ] Design consequence: Campus Life grew from 10 to 12 activities and the certificate now requires all current acts (was hardcoded "ten"). Approve, or ask for bonus-only counting.
+
+## 16. Section G2 curriculum wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+All structure built per Jason's overnight assignment; every string below is unreviewed draft wording.
+
+- [ ] `src/acts/applications.ts` — all 11 scenarios and choice feedback (applications/letters, recommendations, volunteering), the recommender picker, and specifically the **"why not your mom"** scenario wording. Badge "Strong Candidate".
+- [ ] `src/acts/money.ts` — all 9 scenarios, the aid-offer numbers (made-up example: $24,000 cost / $8,400 gap), subsidized-vs-unsubsidized wording, FAFSA/loan explanations, borrow choices, and the GPA-lab transcript/arithmetic examples. Badge "Money Smart".
+- [ ] `src/acts/campus-skills.ts` — map/syllabus quiz content, weightedGrade examples, office-hours and roommate scenario scripts. Badge "Campus Smart".
+- [ ] `src/acts/drinking-law.ts` — `LAW_FACTS` and all 6 scenarios: age 21; standard drink ≈14 g alcohol (12-oz beer 5% / 5-oz wine 12% / 1.5-oz shot 40%); "one drink an hour max" pacing; 0.08% BAC limit (drivers 21+), zero-tolerance under 21; poisoning signs + 911; Good-Samaritan framing ("policies vary — verify your campus"). Safety-only framing, never endorsement. Badge "Safety First".
+- [ ] `src/acts/college-history.ts` — `HISTORY_FACTS` incl. **Kent State, May 4 1970**: Ohio National Guard fired on anti-war protesters; four killed (Krause, Miller, Scheuer, Schroeder — **confirm name inclusion is wanted**), nine wounded; sources labeled (Kent State University Libraries, U.S. National Archives); documented-vs-fiction labels. Badge "History Keeper".
+- [ ] `src/acts/test-prep.ts` — formats/tips text (LSAT "Analytical Reasoning" noted as format-changed, high-level only), 7-day plan builder wording, quiz. Badge "Prepared Mind".
+- [ ] New venue sign/place strings in `src/areas4.ts` / `src/areas2.ts` (ADMISSIONS, ADVISING, DRINKING LAW & SAFETY, MONEY & GPA LAB, COLLEGE HISTORY, STUDY SKILLS) and the Campus Life board sign now reading "Things to try" instead of "Ten things to try".
+- [ ] Design consequence (with section 10 item): Campus Life is now 18 activities; certificate requires all current acts. Approve or request bonus-only counting.
+
+## 17. Section G3 career try-outs wording — DRAFT, awaiting Jason's audio review (v0.14-draft, 2026-12-18)
+
+Four complete profession mini-games built as structure per Jason's overnight assignment; every string unreviewed.
+
+- [ ] `src/acts/careers.ts` — ALL content tables: `MODALITIES`, `SCANS` (synthetic scan grids, not real patient data), `ALARA` radiation-safety text, `SYMPTOMS`/`CAUSES`/`TESTS`/`MECH_CASES`/`SHOP_SAFETY`, `BUGS` (pseudocode listings), `TICKETS`/`BOARD_PLANS`, `CAREER_FACTS` (pay/entry-path facts are explicitly APPROXIMATE — no specific salaries stated), `CAREER_KEEPS` blurbs, and all intro/debrief copy for radiology, mechanic, coding and chef.
+- [ ] Food-safety temperatures use US FDA Food Code values (74 °C poultry, 60 °C hot holding) — confirm US framing is wanted.
+- [ ] New `HANDS`/`KEEPS` metadata in `src/content.ts` (names, places, who, keepsake names/blurbs) and venue signs in `src/areas.ts`/`src/areas2.ts`/`src/areas4.ts` (IMAGING CLUB, TRAINING BENCH, CODING CLUB, PRACTICE KITCHEN).
+- [ ] Schema 6→7 migration (new content gains fresh defaults under existing progress) — design note, not wording; old saves verified loading in unit and browser tests.
