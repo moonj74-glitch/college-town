@@ -244,6 +244,13 @@ await check('G3 schema 6->8: a genuine old save migrates in the real app with pr
   const old=structuredClone(P.state);
   old.schemaVersion=6;
   delete old.case4; // v0.19: version 6 predates Level 4's notes
+  // v0.19 (Fable's 2026-12-23 run): an earlier step here filled every find, Level 4 included, which no real
+  // version 6 save can hold (the game rightly refuses it). Take Level 4 out so this is a genuine old save.
+  const C=await import('/src/content.ts');const l4=id=>C.FINDABLES.some(f=>f.id===id&&C.LEVEL_OF[f.area]===4);
+  old.items=old.items.filter(i=>!l4(i));old.corner.display=old.corner.display.filter(i=>!l4(i));
+  if(old.displayed&&l4(old.displayed))old.displayed=null;
+  old.talked=old.talked.filter(t=>!['lou','noor'].includes(t));
+  if(C.LEVEL_OF[old.player.area]===4)old.player={...old.player,area:'quad',x:0,z:11};
   // Give the old save genuine progress to preserve (this suite never plays the
   // original hands-on acts, so set them explicitly rather than assuming).
   old.acts.counselor={plays:2,best:88,done:true,flags:[]};

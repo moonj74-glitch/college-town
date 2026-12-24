@@ -117,7 +117,7 @@ await check('Room 2B’s exit stays reachable from the cabinet, the door shelf a
 let backup;
 await check('The zine and the whole collection survive export and a restore into a fresh profile',async()=>{backup=await page.evaluate(()=>window.__CT.progress.export());const want=JSON.parse(backup);
  const c2=await browser.newContext({viewport:{width:1280,height:800}});const p2=await boot(c2);await p2.click('#backup');await p2.setInputFiles('#import',{name:'v010.json',mimeType:'application/json',buffer:Buffer.from(backup)});
- await p2.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Version 7'));assert.match(await p2.textContent('#import-preview'),/3 made or earned · a zine cover/);await p2.click('#confirm-import');
+ await p2.waitForFunction(()=>document.querySelector('#import-preview').textContent.includes('Version 8'));assert.match(await p2.textContent('#import-preview'),/3 made or earned · a zine cover/);await p2.click('#confirm-import');
  await p2.waitForFunction(()=>window.__CT.progress.state.keeps.length===3);const s=await state(p2);assert.deepEqual(s.zine,want.zine);assert.deepEqual(s.corner,want.corner);assert.deepEqual(s.keeps,want.keeps);
  await p2.click('#back-title');await p2.click('#enter');await p2.waitForTimeout(300);await travel(p2,'quad');assert.equal(await p2.evaluate(()=>window.__CT.world.areas.quad.scene.getObjectByName('zine-poster').visible),true);await travel(p2,'room');assert.equal((await shown(p2)).length,21);await c2.close();});
 

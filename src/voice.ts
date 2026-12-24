@@ -18,7 +18,7 @@ export const VOICES:Record<string,VoiceProfile>={
  ines:{base:147,wave:'triangle',rate:25,span:5,formant:.9,soft:2200,gain:1.8},   // soft, measured
  sam:{base:294,wave:'square',rate:35,span:5,formant:1.22,soft:2400,gain:.8},     // light, eager
  dev:{base:131,wave:'triangle',rate:28,span:6,formant:.94,soft:2600,gain:1.8},   // relaxed, sing-song
- lou:{base:117,wave:'square',rate:22,span:3,formant:.86,soft:1400,gain:1},       // low, slow, dry
+ lou:{base:117,wave:'square',rate:22,span:3,formant:.86,soft:1400,gain:1.19},    // low, slow, dry (v0.19: +1.5 dB; was 3.4 dB under Noor in Fable's measure)
  noor:{base:247,wave:'triangle',rate:33,span:6,formant:1.08,soft:2900,gain:1.25},// quick, cheerful
 };
 export interface Blip {t:number;freq:number;to:number;formant:number;dur:number;gain:number}
