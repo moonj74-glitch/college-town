@@ -8,6 +8,7 @@
 - **Notices show above an open panel** (`liftNotice` in `src/main.ts`, a manual popover; browsers without popovers behave as before). This was true of every notice given while a panel was open, badges included. Taps go through it.
 - **A dropped save connection is opened again** (`IndexedStore.tx`). A phone can close it while the page is in the background; every later save then failed until a reload.
 - **Small:** the developer try-out keeps the listing's indents and says whether the tapped line was the faulty one; the scan grid, the room planner and long titles fit a 320-point phone at the largest text size; sliders and tick boxes are big enough for a thumb; after a redraw the keyboard returns to the exact button pressed, not its neighbor; the offline copy's name follows the version again (it still said 0.18.3).
+- **Readable corners:** the name, the save word and the place line have a soft plate, so they can be read over beams, the green bus and dark hedges; the look hint has an edge over pale paving and steps aside for the Use button it used to cover. Looked at in pictures at 844x390, 390x844 and 320x568.
 - **New words** are in `REVIEW_SHEET.md` section 18.
 - **Checks:** `tests/answers.test.ts` (7) and `tests/answers.mjs` (7, port 5201, a real browser at 390 and 320 points playing all twelve through). NOT TESTED: a real phone, Safari, a screen reader, a person playing.
 
