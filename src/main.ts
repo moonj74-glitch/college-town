@@ -45,8 +45,8 @@ let guideFirst=false;const firstTime=()=>{if(hadSave||(import.meta.env.DEV&&new 
 const vel={x:0,z:0};let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',mapView:'here'|'town'='here',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
-// A notice already showing when a panel opens is lifted above it (see liftNotice).
-{const show=panel.showModal.bind(panel);panel.showModal=()=>{show();if($('notice').textContent)liftNotice();};}
+// A notice given together with opening a panel is lifted above it (see liftNotice); one from before stays behind it.
+let noticeAt=0;{const show=panel.showModal.bind(panel);panel.showModal=()=>{show();if($('notice').textContent&&performance.now()-noticeAt<400)liftNotice();};}
 // Voice and music levels are remembered in this browser only (like the first-visit guide), so the save format is unchanged.
 const AUDIO_KEY='college-town-audio';const level=(v:unknown,d:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d;
 const audioPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}') as Record<string,unknown>;return {music:level(v.music,70),voice:level(v.voice,80)};}catch{return {music:70,voice:80};}})();
@@ -81,11 +81,12 @@ const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-re
 const touchy=matchMedia('(pointer:coarse)').matches;
 const button=(label:string,id:string,primary=false,extra='')=>`<button id="${id}" class="${primary?'primary':''}" ${extra}>${label}</button>`;
 function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.ui();fn();});}
-function note(t:string,ms=4500){$('notice').textContent=t;noticeUntil=performance.now()+ms;liftNotice();}
+function note(t:string,ms=4500){$('notice').textContent=t;noticeAt=performance.now();noticeUntil=noticeAt+ms;liftNotice();}
 // While a panel is open the page behind it is covered, notices with it. As a manual popover the notice joins the
 // browser's top layer above the panel; without popovers it stays where it was. It never takes a tap (style.css).
 function liftNotice(){const n=$('notice');try{if(!n.textContent||!panel.matches(':modal')){dropNotice();return;}n.popover='manual';if(n.matches(':popover-open'))n.hidePopover();n.showPopover();}catch{n.removeAttribute('popover');}}
 function dropNotice(){const n=$('notice');if(!n.hasAttribute('popover'))return;try{n.hidePopover();}catch{}n.removeAttribute('popover');}
+const countWord=(n:number)=>['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'][n]??String(n);
 const found=()=>progress.state.items.length;
 function setLocation(){if(firstDay.on&&!firstDay.room&&world.area.id==='room'){firstDay={...firstDay,room:true};saveFirstDay();firstDayCheck();}const a=AREAS[world.area.id];$('location').innerHTML=`<span>${a.number} / ${a.name}</span><b>${a.line}</b><em class="next" id="next-step" hidden></em>`;renderNext();$('level-label').textContent=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`;document.body.dataset.area=world.area.id;}
 function applyState(){vel.x=vel.z=0;const s=progress.state,p=s.player;world.enter(p.area);world.camera.position.set(p.x,1.65,p.z);yaw=p.yaw;pitch=p.pitch;
@@ -192,7 +193,7 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
   <div><h3>Four levels</h3><p>The Old Quad on an autumn afternoon, Library Hill at dusk, Centennial Night, and Maple Street on a spring morning. Wait at the Night Bus stop to ride between them, any time. Doors lead inside.</p></div>
   <div><h3>And one spring morning</h3><p>After the centennial, the bus also runs to Maple Street on a spring morning after rain: Level 4, with the Night Bus depot and one more optional mystery.</p></div>
   <div><h3>Stories and keepsakes</h3><p>Each level has an optional mystery and six keepsakes to find (two of them rare). Talk to people; they notice things too. Neighbors speak in musical voices while their words appear: tap the line to skip ahead, or have them say it again. The journal’s <b>Where next</b> tab always says what’s open and how to get there, and its <b>Map</b> shows what is around you.</p></div>
-  <div><h3>Things to do</h3><p>Ten Campus Life activities (the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room), each with a badge and a decoration for Room 2B. Plus three hands-on ones: Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round, each with a keepsake.</p></div>
+  <div><h3>Things to do</h3><p>${countWord(ACT_IDS.length)} Campus Life activities (the Student Commons behind the statue, an apartment across the street, the library archive, the quad and your room), each with a badge and many with a decoration for Room 2B. Plus ${countWord(HAND_IDS.length).toLowerCase()} hands-on ones, Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round among them, each with a keepsake.</p></div>
   <div><h3>Your room</h3><p>Room 2B in Halvard Hall is yours: arrange furniture, show off keepsakes, repaint the wall, and change your look at the mirror.</p></div>
   <div><h3>Saving</h3><p>Your visit saves itself in this browser. Browsers can clear saved data, so download a backup from the menu now and then. Play in one tab at a time.</p></div></div>
   <div class="buttons">${first?button('Let’s go','start-play',true):back()}${button('Controls & comfort','settings')}</div>`;
@@ -307,7 +308,10 @@ function open(next:string,arg?:string){if(busy||mode==='elsewhere')return;if(mod
   $<HTMLInputElement>('import').addEventListener('change',async e=>{importCandidate=null;const el=$('import-preview');el.replaceChildren();const f=(e.target as HTMLInputElement).files?.[0];if(!f)return;try{if(f.size>100000)throw Error('Backup is too large for this version.');const raw=JSON.parse(await f.text());const candidate=validate(raw);preview(candidate,`Version ${raw.schemaVersion}`,'Replace this visit with this backup?');}catch(err){el.textContent=String(err);}});}
  if(next==='lab')renderLab();
  // Focus goes to the main button, unless a handler asked for the control the player was just using.
- if(!panel.open)panel.showModal();const want=focusNext;focusNext='';requestAnimationFrame(()=>((want?panel.querySelector<HTMLElement>(want):null)??panel.querySelector<HTMLElement>('button.primary,button,select,input,summary'))?.focus());
+ // A panel opens at its beginning. Its main button gets the focus without the page jumping down to it: on a phone the
+ // welcome guide used to open at its last card.
+ const fresh=!panel.open||was!==next;if(!panel.open)panel.showModal();if(fresh)panel.scrollTop=0;const want=focusNext;focusNext='';
+ requestAnimationFrame(()=>{const el=want?panel.querySelector<HTMLElement>(want):null;if(el)el.focus();else panel.querySelector<HTMLElement>('button.primary,button,select,input,summary')?.focus({preventScroll:fresh});});
 }
 // Dev's round: anyone the café cards can describe gets a hand-over choice while you carry the tray.
 function trayHTML(id:string){const t=progress.state.cafe.tray;if(!t.length||!(CAFE_PEOPLE as readonly string[]).includes(id)||!['quad','lab'].includes(world.area.id))return '';
@@ -324,8 +328,10 @@ function renderAct(arg:string){if(arg==='counter'){counter(makeHost(()=>renderAc
  // screen-reader users keep their place; on a new screen it goes to the main button.
  // A docked panel (v0.14) scrolls its .dock-body, not itself, so that is the scroll to keep.
  const scroller=()=>panel.querySelector<HTMLElement>('.dock-body')??panel;
- a.render(makeHost(()=>{const y=scroller().scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else sel=Array.from(el.attributes).filter(x=>x.name.startsWith('data-')).map(at=>`[${at.name}="${CSS.escape(at.value)}"]`).join('');}
-  renderAct(arg);scroller().scrollTop=y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
+ // A new step of an activity starts at its top; choosing something on the same step leaves the page where it is.
+ const heading=()=>Array.from(panel.querySelectorAll('h2,.eyebrow,.group-label,.intro')).slice(1,4).map(e=>(e.firstChild?.textContent??'').slice(0,60)).join('|');
+ a.render(makeHost(()=>{const y=scroller().scrollTop,was=heading(),el=document.activeElement as HTMLElement|null,onward=!!el&&/^(next|go|start|again|quiz|lesson-next)$/.test(el.id);let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else sel=Array.from(el.attributes).filter(x=>x.name.startsWith('data-')).map(at=>`[${at.name}="${CSS.escape(at.value)}"]`).join('');}
+  renderAct(arg);const now=heading(),moved=onward?now!==was:now.replace(/\d+/g,'#')!==was.replace(/\d+/g,'#');scroller().scrollTop=moved?0:y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
  // v0.14: experimenting at Gus's table docks the panel low and turns you to the table, where the bridge bends live.
  // You step to the sign side, so you see across the gap; from the table's ends one book stack hides the other.
  const dock=arg==='bridge'&&world.area.id==='lab'&&!!bridgeLive();if(dock!==panel.classList.contains('dock')){panel.classList.toggle('dock',dock);if(dock){if(!world.overlap(-3.6,3.15)){vel.x=vel.z=0;world.camera.position.x=-3.6;world.camera.position.z=3.15;}aimAt(-3.6,.98,2);talkLayout=true;}else endTalk();}

@@ -242,3 +242,5 @@ Four complete profession mini-games built as structure per Jason's overnight ass
 - [ ] Developer: "✓ You found the faulty line." and "✗ The line you tapped is not the faulty one. Try another, or go on." (v0.19.1)
 - [ ] The line "All wording is DRAFT, awaiting audio review" still shows to players in these activities. It is Jason's hold, so it was left; say the word and it goes.
 - [ ] How the four career keepsakes look: a lead-apron pin in blue enamel, a combination wrench with a name tag, a white sticker with a crossed-out bug, a white towel with blue stripes and the station number 4. (v0.19.1)
+- [ ] The guide's "Things to do" card: "Eighteen Campus Life activities (…), each with a badge and many with a decoration for Room 2B. Plus seven hands-on ones, Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round among them, each with a keepsake." It gave the old counts, ten and three. (v0.19.1)
+- [ ] NOT changed, waiting for Jason: the title page still shows tags for three levels, eighteen keepsakes and six neighbors. The game has four levels, twenty-four keepsakes to find and eight neighbors.
