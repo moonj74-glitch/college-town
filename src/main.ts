@@ -509,11 +509,13 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  }
  if(mode==='npc'){
   // The line's clock runs on frame time (a slow frame counts for at most a quarter second), so it pauses with the page.
+  // The mouth closes a little first and opens on a sound after that, so it is seen open however slow the frames are.
+  STAGE.mouth=Math.max(0,STAGE.mouth-dt*7);
   if(!speech.done){speechClock+=Math.min(.25,elapsed);const v=VOICES[speechWho]??VOICES.theo;if(speech.tick(speechClock,(b,d)=>sound.blip(b,v.wave,v.soft,d)))STAGE.mouth=1;}paintLine();
   STAGE.speaking=speech.speaking;sound.duck(!speech.done);
  }
  STAGE.present=!backdrop;
- STAGE.mouth=Math.max(0,STAGE.mouth-dt*7);world.easeShift(dt,reduced());
+ world.easeShift(Math.min(.25,elapsed),reduced()); // real time, so the view is back within a moment on a slow phone too
  if(backdrop){const a=reduced()?.5:Math.sin(clock*.05)*.95;world.camera.position.set(Math.sin(a)*13.5+.5,4.2,Math.cos(a)*13.5-1);world.camera.lookAt(.5,2.2,-1.5);}
  else world.camera.rotation.set(pitch,yaw,0);
  keepTick();nudgeTick();if(held&&!progress.state.cafe.tray.includes(held))hold(null);world.holding=held;trayChip();
