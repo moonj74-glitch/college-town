@@ -37,7 +37,7 @@ await check('An existing visit never sees the first-day list, and the game shows
 
 await check('The map: M opens a plan of where you are, with a numbered pin for everything usable and no keepsakes',async()=>{
  await page.evaluate(()=>{window.__CT.teleport(3,6,.6);});await page.waitForTimeout(200);await openMap(page);
- assert.equal(await page.getAttribute('[data-tab="map"]','aria-pressed'),'true');assert.equal(await page.evaluate(()=>document.activeElement?.dataset.tab),'map','keyboard focus is on the Map tab');
+ assert.equal(await page.getAttribute('[data-tab="map"]','aria-pressed'),'true');await page.waitForFunction(()=>document.activeElement?.dataset.tab==='map',null,{timeout:8000});
  const l=await legend(page),want=await mappable(page);assert.equal(l.length,want);assert.equal(await page.locator('svg.plan g.pin').count(),want);assert.deepEqual(l.map(x=>x.n),l.map((_,i)=>String(i+1)));
  const text=await page.textContent('#panel');assert.doesNotMatch(text,/Pick up|rubber duck|bus token|ginkgo|pawn|Hollis Society|receipt/i);
  for(const name of ['The Make Lab','Room 2B, Halvard Hall','The Student Commons','Apartment 3B, Maple Street','Night Bus stop','Oddities Trail','Campus Ecology','Theo’s Mini Zine','Dev’s Beanery Round','The Hollis statue','Notice board'])assert(l.some(x=>x.name===name),name);
@@ -54,7 +54,7 @@ await check('The map keeps up: people you have met are named, badges show, and e
  await travel(page,'party');await openMap(page);l=await legend(page);assert.equal(l.filter(x=>x.note.startsWith('Closed for the party')).length,3);assert.equal(l.filter(x=>x.kind==='person').length,6);await resume(page);await travel(page,'quad');});
 
 await check('The whole town: ten places (eight before Level 4), where you are, and who is where (checked against the town itself)',async()=>{
- await openMap(page);await page.click('[data-map="town"]');await page.waitForSelector('svg.town');assert.equal(await page.evaluate(()=>document.activeElement?.dataset.map),'town');
+ await openMap(page);await page.click('[data-map="town"]');await page.waitForSelector('svg.town');await page.waitForFunction(()=>document.activeElement?.dataset.map==='town',null,{timeout:8000});
  assert.equal(await page.locator('.map-town li').count(),10);assert.equal(await page.locator('.map-town li.here').count(),1);assert.match(await page.textContent('.map-town li.here'),/The Old Quad\s*YOU ARE HERE/);
  assert.equal(await page.locator('svg.town g.node').count(),10);assert.equal((await page.textContent('svg.town g.node.on')).trim(),'Old Quad');
  const rows=await page.evaluate(()=>[...document.querySelectorAll('.map-town li')].map(li=>li.textContent));assert.match(rows[0],/Keepsakes: 0 of 5 found/);assert.match(rows[0],/To do: Oddities Trail · Campus Ecology ✓/);assert.match(rows.find(r=>r.startsWith('The Hollis Library')),/take the Night Bus to Library Hill/i);
@@ -151,7 +151,7 @@ await check('The list can be hidden at once, and a case you start takes over the
  const c3=await browser.newContext({viewport:{width:1280,height:800}});const p=await boot(c3,URL+'&guide=1');await p.click('#start-play');await p.waitForTimeout(400);assert.match(await p.textContent('#next-step'),/^First day/);
  await p.evaluate(()=>window.__CT.progress.update(s=>({...s,case:['started']})));await p.waitForTimeout(100);assert.match(await p.textContent('#next-step'),/^Next · /);
  await p.evaluate(()=>window.__CT.progress.update(s=>({...s,case:[]})));await p.waitForTimeout(100);assert.match(await p.textContent('#next-step'),/^First day/);
- await p.keyboard.press('KeyJ');await p.waitForSelector('#firstday-skip');await p.click('#firstday-skip');await p.waitForTimeout(200);assert.equal(await p.$('.firstday'),null);assert.equal(await p.evaluate(()=>document.activeElement?.dataset.tab),'next');await resume(p);
+ await p.keyboard.press('KeyJ');await p.waitForSelector('#firstday-skip');await p.click('#firstday-skip');await p.waitForTimeout(200);assert.equal(await p.$('.firstday'),null);await p.waitForFunction(()=>document.activeElement?.dataset.tab==='next',null,{timeout:8000});await resume(p);
  assert.equal(await p.isVisible('#next-step'),false);assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('college-town-firstday'))).on,false);await c3.close();});
 
 await check('Phone (touch emulation): the map fits the screen without sideways scrolling, and the tray rides low',async()=>{

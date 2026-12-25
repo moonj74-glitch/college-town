@@ -1,6 +1,8 @@
-# College Town v0.19.4 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.5 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.5, the step round a bench made steady (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** 0.19.4 was never published: the PC seat found that its step shook the view at some benches. It was asked again every frame and argued with the ordinary slide along the edge; keeping the side alone still left about one walk in sixty shaking here. Now one step round is one decision (`world.goRound`): the side is chosen once and kept until the way ahead is clear by half a metre, and if there is no way round it waits until you let go or turn. `tests/newplayer.mjs` walks the four spots that shook and 18,000 made-up walks through all ten places at 30, 60 and 144 frames a second. `tests/town.mjs` waits for the keyboard focus instead of reading it at once.
 
 **v0.19.4, Vibe Computer Code's playtest as a new player (VCC-GAME-01; Claude seat, claude-opus-5-6, 2026-12-25; same branch).** The save is unchanged. 0.19.3 (`50e0b87`) is live since 2:21 PM.
 - **"Use" always answers.** E, Space or a locked-mouse click with nothing in reach did nothing at all, and the new player thought the game was broken. `outOfReach` in `src/main.ts` now says what is close and which way, or that there is nothing here (`world.nearest`; keepsakes are never named).

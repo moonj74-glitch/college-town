@@ -497,7 +497,7 @@ function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
 let snapAccumulator=0,lastSnap=0;
 // Frame times are kept only for the development test hooks (window.__CT.frames), at most the last 1,000 (GREV Z.ai M3).
-const recordFrames=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');const frames:number[]=[];let lastRender=0,pushing=0;
+const recordFrames=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');const frames:number[]=[];let lastRender=0;
 function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)/1000;last=now;const dt=Math.min(.05,elapsed);clock+=dt;if(recordFrames){frames.push(elapsed*1000);if(frames.length>1000)frames.shift();}
  let moving=0;
  if(input.active&&!travelling){world.adjustQuality(elapsed);const s=progress.state.settings;let dx=input.look.x;const dy=input.look.y;input.look={x:0,y:0};if(s.snapTurn){snapAccumulator+=dx;if(Math.abs(snapAccumulator)>65&&now-lastSnap>230){yaw=wrap(yaw-Math.sign(snapAccumulator)*Math.PI/6);snapAccumulator=0;lastSnap=now;}}else yaw=wrap(yaw-dx*.003*s.sensitivity);
@@ -507,9 +507,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
  const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(len<.01&&Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
  const cp=world.camera.position,ox=cp.x,oz=cp.z,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
- // Held against the side of a bench or a planter with nothing there to use: step round the shorter way.
- {const push=Math.hypot(wx,wz),ux=wx/(push||1),uz=wz/(push||1);if(push>1&&!world.interaction&&(cp.x-ox)*ux+(cp.z-oz)*uz<push*dt*.25)pushing+=dt;else pushing=0;
-  if(pushing>.2){const side=world.wayRound(cp.x,cp.z,ux,uz),sx=cp.x-uz*side*1.6*dt,sz=cp.z+ux*side*1.6*dt;if(side&&world.canMove(cp.x,cp.z,sx,sz)){cp.x=sx;cp.z=sz;moving=Math.max(moving,.5);}}}
+ if(world.goRound(ox,oz,wx,wz,dt,!!world.interaction)){vel.x=wx;vel.z=wz;moving=Math.max(moving,.5);}
  world.camera.rotation.set(pitch,yaw,0);const target=world.pick(),give=target&&target.id.startsWith('npc:')&&handsTo(target.id.slice(4)),label=give?`Hand over the ${ORDERS.find(x=>x.id===held)!.item}`:target?.label??'';$('prompt').hidden=!target;$('prompt').textContent=target?(touchy?label:`E  ·  ${label}`):'';$('action').hidden=!target;$('action').textContent=label;saveClock+=Math.min(1,elapsed);if(saveClock>3){saveClock=0;checkpoint();}
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);

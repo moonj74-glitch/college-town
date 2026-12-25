@@ -43,6 +43,18 @@ export class World {
  // Walking straight into the side of a bench: which way round is shorter, 1 or -1 (0: no way round within a step or two).
  wayRound(x:number,z:number,ux:number,uz:number){const px=-uz,pz=ux,open=[1,-1];for(let d=.15;d<=1.65;d+=.15)for(let i=0;i<2;i++){const s=open[i];if(!s)continue;const sx=x+px*s*d,sz=z+pz*s*d;
    if(!this.walkable(sx,sz)){open[i]=0;continue;}if(this.walkable(sx+ux*.35,sz+uz*.35)&&this.walkable(sx+ux*.8,sz+uz*.8))return s;}return 0;}
+ // Held against the side of a bench or a planter with nothing there to use: step round it. Called after each frame's own move
+ // from (ox,oz) toward (wx,wz) metres a second; true while it is stepping. One step round is one decision: the side is chosen
+ // once, and it goes on until the way ahead is clear by half a metre. Asked again every frame it shook the view (found by the
+ // PC seat on 0.19.4). If there is no way round after all, it waits until you let go or turn.
+ private round={push:0,side:0,gone:0,over:false,ux:0,uz:0};
+ goRound(ox:number,oz:number,wx:number,wz:number,dt:number,usable:boolean){const c=this.camera.position,r=this.round,push=Math.hypot(wx,wz),ux=wx/(push||1),uz=wz/(push||1);
+  if(push<=1||usable||ux*r.ux+uz*r.uz<.94){r.push=r.side=r.gone=0;r.over=false;r.ux=ux;r.uz=uz;if(push<=1||usable)return false;}
+  if(!r.side){if((c.x-ox)*ux+(c.z-oz)*uz>=push*dt*.25){r.push=0;r.over=false;return false;}
+   r.push+=dt;if(r.over||r.push<=.2)return false;r.side=this.wayRound(ox,oz,ux,uz);r.gone=0;if(!r.side)return false;}
+  const clear=[.15,.35,.55].every(d=>this.walkable(ox+ux*d,oz+uz*d)),sx=ox-uz*r.side*1.6*dt,sz=oz+ux*r.side*1.6*dt;r.gone+=1.6*dt;
+  if(clear||r.gone>2||!this.canMove(ox,oz,sx,sz)){r.over=!clear;r.push=r.side=0;return false;}
+  c.x=sx;c.z=sz;return true;}
  // The closest usable thing within a few steps, for someone who pressed "use" with nothing in reach. Keepsakes stay a surprise.
  nearest(){const c=this.camera.position,f=this.camera.getWorldDirection(new T.Vector3());let best=Infinity,hit:Target|null=null;for(const t of this.area.targets){if(t.small||/^(find|eco):/.test(t.id)||(t.enabled&&!t.enabled()))continue;const d=Math.hypot(t.pos.x-c.x,t.pos.z-c.z);if(d>5.5)continue;
    // What is in front of you is what you meant, unless something behind is much closer.

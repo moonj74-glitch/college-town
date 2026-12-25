@@ -26,6 +26,27 @@ await check('Pressing E with nothing in reach says so, and names what is close w
  assert.ok(seen.length>5);assert.deepEqual(seen.filter(x=>/^(find|eco):/.test(x)),[]);});
 await check('Walking straight at the side of the quad’s bench goes round it, and on to the Halvard Hall door',async()=>{await quad();
  await stand(page,6.6,4,0);await page.keyboard.down('KeyW');let p;for(let i=0;i<40;i++){await page.waitForTimeout(250);p=await page.evaluate(()=>window.__CT.world.camera.position.z);if(p<-3)break;}await page.keyboard.up('KeyW');assert.ok(p<-3,`stopped at z ${p}`);});
+await check('Going round never shakes the view: from the spots that shook, the side is chosen once',async()=>{
+ for(const [area,x,z,yaw] of [['hill',.0425,-7.42176,4.71239],['hill',1.08543,-7.0606,1.5708],['party',1.64604,6.22594,4.71239],['hill',-1.45019,-7.15579,1.5708]]){
+  await page.evaluate(a=>window.__CT.world.area.id!==a&&window.__CT.travel(a),area);await page.waitForFunction(a=>window.__CT.world.area.id===a,area,{timeout:60000});await page.waitForTimeout(800);if(await page.evaluate(()=>document.querySelector('#panel').open))await page.click('#resume');
+  await stand(page,x,z,yaw);await page.evaluate(()=>{window.__path=[];const go=()=>{const c=window.__CT.world.camera.position;window.__path.push([c.x,c.z]);window.__rec=requestAnimationFrame(go);};go();});
+  await page.keyboard.down('KeyW');await page.waitForTimeout(4000);await page.keyboard.up('KeyW');
+  const r=await page.evaluate(yaw=>{cancelAnimationFrame(window.__rec);let last=0,turns=0;const P=window.__path;for(let i=1;i<P.length;i++){const s=(P[i][0]-P[i-1][0])*Math.cos(yaw)-(P[i][1]-P[i-1][1])*Math.sin(yaw);if(Math.abs(s)<.002)continue;const d=Math.sign(s);if(last&&d!==last)turns++;last=d;}return {turns,frames:P.length};},yaw);
+  assert.ok(r.frames>8&&r.turns<=2,`${area} ${x} ${z}: ${JSON.stringify(r)}`);}
+ await quad();});
+await check('Eighteen thousand made-up walks through all ten places, at 30, 60 and 144 frames a second: none shakes, none ends inside anything',async()=>{
+ for(const area of ['quad','hill','party','street','depot','lab','library','commons','apartment','room']){
+  await page.evaluate(a=>window.__CT.world.area.id!==a&&window.__CT.travel(a),area);await page.waitForFunction(a=>window.__CT.world.area.id===a,area,{timeout:60000});await page.waitForTimeout(500);
+  const r=await page.evaluate(()=>{const W=window.__CT.world,[x0,x1,z0,z1]=W.area.bounds,c=W.camera.position,keep=c.clone();let seed=9;const R=()=>(seed=(seed*48271)%2147483647)/2147483647;const out={};
+  for(const fps of [30,60,144]){let shook=0,plain=0,most=0,inside=0,slid=0,worst=0,ex=null;const dt=1/fps;for(let n=0;n<600;n++){let k=0;do{c.x=x0+R()*(x1-x0);c.z=z0+R()*(z1-z0);}while(!W.walkable(c.x,c.z)&&k++<200);if(!W.walkable(c.x,c.z))continue;const s=[c.x,c.z],yaw=n%2?R()*6.283:Math.floor(R()*4)*Math.PI/2,ux=-Math.sin(yaw),uz=-Math.cos(yaw),top=3.1;
+   for(const on of [true,false]){c.x=s[0];c.z=s[1];let vx=0,vz=0,last=0,turns=0,sl=0;W.goRound(0,0,0,0,1,false);
+    for(let t=0;t<4;t+=dt){const e=1-Math.exp(-dt*14);vx+=(ux*top-vx)*e;vz+=(uz*top-vz)*e;const ox=c.x,oz=c.z,px=ox+vx*dt,pz=oz+vz*dt;if(W.canMove(c.x,c.z,px,c.z))c.x=px;else vx=0;if(W.canMove(c.x,c.z,c.x,pz))c.z=pz;else vz=0;
+     if(on&&W.goRound(ox,oz,ux*top,uz*top,dt,false)){sl+=1.6*dt;vx=ux*top;vz=uz*top;}
+     const lat=(c.x-ox)*-uz+(c.z-oz)*ux;if(Math.abs(lat)>.2*dt){const d=Math.sign(lat);if(last&&d!==last)turns++;last=d;}}
+    if(on){if(sl)slid++;most=Math.max(most,turns);if(turns>7){shook++;ex??=[...s,yaw].map(v=>+v.toFixed(4));}if(!W.walkable(c.x,c.z))inside++;worst=Math.max(worst,sl);}else if(turns>7)plain++;}}
+   out[fps]={slid,shook,most,plain,inside,worst:+worst.toFixed(1),ex};}c.copy(keep);return out;});
+  for(const [fps,x] of Object.entries(r)){assert.ok(x.slid>50,`${area} ${fps}: the walks went round things`);assert.equal(x.shook,0,`${area} ${fps}: ${JSON.stringify(x)}`);assert.equal(x.inside,0,`${area} ${fps}: ${JSON.stringify(x)}`);}}
+ await quad();});
 await check('Things you can use still stop you: the statue, and a neighbor',async()=>{await quad();
  await stand(page,.5,1.6,0);await page.keyboard.down('KeyW');await page.waitForTimeout(2500);await page.keyboard.up('KeyW');const q=await page.evaluate(()=>{const c=window.__CT.world.camera.position;return [c.x,c.z];});assert.ok(q[1]>-.4&&Math.abs(q[0]-.5)<.3,String(q));});
 await check('“Show me the way” is still on after a reload, and stopping it stays stopped',async()=>{
