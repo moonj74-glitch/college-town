@@ -2,6 +2,7 @@
 // (the Commons gate, the crosswalk, the Beanery chess table, the ecology field kit and the pop-up stand).
 import * as T from 'three';
 import { Builder, Paint, mat, tex, sign } from './gfx';
+import { CAB, DISPLAY_SLOTS, slotOf } from './shelf';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
 import { PAINTS, CORE_FINDS, ACT_IDS, keepsakeInfo } from './content';
 import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared, type Target } from './areas';
@@ -218,12 +219,7 @@ export function roomCorner(a:Area,s:T.Scene,b:Builder){
   return true;};
 }
 
-// Room 2B display (v0.10). Your display order decides where things go: the first three sit on the
-// shelf by the door, the rest fill the collection cabinet on the window wall, six to a shelf (top first).
-const CAB={x:-2.11,z:-2.33,rows:[2.05,1.65,1.25,.85],cols:6,gap:.28};
-export const DISPLAY_SLOTS=3+CAB.rows.length*CAB.cols;
-export function slotOf(i:number){if(i<3)return {x:-1.6+i*.4,y:1.325,z:2.36,ry:Math.PI,where:'on the shelf by the door'};const k=i-3,row=Math.floor(k/CAB.cols);
- return {x:CAB.x+(k%CAB.cols-2.5)*CAB.gap,y:CAB.rows[row]+.025,z:CAB.z,ry:0,where:`in the collection cabinet, shelf ${row+1} of ${CAB.rows.length}`};}
+// Room 2B display (v0.10). Where each keepsake stands is in shelf.ts.
 export function showcase(a:Area,s:T.Scene,b:Builder){
  const wood='#8a5f40';b.box(1.84,1.78,.04,'#6f4b33',CAB.x,1.6,-2.47,{cast:false});for(const dx of [-.92,.92])b.box(.05,1.78,.32,wood,CAB.x+dx,1.6,-2.33);
  for(const y of CAB.rows)b.box(1.8,.05,.3,'#a77a55',CAB.x,y,-2.33);b.box(1.92,.06,.36,'#6f4b33',CAB.x,2.5,-2.33);

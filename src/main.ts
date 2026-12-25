@@ -17,7 +17,7 @@ import type { Host } from './acts/host';
 import { ROLES,available,npcFor } from './dialogue';
 import { portraitSVG,groupPhotoSVG,type Face } from './portrait';
 import { setPortrait,setGroupPhoto,LOOKS } from './areas';
-import { slotOf } from './areas4';
+import { slotOf } from './shelf';
 import { KEEPS,HANDS,HAND_IDS,ORDERS,CAFE_PEOPLE,keepsakeInfo,type HandId } from './content';
 import { Sound } from './audio';
 import { plan,planSVG,town,townSVG,bearing,KIND_TITLE,PLACE_NAME,type PinKind } from './map';

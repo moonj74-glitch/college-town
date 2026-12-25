@@ -5,6 +5,8 @@ import { FINDABLE_IDS, KEEP_IDS, CORE_FINDS } from '../src/content';
 // A schema 5 save can only hold the centennial year's finds (Level 4 arrived in schema 7).
 const CORE_IDS=CORE_FINDS.map(f=>f.id);
 import { GOALS } from '../src/acts/corner';
+import { FINDABLES, KEEPS } from '../src/content';
+import { DISPLAY_SLOTS, slotOf } from '../src/shelf';
 
 // A realistic v0.9 (schema 5) save: a full collection, three curated picks, a decorated room and Campus Life progress.
 function v5Save(){const s=fresh() as unknown as Record<string,unknown>;const {keeps:_k,hands:_h,zine:_z,cafe:_c,case4:_c4,...rest}=s;
@@ -62,4 +64,9 @@ describe('hands-on activity rules',()=>{
 describe('review fixes (v0.10)',()=>{
  it('a v0.1 (version 1) save shows its duck in the room display',()=>{const s=validate({schemaVersion:1,player:{x:0,z:0,yaw:0,pitch:0},settings:{fov:70,sensitivity:1,invertY:false,snapTurn:false,reducedMotion:false,textSize:100},items:['quad-rubber-duck'],displayed:null});expect(s.corner.display).toEqual(['quad-rubber-duck']);});
  it('Theo’s café order varies within the first few rounds',()=>{const theo=new Set(Array.from({length:8},(_,i)=>pickOrders(i+1).find(o=>o.startsWith('t-'))));expect(theo.size).toBe(2);});
+});
+
+describe('a place for every keepsake',()=>{
+ it('the shelf by the door and the cabinet hold everything you can own',()=>{const all=[...FINDABLES,...KEEPS];expect(DISPLAY_SLOTS).toBeGreaterThanOrEqual(all.length);
+  const seen=new Set<string>();all.forEach((_,i)=>{const p=slotOf(i);for(const v of [p.x,p.y,p.z])expect(Number.isFinite(v)).toBe(true);expect(p.where).not.toMatch(/shelf 5 of 4/);seen.add([p.x,p.y,p.z].map(v=>v.toFixed(3)).join());});expect(seen.size).toBe(all.length);});
 });

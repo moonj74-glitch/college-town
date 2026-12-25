@@ -63,5 +63,11 @@ await check('Nothing runs off the side at 390 or 320 points, at the largest text
  for(const size of [100,150]){await p.evaluate(async size=>{window.__CT.progress.update(s=>({...s,settings:{...s.settings,textSize:size}}));document.documentElement.style.setProperty('--text-scale',String(size/100));},size);
   for(const id of [...ACTS,...CAREERS]){const r=await play(p,id,'first');if(r.bad.length)bad[`${id} ${size}%`]=[...new Set(r.bad)].slice(0,3);await tap(p,'#resume');await p.waitForTimeout(40);}}
  await c.close();assert.deepEqual(bad,{});});
+await check('Every keepsake has a model and stands somewhere in Room 2B, the four career ones included',async()=>{const c=await phone(844,390),p=await boot(c);await p.evaluate(()=>document.querySelector('#panel').close());
+ const all=await p.evaluate(async()=>{const S=await import('/src/state.ts'),C=await import('/src/content.ts');window.__CT.progress.update(s=>{for(const f of C.FINDABLES)s=S.collect(s,f.id);s=S.setZine(s,{tpl:0,bg:0,title:'A',caption:'B',stickers:[]});for(const k of C.KEEP_IDS)s=S.grantKeep(s,k);return s;});return [...C.FINDABLES.map(f=>f.id),...C.KEEP_IDS];});
+ await p.evaluate(()=>window.__CT.travel('room'));await p.waitForFunction(()=>window.__CT.world.area.id==='room',null,{timeout:60000});await p.waitForTimeout(800);
+ const seen=await p.evaluate(()=>window.__CT.world.area.targets.filter(t=>t.id.startsWith('look:')).map(t=>{let n=0;t.object.traverse(o=>{if(o.isMesh)n++;});return {id:t.id.slice(5),n,at:[t.pos.x,t.pos.y,t.pos.z].map(v=>v.toFixed(2)).join(),ok:Number.isFinite(t.object.children[0].position.y)};}));
+ assert.deepEqual(seen.map(x=>x.id).sort(),[...all].sort());assert.equal(new Set(seen.map(x=>x.at)).size,all.length);for(const x of seen)assert.ok(x.n>0&&x.ok,`${x.id} has no model`);
+ await p.evaluate(()=>{window.__CT.teleport(-2,.1,0);window.__CT.look(-.08);});await p.waitForTimeout(1500);await p.screenshot({path:out+'/cabinet.png'});await c.close();});
 await check('No page errors',async()=>assert.deepEqual(errors,[]));
 await browser.close();await server.close();fs.writeFileSync(out+'/answers.json',JSON.stringify(results,null,1));process.exit(results.some(r=>r.result==='FAIL')?1:0);

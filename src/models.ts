@@ -174,6 +174,16 @@ export function keepModel(id:string){const g=new T.Group(),b=new Builder(g);
  if(id==='paper-bridge'){b.box(.11,.1,.1,'#3f5b8f',-.17,.05,0);b.box(.11,.1,.1,'#b8473a',.17,.05,0);for(let i=0;i<8;i++)b.box(.032,.004,.1,'#f6f2e6',-.105+i*.03,.115,0,{rz:i%2?.7:-.7});b.box(.34,.004,.1,'#fbf7ee',0,.135,0);b.box(.05,.004,.03,'#c6683f',.12,.138,.02,{cast:false});}
  if(id==='beanery-mug'){b.cyl(.06,.11,'#2f6e5c',0,.055,0,{},.066,18);b.cyl(.054,.006,'#4a2f20',0,.108,0,{},.054,18);b.add(new T.TorusGeometry(.034,.011,8,16),mat('#2f6e5c'),.072,.058,0);b.sphere(.012,'#f3ead3',0,.062,.064,{scale:[1,1.4,.5],cast:false});}
  if(id==='framed-zine'){b.box(.27,.35,.02,'#c9a04a',0,.175,0);b.box(.27,.02,.09,'#9a7a3a',0,.01,-.02);const art=new T.Mesh(new T.PlaneGeometry(.235,.31),mat('#ffffff',{map:zineTexture(),basic:true}));art.position.set(0,.175,.011);g.add(art);}
+ // The four career try-out keepsakes. They had words but no model, so nothing was held up or stood on the shelf.
+ if(id==='rad-pin'){const gold='#c9a04a',blue='#3f5b8f';for(const [w,h,z,c] of [[.15,.17,0,gold],[.13,.15,.01,blue]] as [number,number,number,string][]){b.box(w,h,.014,c,0,.105,z);for(const x of [-1,1])b.box(w*.27,.07,.014,c,x*w*.36,.105+h/2+.024,z);}
+  b.box(.13,.016,.006,'#f3ead3',0,.1,.02,{cast:false});b.box(.03,.026,.006,gold,0,.1,.024,{cast:false});b.box(.045,.04,.006,'#2f4470',-.028,.055,.02,{cast:false});b.box(.1,.02,.05,gold,0,.01,-.012);}
+ if(id==='mech-wrench'){const steel='#a9b3b6',dark='#7f8a8e';b.box(.03,.2,.014,steel,0,.16,0);b.box(.012,.15,.004,dark,0,.16,.008,{cast:false});b.add(new T.TorusGeometry(.031,.013,8,20),mat(steel),0,.285,0);
+  b.box(.075,.03,.016,steel,0,.056,0);for(const x of [-1,1])b.box(.024,.05,.016,steel,x*.028,.026,0);b.box(.075,.045,.004,'#f3ead3',.062,.2,.014,{rz:-.18,cast:false});b.box(.045,.006,.002,'#5a4a3a',.064,.204,.018,{rz:-.18,cast:false});b.box(.05,.004,.004,'#b8473a',.02,.222,.012,{rz:-.4,cast:false});}
+ if(id==='code-sticker'){b.box(.25,.25,.01,'#fffdf6',0,.13,0);b.box(.225,.225,.006,'#cfe3d3',0,.13,.006,{cast:false});b.sphere(.05,'#2f453d',0,.12,.012,{scale:[.8,1.05,.35],cast:false});b.sphere(.027,'#2f453d',0,.182,.012,{scale:[1,.9,.5],cast:false});b.box(.004,.085,.004,'#cfe3d3',0,.118,.03,{cast:false});
+  for(const x of [-1,1]){for(const [y,r] of [[.155,.5],[.12,0],[.085,-.5]])b.box(.045,.008,.006,'#2f453d',x*.057,y,.012,{rz:x*r,cast:false});b.box(.006,.03,.006,'#2f453d',x*.016,.213,.012,{rz:-x*.4,cast:false});}
+  b.box(.27,.02,.006,'#b8473a',0,.13,.036,{rz:.785,cast:false});}
+ if(id==='chef-towel'){b.cyl(.011,.3,'#8a5f40',0,.25,0,{rz:Math.PI/2},.011,12);for(const [z,h] of [[.016,.2],[-.016,.16]])b.box(.22,h,.014,'#fbf6ea',0,.25-h/2,z);b.cyl(.022,.22,'#fbf6ea',0,.25,0,{rz:Math.PI/2},.022,14);
+  for(const y of [.075,.098])b.box(.222,.009,.016,'#3f6f9a',0,y,.016,{cast:false});for(const [w,h,x,y] of [[.008,.03,-.014,.182],[.03,.008,-.003,.168],[.008,.056,.008,.17]])b.box(w,h,.004,'#b8473a',x,y,.025,{cast:false});for(const x of [-.14,.14])b.box(.014,.25,.03,'#6b4a33',x,.125,0);b.box(.3,.014,.08,'#6b4a33',0,.007,0);}
  b.flush();return g;}
 // Any keepsake, sized to read on a shelf (about the same size, never microscopic), long things turned
 // sideways and flat things stood up to face you. The group's origin sits on the shelf, centered.
