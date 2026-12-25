@@ -529,6 +529,8 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
 requestAnimationFrame(frame);
 // Offline play once hosted: a service worker keeps the last copy of each file (production, http/https only).
 // (The game finishes starting after the page's load event, so register now if it has already fired.)
-if(!import.meta.env.DEV&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){const reg=()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});};if(document.readyState==='complete')reg();else addEventListener('load',reg);}
+// Asked for an update at once: left to itself the browser may keep the last version's offline copy for a long while,
+// and that old game could not read a visit this one has saved.
+if(!import.meta.env.DEV&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){const reg=()=>{navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});};if(document.readyState==='complete')reg();else addEventListener('load',reg);}
 // Inspection hooks exist only in the development server with an explicit test URL.
 if(import.meta.env.DEV&&new URLSearchParams(location.search).has('test'))Object.assign(window,{__CT:{models:await import('./models'),progress,lab,world,input,open,applyState,frames,travel,sound,teleport:(x:number,z:number,y=0)=>{vel.x=vel.z=0;world.camera.position.set(x,1.65,z);yaw=y;pitch=0;world.camera.rotation.set(0,y,0);},look:(p:number)=>{pitch=p;world.camera.rotation.set(p,yaw,0);}}});
