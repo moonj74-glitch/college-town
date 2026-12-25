@@ -45,6 +45,8 @@ let guideFirst=false;const firstTime=()=>{if(hadSave||(import.meta.env.DEV&&new 
 const vel={x:0,z:0};let backdrop=true,mode='title',yaw=0,pitch=0,last=performance.now(),saveClock=0,noticeUntil=0,clock=0;let importCandidate:Save|null=null;let busy=false,travelling=false;
 let talk:{npc:NpcId;line:string;asked:Set<string>;declined:boolean}|null=null,journalTab='next',mapView:'here'|'town'='here',revealConfirm=false,statueLine='',selectedDecor:string|null=null;
 const panel=$<HTMLDialogElement>('panel');
+// A notice already showing when a panel opens is lifted above it (see liftNotice).
+{const show=panel.showModal.bind(panel);panel.showModal=()=>{show();if($('notice').textContent)liftNotice();};}
 // Voice and music levels are remembered in this browser only (like the first-visit guide), so the save format is unchanged.
 const AUDIO_KEY='college-town-audio';const level=(v:unknown,d:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):d;
 const audioPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}') as Record<string,unknown>;return {music:level(v.music,70),voice:level(v.voice,80)};}catch{return {music:70,voice:80};}})();
@@ -79,7 +81,11 @@ const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-re
 const touchy=matchMedia('(pointer:coarse)').matches;
 const button=(label:string,id:string,primary=false,extra='')=>`<button id="${id}" class="${primary?'primary':''}" ${extra}>${label}</button>`;
 function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.ui();fn();});}
-function note(t:string,ms=4500){$('notice').textContent=t;noticeUntil=performance.now()+ms;}
+function note(t:string,ms=4500){$('notice').textContent=t;noticeUntil=performance.now()+ms;liftNotice();}
+// While a panel is open the page behind it is covered, notices with it. As a manual popover the notice joins the
+// browser's top layer above the panel; without popovers it stays where it was. It never takes a tap (style.css).
+function liftNotice(){const n=$('notice');try{if(!n.textContent||!panel.matches(':modal')){dropNotice();return;}n.popover='manual';if(n.matches(':popover-open'))n.hidePopover();n.showPopover();}catch{n.removeAttribute('popover');}}
+function dropNotice(){const n=$('notice');if(!n.hasAttribute('popover'))return;try{n.hidePopover();}catch{}n.removeAttribute('popover');}
 const found=()=>progress.state.items.length;
 function setLocation(){if(firstDay.on&&!firstDay.room&&world.area.id==='room'){firstDay={...firstDay,room:true};saveFirstDay();firstDayCheck();}const a=AREAS[world.area.id];$('location').innerHTML=`<span>${a.number} / ${a.name}</span><b>${a.line}</b><em class="next" id="next-step" hidden></em>`;renderNext();$('level-label').textContent=`LEVEL ${LEVEL_OF[world.area.id]} · ${VERSION}`;document.body.dataset.area=world.area.id;}
 function applyState(){vel.x=vel.z=0;const s=progress.state,p=s.player;world.enter(p.area);world.camera.position.set(p.x,1.65,p.z);yaw=p.yaw;pitch=p.pitch;
@@ -318,7 +324,7 @@ function renderAct(arg:string){if(arg==='counter'){counter(makeHost(()=>renderAc
  // screen-reader users keep their place; on a new screen it goes to the main button.
  // A docked panel (v0.14) scrolls its .dock-body, not itself, so that is the scroll to keep.
  const scroller=()=>panel.querySelector<HTMLElement>('.dock-body')??panel;
- a.render(makeHost(()=>{const y=scroller().scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else{const at=Array.from(el.attributes).find(x=>x.name.startsWith('data-'));if(at)sel=`[${at.name}="${CSS.escape(at.value)}"]`;}}
+ a.render(makeHost(()=>{const y=scroller().scrollTop,el=document.activeElement as HTMLElement|null;let sel='';if(el&&panel.contains(el)){if(el.id)sel='#'+CSS.escape(el.id);else sel=Array.from(el.attributes).filter(x=>x.name.startsWith('data-')).map(at=>`[${at.name}="${CSS.escape(at.value)}"]`).join('');}
   renderAct(arg);scroller().scrollTop=y;const back=sel?panel.querySelector<HTMLElement>(sel):null;if(back&&!(back as HTMLButtonElement).disabled)back.focus({preventScroll:true});}));
  // v0.14: experimenting at Gus's table docks the panel low and turns you to the table, where the bridge bends live.
  // You step to the sign side, so you see across the gap; from the table's ends one book stack hides the other.
@@ -506,7 +512,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  else world.camera.rotation.set(pitch,yaw,0);
  keepTick();nudgeTick();if(held&&!progress.state.cafe.tray.includes(held))hold(null);world.holding=held;trayChip();
  world.update(dt,clock,reduced());if(way&&mode==='play'&&now-wayClock>250){wayClock=now;wayTick();}
- if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil)$('notice').textContent='';
+ if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil&&$('notice').textContent){$('notice').textContent='';dropNotice();}
  // GREV P6: behind the menu, journal, settings, Campus Life panels and the lab, the 3D view is drawn about ten times a
  // second instead of every frame (it draws twice per frame through the outline pass), to spare phone batteries.
  // Walking, conversations, the docked bridge, travel and the title screen keep the full rate.

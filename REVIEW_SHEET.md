@@ -233,3 +233,11 @@ Four complete profession mini-games built as structure per Jason's overnight ass
 - [ ] Food-safety temperatures use US FDA Food Code values (74 °C poultry, 60 °C hot holding) — confirm US framing is wanted.
 - [ ] New `HANDS`/`KEEPS` metadata in `src/content.ts` (names, places, who, keepsake names/blurbs) and venue signs in `src/areas.ts`/`src/areas2.ts`/`src/areas4.ts` (IMAGING CLUB, TRAINING BENCH, CODING CLUB, PRACTICE KITCHEN).
 - [ ] Schema 6→7 migration (new content gains fresh defaults under existing progress) — design note, not wording; old saves verified loading in unit and browser tests.
+
+## 18. New in v0.19.1: the explanation after each answer (added; nothing above was changed)
+
+- [ ] The screen after an answer: "YOUR ANSWER", "✓ Right." / "◐ Partly." / "✗ Not quite.", "You chose: …", "The answer: …", "A better choice: …", "Next". The explanations themselves are the words already in sections 15 to 17. (v0.19.1)
+- [ ] Mechanic: "✓/✗ Cause", "✓/✗ Confirming test", "✓/✗ Repair order. A safe one: …". (v0.19.1)
+- [ ] Line cook: "Ticket sent. Here is what to tighten.", "a workable order is …", "needs at least … °C", "Boards and knives: raw and ready-to-eat food shared an unwashed board.", "The ticket ran past its due time." (v0.19.1)
+- [ ] Developer: "✓ You found the faulty line." and "✗ The line you tapped is not the faulty one. Try another, or go on." (v0.19.1)
+- [ ] The line "All wording is DRAFT, awaiting audio review" still shows to players in these activities. It is Jason's hold, so it was left; say the word and it goes.

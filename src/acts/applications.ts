@@ -9,7 +9,7 @@
 //
 // ALL WORDING IN THIS FILE IS DRAFT — awaiting Jason's audio review (2026-12-18). Every content
 // table below carries that marker. Do not treat any wording here as final-reviewed.
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, choiceLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'applications' in content.ts (ACT_IDS + ACTS). Widened through
@@ -149,12 +149,13 @@ const GROUP_LABEL:Record<AppGroup,string>={application:'APPLICATIONS',recommenda
 
 export const applicationsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · APPLICATIONS')+`<h1 id="panel-title">Applications & Involvement</h1><p class="disclaimer">Practice for college applications, recommendation letters and volunteering. All wording is DRAFT, awaiting audio review. Real schools differ — verify each school’s own requirements and deadlines.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Eleven short scenarios in three groups — applications and letters, recommendations, and volunteering — then you pick a valid set of recommenders. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='scenario';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scenario'){const S=SCENARIOS[G.i];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${GROUP_LABEL[S.group]}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${S.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[S.id]=id;const ch=S.choices.find(c=>c.id===id);if(ch?.say)h.note(ch.say,4500);G.i++;if(G.i>=SCENARIOS.length)G.stage='pick';h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${GROUP_LABEL[S.group]}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${mixed(G,S.id,S.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[S.id]=id;teach(G,choiceLesson(S,id));G.i++;if(G.i>=SCENARIOS.length)G.stage='pick';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='pick'){const ids=Object.keys(RECOMMENDERS) as RecommenderId[];
   h.panel.innerHTML=head+`<h2>Pick your recommenders</h2><p class="fine">Choose 1–3 people you would ask for a letter of recommendation, then check your set. Remember: recommenders must be objective observers of your work.</p>

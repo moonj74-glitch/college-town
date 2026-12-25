@@ -2,7 +2,7 @@
 // age (US 21), standard-drink awareness, pacing (one drink an hour max framing), blood-alcohol
 // limits (0.08 for drivers), NEVER driving after drinking, and knowing when to call emergency
 // services for alcohol poisoning (signs, good-Samaritan framing). Wrong answers explain the risk.
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, choiceLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'drinking-law' in content.ts (ACT_IDS + ACTS). Widened through
@@ -97,13 +97,14 @@ const fresh=():Round=>({stage:'intro',i:0,answers:{},score:null});
 
 export const drinkingLawAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · DRINKING LAW & SAFETY')+`<h1 id="panel-title">Drinking Law & Safety</h1><p class="disclaimer">Safety information only — nothing here endorses drinking. The legal drinking age in the U.S. is 21; for anyone under 21 the safe amount is zero. All wording is DRAFT, awaiting audio review. If someone may have alcohol poisoning, call emergency services (911) first.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">The facts below are safety information with sources, then six scenarios. Wrong answers explain the risk. Score 60 or more to earn the badge.</p>
   <ul class="clues">${LAW_FACTS.map(f=>`<li><b>${esc(f.fact)}</b><br><span class="fine">Source: ${esc(f.source)}</span></li>`).join('')}</ul>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='scenario';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scenario'){const S=DRINK_SCENARIOS[G.i];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${DRINK_SCENARIOS.length}</p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${S.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[S.id]=id;const ch=S.choices.find(c=>c.id===id);if(ch?.say)h.note(ch.say,5000);G.i++;if(G.i>=DRINK_SCENARIOS.length){const sc=scoreDrinkingSafetyChoices(G.answers);G.score=sc;h.finish(ACT_ID,sc,drinkingLawFlags(G.answers));G.stage='end';}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${DRINK_SCENARIOS.length}</p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${mixed(G,S.id,S.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[S.id]=id;teach(G,choiceLesson(S,id));G.i++;if(G.i>=DRINK_SCENARIOS.length){const sc=scoreDrinkingSafetyChoices(G.answers);G.score=sc;h.finish(ACT_ID,sc,drinkingLawFlags(G.answers));G.stage='end';}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0;
  h.panel.innerHTML=head+result('Drinking law & safety',sc,[

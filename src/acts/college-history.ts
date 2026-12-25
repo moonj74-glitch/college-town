@@ -2,7 +2,7 @@
 // labeled with its source category, kept strictly apart from College Town’s own fictional
 // 1926–2126 story. Follows the sourced-fact pattern of timemachine.ts (documented history
 // labeled apart from fiction). Interactive labeling + quiz, with scoring.
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, quizLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'college-history' in content.ts (ACT_IDS + ACTS). Widened through
@@ -90,6 +90,7 @@ const fresh=():Round=>({stage:'intro',labels:{},check:null,qi:0,answers:{},score
 
 export const collegeHistoryAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · COLLEGE HISTORY')+`<h1 id="panel-title">College History</h1><p class="disclaimer">Documented history is labeled with its sources and kept apart from College Town’s own fictional story (1926–2126). All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">First, label each statement: is it <b>documented history</b> (with a real source) or <b>College Town fiction</b> (the game’s own story)? Then a short quiz. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='label';h.redraw();});bindId(h,'resume',h.resume);return;}
@@ -103,8 +104,8 @@ export const collegeHistoryAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();co
   bindId(h,'quiz',()=>{G.stage='quiz';G.qi=0;h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='quiz'){const Q=HISTORY_QUIZ[G.qi];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.qi+1} OF ${HISTORY_QUIZ.length}</p><h2>${esc(Q.ask)}</h2></div><div class="topics">${Q.options.map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[Q.id]=id;h.note(id===Q.correct?Q.why:'Not quite. '+Q.why,5000);G.qi++;if(G.qi>=HISTORY_QUIZ.length){const sc=scoreHistoryRound(G.answers,G.labels);G.score=sc;h.finish(ACT_ID,sc,historyFlags(G.answers,G.labels));G.stage='end';}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.qi+1} OF ${HISTORY_QUIZ.length}</p><h2>${esc(Q.ask)}</h2></div><div class="topics">${mixed(G,Q.id,Q.options).map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[Q.id]=id;teach(G,quizLesson(Q,id));G.qi++;if(G.qi>=HISTORY_QUIZ.length){const sc=scoreHistoryRound(G.answers,G.labels);G.score=sc;h.finish(ACT_ID,sc,historyFlags(G.answers,G.labels));G.stage='end';}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0;
  h.panel.innerHTML=head+result('College history',sc,[

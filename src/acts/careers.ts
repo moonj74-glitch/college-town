@@ -9,7 +9,7 @@
 // salary is presented as fact. The parent session registers the four ids in content.ts
 // (HAND_IDS, HANDS, KEEPS) and acts/index.ts (HAND_ACTS); the ids are widened through string so
 // this file typechecks both before and after that registration lands.
-import { type Host, esc, btn, bindId, on } from './host';
+import { type Host, esc, btn, bindId, on, mixed, mixedSteps, teach, showLesson, choiceLesson } from './host';
 import type { HandId } from '../content';
 import { finishHand, grantKeep } from '../state';
 
@@ -196,14 +196,15 @@ const freshRad=():RadRound=>({stage:'intro',scanI:0,finding:'',cell:null,scanAns
 export const radiologyAct={id:RAD_ID,render(h:Host){
  rad??=freshRad();const G=rad;
  const head=h.top('CAREER TRY-OUTS · MEDICAL IMAGING')+`<h1 id="panel-title">Imaging Tech Try-Out</h1><p class="disclaimer">Synthetic teaching scans — grids of made-up density numbers, not real patient data. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">A volunteer from the imaging club sets out three synthetic practice scans. “Read each one: say what you see and where. Then we’ll talk machines and radiation safety.” Score 60 or more to complete the try-out.</p>
   <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='scan';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scan'){const S=SCANS[G.scanI];
   h.panel.innerHTML=head+`<p class="eyebrow">SCAN ${G.scanI+1} OF ${SCANS.length}</p><h2>${esc(S.title)}</h2><p class="fine">${esc(S.context)}</p>
-  <div role="group" aria-label="Synthetic scan grid" style="display:grid;grid-template-columns:repeat(8,2.2rem);gap:2px;margin:.5rem 0">${S.grid.map((row,r)=>row.map((v,c)=>{const sel=!!G.cell&&G.cell[0]===r&&G.cell[1]===c;
-   return `<button data-cell="${r},${c}" aria-pressed="${sel}" aria-label="Row ${r+1}, column ${c+1}, density ${v}" style="width:2.2rem;height:2.2rem;padding:0;border:2px solid ${sel?'#b8473a':'#00000033'};background:rgb(${v*28},${v*28},${v*28})"></button>`;}).join('')).join('')}</div>
+  <div role="group" aria-label="Synthetic scan grid" style="display:grid;grid-template-columns:repeat(8,minmax(0,2.2rem));gap:2px;margin:.5rem 0">${S.grid.map((row,r)=>row.map((v,c)=>{const sel=!!G.cell&&G.cell[0]===r&&G.cell[1]===c;
+   return `<button data-cell="${r},${c}" aria-pressed="${sel}" aria-label="Row ${r+1}, column ${c+1}, density ${v}" style="width:100%;aspect-ratio:1;min-height:0;padding:0;border:2px solid ${sel?'#b8473a':'#00000033'};background:rgb(${v*28},${v*28},${v*28})"></button>`;}).join('')).join('')}</div>
   <p class="group-label">What do you see?</p><div class="chips">${([['none','Nothing abnormal'],['mass','A dense mass (bright cluster)'],['fracture','A fracture line (dark straight line)']] as const).map(([id,label])=>`<button class="chip${G.finding===id?' on':''}" aria-pressed="${G.finding===id}" data-finding="${id}">${label}</button>`).join('')}</div>
   <p class="fine">Tap the center of the finding on the grid (or leave it unmarked for “nothing abnormal”), then read the scan.</p>
   <div class="buttons">${btn('Read this scan','read',true,G.finding?'':'disabled')}${h.back(false)}</div>`;
@@ -211,7 +212,7 @@ export const radiologyAct={id:RAD_ID,render(h:Host){
   on(h,'finding',v=>{G.finding=v;if(v==='none')G.cell=null;h.redraw();});
   bindId(h,'read',()=>{const sc=scoreScanRead(S,G.finding,G.cell);G.scanAnswers[S.id]={finding:G.finding,cell:G.cell};
    const d=detectFinding(S.grid);
-   h.note(sc===100?`Clean read. ${S.readNote}`:`Not quite — this synthetic grid shows ${d.finding==='none'?'nothing abnormal':d.finding==='mass'?'a dense mass':'a fracture line'}${d.at?` centered near row ${d.at[0]+1}, column ${d.at[1]+1}`:''}.`,7000);
+   teach(G,{title:S.title,verdict:sc===100?'right':sc>0?'partly':'wrong',text:sc===100?`Clean read. ${S.readNote}`:`This synthetic grid shows ${d.finding==='none'?'nothing abnormal':d.finding==='mass'?'a dense mass':'a fracture line'}${d.at?` centered near row ${d.at[0]+1}, column ${d.at[1]+1}`:''}.`});
    G.scanI++;G.finding='';G.cell=null;
    if(G.scanI>=SCANS.length)G.stage='modality';
    h.redraw();});
@@ -227,8 +228,8 @@ export const radiologyAct={id:RAD_ID,render(h:Host){
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='alara'){const Q=ALARA[G.alaraI];
   h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">RADIATION SAFETY · ${G.alaraI+1} OF ${ALARA.length}</p><h2>${esc(Q.title)}</h2><p>${esc(Q.text)}</p></div>
-  <div class="topics">${Q.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.alaraAnswers[Q.id]=id;const ch=Q.choices.find(c=>c.id===id);if(ch)h.note(ch.say,5000);G.alaraI++;
+  <div class="topics">${mixed(G,Q.id,Q.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.alaraAnswers[Q.id]=id;teach(G,choiceLesson(Q,id));G.alaraI++;
    if(G.alaraI>=ALARA.length){const sc=scoreRadiologyRound(G.scanAnswers,G.modAnswers,G.alaraAnswers);G.score=sc;
     const flags=radiologyFlags(G.scanAnswers,G.modAnswers,G.alaraAnswers);
     G.keepGranted=sc>=60&&!h.state().keeps.includes(CAREER_KEEPS.radiology.id);
@@ -376,6 +377,7 @@ const freshMech=():MechRound=>({stage:'intro',caseI:0,cause:'',test:'',order:[],
 export const mechanicAct={id:MECH_ID,render(h:Host){
  mech??=freshMech();const G=mech;
  const head=h.top('CAREER TRY-OUTS · AUTO SHOP')+`<h1 id="panel-title">Mechanic Try-Out</h1><p class="disclaimer">Synthetic training vehicles and made-up symptoms — not real customer cars. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The shop mentor rolls three training cars into the bay, each with a list of symptoms. “Diagnose from the symptoms, pick the test that confirms it, then put the repair steps in a safe order. Last: shop safety.” Score 60 or more to complete the try-out.</p>
   <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>`;
@@ -386,10 +388,10 @@ export const mechanicAct={id:MECH_ID,render(h:Host){
   const complete=!!cause&&!!G.test&&G.order.length===fix.length;
   h.panel.innerHTML=head+`<p class="eyebrow">VEHICLE ${G.caseI+1} OF ${MECH_CASES.length}</p><h2>${esc(C.vehicle)}</h2>
   <p class="group-label">What you notice</p><ul class="clues">${C.symptoms.map(s=>`<li>${esc(SYMPTOMS.find(x=>x.id===s)?.label??s)}</li>`).join('')}</ul>
-  <p class="group-label">Most likely cause</p><div class="chips">${CAUSES.map(c=>`<button class="chip${G.cause===c.id?' on':''}" aria-pressed="${G.cause===c.id}" data-cause="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-  ${cause?`<p class="group-label">Confirming test</p><div class="chips">${TESTS.map(t=>`<button class="chip${G.test===t.id?' on':''}" aria-pressed="${G.test===t.id}" data-test="${t.id}">${esc(t.label)}</button>`).join('')}</div>
+  <p class="group-label">Most likely cause</p><div class="chips">${mixed(G,'cause:'+C.id,CAUSES).map(c=>`<button class="chip${G.cause===c.id?' on':''}" aria-pressed="${G.cause===c.id}" data-cause="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+  ${cause?`<p class="group-label">Confirming test</p><div class="chips">${mixed(G,'test:'+C.id,TESTS).map(t=>`<button class="chip${G.test===t.id?' on':''}" aria-pressed="${G.test===t.id}" data-test="${t.id}">${esc(t.label)}</button>`).join('')}</div>
   <p class="group-label">Repair order — tap the steps in the order you would do them</p>
-  <div class="chips">${[...fix].reverse().map(s=>`<button class="chip${G.order.includes(s.id)?' on':''}" aria-pressed="${G.order.includes(s.id)}" data-step="${s.id}" ${G.order.includes(s.id)?'disabled':''}>${esc(s.label)}</button>`).join('')}</div>
+  <div class="chips">${mixedSteps(G,`fix:${C.id}:${G.cause}`,fix).map(s=>`<button class="chip${G.order.includes(s.id)?' on':''}" aria-pressed="${G.order.includes(s.id)}" data-step="${s.id}" ${G.order.includes(s.id)?'disabled':''}>${esc(s.label)}</button>`).join('')}</div>
   <p class="group-label">Your order</p><div class="chips">${G.order.length?G.order.map((id,i)=>{const st=fix.find(s=>s.id===id)!;return `<button class="chip on" data-unstep="${i}">${i+1}. ${esc(st.label)}</button>`;}).join(''):'<span class="fine">Nothing yet — tap steps above.</span>'}</div>`:'<p class="fine">Pick a cause to see its repair steps.</p>'}
   <div class="buttons">${btn('Check my work','check',true,complete?'':'disabled')}${h.back(false)}</div>`;
   on(h,'cause',v=>{G.cause=v;G.test='';G.order=[];h.redraw();});
@@ -399,14 +401,16 @@ export const mechanicAct={id:MECH_ID,render(h:Host){
   bindId(h,'check',()=>{const a:MechanicCaseAnswer={cause:G.cause,test:G.test,order:[...G.order]};G.answers[C.id]=a;
    const sc=scoreMechanicCase(C,a);const trueCause=CAUSES.find(c=>c.id===C.cause)!;
    const trueTest=TESTS.find(t=>t.id===trueCause.test)?.label??'';
-   h.note(sc===100?`Textbook. ${trueCause.name}, confirmed by the ${trueTest.toLowerCase()}.`:`Not quite. The signs point to ${trueCause.name.toLowerCase()}; the confirming test is the ${trueTest.toLowerCase()}, and repairs have a safe order.`,7000);
+   const diagOk=a.cause===C.cause,testOk=confirmingTest(C.cause,a.test),orderOk=validateFixOrder(C.cause,a.order).ok;
+   teach(G,{title:C.vehicle,verdict:sc===100?'right':diagOk?'partly':'wrong',text:sc===100?`Textbook. ${trueCause.name}, confirmed by the ${trueTest.toLowerCase()}.`:`The signs point to ${trueCause.name.toLowerCase()}; the confirming test is the ${trueTest.toLowerCase()}, and repairs have a safe order.`,
+    lines:sc===100?[]:[`${diagOk?'✓':'✗'} Cause`,`${testOk?'✓':'✗'} Confirming test`,`${orderOk?'✓':'✗'} Repair order. A safe one: ${trueCause.fix.map((f,i)=>`${i+1}. ${f.label}`).join('; ')}.`]});
    G.caseI++;G.cause='';G.test='';G.order=[];
    if(G.caseI>=MECH_CASES.length)G.stage='safety';
    h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='safety'){
   h.panel.innerHTML=head+`<p class="eyebrow">SHOP SAFETY</p><h2>Before you finish the shift</h2><p class="fine">Tap every practice you would actually follow. Some listed habits are unsafe — leave those untapped.</p>
-  <div class="chips">${SHOP_SAFETY.map(a=>`<button class="chip${G.picks.includes(a.id)?' on':''}" aria-pressed="${G.picks.includes(a.id)}" data-safe="${a.id}">${esc(a.label)}</button>`).join('')}</div>
+  <div class="chips">${mixed(G,'shop',SHOP_SAFETY).map(a=>`<button class="chip${G.picks.includes(a.id)?' on':''}" aria-pressed="${G.picks.includes(a.id)}" data-safe="${a.id}">${esc(a.label)}</button>`).join('')}</div>
   <div class="buttons">${btn('Finish the shift','finish',true)}${h.back(false)}</div>`;
   on(h,'safe',v=>{G.picks=G.picks.includes(v)?G.picks.filter(x=>x!==v):[...G.picks,v];h.redraw();});
   bindId(h,'finish',()=>{const sc=scoreMechanicRound(G.answers,G.picks);G.score=sc;
@@ -487,6 +491,7 @@ const freshCode=():CodeRound=>({stage:'intro',bugI:0,line:null,fix:'',tested:fal
 export const codingAct={id:CODE_ID,render(h:Host){
  code??=freshCode();const G=code;
  const head=h.top('CAREER TRY-OUTS · SOFTWARE')+`<h1 id="panel-title">Developer Try-Out</h1><p class="disclaimer">Synthetic bug reports and tiny pseudocode listings — not a real codebase. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The coding club hands you two synthetic bug reports with their tiny pseudocode listings. “Find the faulty line, choose the fix, and run the tests.” Score 60 or more to complete the try-out.</p>
   <div class="buttons">${btn('Open the tickets','go',true)}${h.back(false)}</div>`;
@@ -496,9 +501,9 @@ export const codingAct={id:CODE_ID,render(h:Host){
   h.panel.innerHTML=head+`<p class="eyebrow">BUG ${G.bugI+1} OF ${BUGS.length}</p><h2>${esc(B.title)}</h2>
   <blockquote>${esc(B.report)}</blockquote>
   <p class="group-label">The listing — tap the line you think is faulty</p>
-  <div style="font-family:monospace;background:#2f453d;color:#f3ead3;padding:.6rem;border-radius:6px">${B.listing.map((l,i)=>`<button data-line="${i}" aria-pressed="${G.line===i}" style="display:block;width:100%;text-align:left;background:${G.line===i?'#4a6b5d':'transparent'};color:inherit;border:none;font:inherit;padding:2px 6px;cursor:pointer"><span style="opacity:.6">${i+1}</span>  ${esc(l)}</button>`).join('')}</div>
-  <p class="group-label">Your fix</p><div class="chips">${B.fixes.map(f=>`<button class="chip${G.fix===f.id?' on':''}" aria-pressed="${G.fix===f.id}" data-fix="${f.id}">${esc(f.label)}</button>`).join('')}</div>
-  ${results?`<p class="group-label">Test results</p><ul class="clues">${B.tests.map((t,i)=>`<li>${esc(t.input)} → expected ${esc(t.expected)}: <b>${results[i]?'PASS':'FAIL'}</b></li>`).join('')}</ul><p class="fine">${esc(B.fixes.find(f=>f.id===G.fix)?.say??'')}</p>`:''}
+  <div style="font-family:monospace;background:#2f453d;color:#f3ead3;padding:.6rem;border-radius:6px">${B.listing.map((l,i)=>`<button data-line="${i}" aria-pressed="${G.line===i}" style="display:block;width:100%;text-align:left;white-space:pre-wrap;background:${G.line===i?'#4a6b5d':'transparent'};color:inherit;border:none;font:inherit;padding:2px 6px;cursor:pointer"><span style="opacity:.6">${i+1}</span>  ${esc(l)}</button>`).join('')}</div>
+  <p class="group-label">Your fix</p><div class="chips">${mixed(G,B.id,B.fixes).map(f=>`<button class="chip${G.fix===f.id?' on':''}" aria-pressed="${G.fix===f.id}" data-fix="${f.id}">${esc(f.label)}</button>`).join('')}</div>
+  ${results?`<p class="group-label">Test results</p><ul class="clues">${B.tests.map((t,i)=>`<li>${esc(t.input)} → expected ${esc(t.expected)}: <b>${results[i]?'PASS':'FAIL'}</b></li>`).join('')}</ul><p class="fine">${esc(B.fixes.find(f=>f.id===G.fix)?.say??'')}</p><p class="fine">${isolateBug(B,G.line??-1)?'✓ You found the faulty line.':'✗ The line you tapped is not the faulty one. Try another, or go on.'}</p>`:''}
   <div class="buttons">${btn('Run the tests','run',true,G.line!==null&&G.fix?'':'disabled')}${G.tested?btn(G.bugI+1<BUGS.length?'Next bug':'See the debrief','next',true):''}${h.back(false)}</div>`;
   on(h,'line',v=>{G.line=Number(v);G.tested=false;h.redraw();});
   on(h,'fix',v=>{G.fix=v;G.tested=false;h.redraw();});
@@ -619,6 +624,7 @@ const freshChef=():ChefRound=>({stage:'intro',ticketI:0,orders:{},temps:{},plan:
 export const chefAct={id:CHEF_ID,render(h:Host){
  chef??=freshChef();const G=chef;
  const head=h.top('CAREER TRY-OUTS · KITCHEN')+`<h1 id="panel-title">Line Cook Try-Out</h1><p class="disclaimer">Synthetic tickets and made-up timings — not a real service. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The kitchen lead slides you two order tickets. “Sequence each dish’s steps, check your temperatures, keep raw and ready-to-eat apart, and beat the clock.” Score 60 or more to complete the try-out.</p>
   <div class="buttons">${btn('Read the tickets','go',true)}${h.back(false)}</div>`;
@@ -628,11 +634,11 @@ export const chefAct={id:CHEF_ID,render(h:Host){
   h.panel.innerHTML=head+`<p class="eyebrow">${esc(T.title)}</p><h2>Due in ${T.dueMinutes} minutes</h2>
   ${T.items.map(item=>{const order=G.orders[item.id]??[];
    return `<div class="event"><h3>${esc(item.name)}${item.raw?' <span class="fine">(raw)</span>':''}${item.ready?' <span class="fine">(ready-to-eat)</span>':''}</h3>
-   <div class="chips">${[...item.steps].reverse().map(s=>`<button class="chip${order.includes(s.id)?' on':''}" aria-pressed="${order.includes(s.id)}" data-cstep="${item.id}:${s.id}" ${order.includes(s.id)?'disabled':''}>${esc(s.label)} · ${s.minutes} min</button>`).join('')}</div>
+   <div class="chips">${mixedSteps(G,T.id+item.id,item.steps).map(s=>`<button class="chip${order.includes(s.id)?' on':''}" aria-pressed="${order.includes(s.id)}" data-cstep="${item.id}:${s.id}" ${order.includes(s.id)?'disabled':''}>${esc(s.label)} · ${s.minutes} min</button>`).join('')}</div>
    <p class="fine">Your order: ${order.length?order.map((id,i)=>`${i+1}. ${esc(item.steps.find(s=>s.id===id)?.label??id)}`).join(' → '):'nothing yet'}</p>
    ${order.length?`<div class="chips">${order.map((id,i)=>`<button class="chip on" data-cunstep="${item.id}:${i}">undo step ${i+1}</button>`).join('')}</div>`:''}
    ${item.tempChoices?`<p class="group-label">Temperature</p><div class="chips">${item.tempChoices.map(t=>`<button class="chip${G.temps[item.id]===t?' on':''}" aria-pressed="${G.temps[item.id]===t}" data-temp="${item.id}:${t}">${t} °C</button>`).join('')}</div><p class="fine">${esc(item.tempNote??'')}</p>`:''}</div>`;}).join('')}
-  <p class="group-label">Boards and knives</p><div class="chips">${BOARD_PLANS.map(p=>`<button class="chip${G.plan===p.id?' on':''}" aria-pressed="${G.plan===p.id}" data-plan="${p.id}">${esc(p.label)}</button>`).join('')}</div>
+  <p class="group-label">Boards and knives</p><div class="chips">${mixed(G,T.id+'plan',BOARD_PLANS).map(p=>`<button class="chip${G.plan===p.id?' on':''}" aria-pressed="${G.plan===p.id}" data-plan="${p.id}">${esc(p.label)}</button>`).join('')}</div>
   <div class="buttons">${btn('Send the ticket','send',true,complete?'':'disabled')}${h.back(false)}</div>`;
   on(h,'cstep',v=>{const [item,step]=v.split(':');const o=[...(G.orders[item]??[])];if(!o.includes(step))o.push(step);G.orders[item]=o;h.redraw();});
   on(h,'cunstep',v=>{const [item,i]=v.split(':');const o=[...(G.orders[item]??[])];o.splice(Number(i),1);G.orders[item]=o;h.redraw();});
@@ -640,7 +646,9 @@ export const chefAct={id:CHEF_ID,render(h:Host){
   on(h,'plan',v=>{G.plan=v;h.redraw();});
   bindId(h,'send',()=>{const a:KitchenAnswer={orders:structuredClone(G.orders),temps:{...G.temps},plan:G.plan};G.answers[T.id]=a;
    const sc=scoreKitchenTicket(T,a);
-   h.note(sc>=80?'Ticket up — clean, safe and on time.':'Ticket sent. Check the debrief for what to tighten: sequence, temperatures, cross-contamination, timing.',6000);
+   const seqBad=T.items.filter(i=>!validateSequence(i.steps,a.orders[i.id]??[]).ok),tempBad=T.items.filter(i=>i.tempChoices&&!safeTemp(i,a.temps[i.id]??NaN)),boardOk=crossContaminationOk(T,a.plan),timeOk=onTime(T,a.orders);
+   teach(G,{title:T.title,verdict:sc===100?'right':sc>=60?'partly':'wrong',text:sc===100?'Ticket up — clean, safe and on time.':'Ticket sent. Here is what to tighten.',
+    lines:sc===100?[]:[...seqBad.map(i=>`✗ ${i.name}: a workable order is ${i.steps.map((s,n)=>`${n+1}. ${s.label}`).join('; ')}.`),...tempBad.map(i=>`✗ ${i.name}: ${i.tempNote??`needs at least ${i.safeTempC} °C`}`),...(boardOk?[]:['✗ Boards and knives: raw and ready-to-eat food shared an unwashed board.']),...(timeOk?[]:['✗ The ticket ran past its due time.'])]});
    G.ticketI++;G.orders={};G.temps={};G.plan='';
    if(G.ticketI>=TICKETS.length){const sc2=scoreChefRound(G.answers);G.score=sc2;
     const flags=chefFlags(G.answers);

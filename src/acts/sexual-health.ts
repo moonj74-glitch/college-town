@@ -6,7 +6,7 @@
 //
 // ALL WORDING IN THIS FILE IS DRAFT — awaiting Jason's audio review (2026-12-18). Every content
 // table below carries that marker. Do not treat any wording here as final-reviewed.
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, quizLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'sexual-health' in content.ts (ACT_IDS + ACTS). Widened through
@@ -73,6 +73,7 @@ const fresh=():Round=>({stage:'intro',i:0,answers:{},score:null});
 
 export const sexualHealthAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · SEXUAL HEALTH')+`<h1 id="panel-title">Sexual Health Basics</h1><p class="disclaimer">A metaphor-based, age-appropriate lesson — never graphic. All wording is DRAFT, awaiting audio review. For real questions, talk to a doctor, school nurse, campus health center, or a trusted adult.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Five short lessons — anatomy basics, sperm and egg, consent and boundaries, protection at a high level, and where to get accurate information — then a five-question quiz. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the lessons','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='lesson';h.redraw();});bindId(h,'resume',h.resume);return;}
@@ -81,8 +82,8 @@ export const sexualHealthAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();cons
   bindId(h,'next',()=>{if(G.i<LESSONS.length-1)G.i++;else{G.stage='quiz';G.i=0;}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='quiz'){const Q=QUIZ[G.i];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.i+1} OF ${QUIZ.length}</p><h2>${esc(Q.ask)}</h2></div><div class="topics">${Q.options.map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[Q.id]=id;h.note(isQuizCorrect(Q,id)?Q.why:'Not quite. '+Q.why,5000);G.i++;if(G.i>=QUIZ.length){const sc=sexualHealthQuizScore(G.answers);G.score=sc;h.finish(ACT_ID,sc,sexualHealthFlags(G.answers));G.stage='end';}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.i+1} OF ${QUIZ.length}</p><h2>${esc(Q.ask)}</h2></div><div class="topics">${mixed(G,Q.id,Q.options).map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[Q.id]=id;teach(G,quizLesson(Q,id));G.i++;if(G.i>=QUIZ.length){const sc=sexualHealthQuizScore(G.answers);G.score=sc;h.finish(ACT_ID,sc,sexualHealthFlags(G.answers));G.stage='end';}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0;
  h.panel.innerHTML=head+result('Sexual health basics',sc,[

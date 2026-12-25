@@ -2,7 +2,7 @@
 // room numbers, arriving early), reading a syllabus (grading breakdown, policies, office hours,
 // required materials, weekly schedule), using office hours in the first week, and dorm/roommate
 // life (communication, chore agreements, quiet hours, conflict scripts, when to involve an RA).
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, quizLesson, choiceLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'campus-skills' in content.ts (ACT_IDS + ACTS). Widened through
@@ -178,6 +178,7 @@ const fresh=():Round=>({stage:'intro',page:0,qi:0,si:0,answers:{map:{},syllabus:
 
 export const campusSkillsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · CAMPUS SKILLS')+`<h1 id="panel-title">Campus Skills</h1><p class="disclaimer">Practical campus life: finding your classroom, reading a syllabus, using office hours in the first week, and dorm/roommate life. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Four short sections — reading the campus map, reading a syllabus (with a grading-weight calculation), office hours, and roommate life — then questions and scenarios. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='learn';h.redraw();});bindId(h,'resume',h.resume);return;}
@@ -192,12 +193,12 @@ export const campusSkillsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();cons
   bindId(h,'next',()=>{if(G.page<pages.length-1)G.page++;else{G.stage='quiz';G.qi=0;}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='quiz'){const step=QUIZ_STEPS[G.qi],Q=step.q;
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.qi+1} OF ${QUIZ_STEPS.length} <span>${step.section==='map'?'CAMPUS MAP':'SYLLABUS'}</span></p><h2>${esc(Q.ask)}</h2></div><div class="topics">${Q.options.map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[step.section][Q.id]=id;h.note(id===Q.correct?Q.why:'Not quite. '+Q.why,5000);G.qi++;if(G.qi>=QUIZ_STEPS.length){G.stage='scenarios';G.si=0;}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">QUESTION ${G.qi+1} OF ${QUIZ_STEPS.length} <span>${step.section==='map'?'CAMPUS MAP':'SYLLABUS'}</span></p><h2>${esc(Q.ask)}</h2></div><div class="topics">${mixed(G,step.section+Q.id,Q.options).map(o=>`<button class="topic" data-pick="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[step.section][Q.id]=id;teach(G,quizLesson(Q,id));G.qi++;if(G.qi>=QUIZ_STEPS.length){G.stage='scenarios';G.si=0;}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='scenarios'){const step=SCEN_STEPS[G.si],S=step.s;
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.si+1} OF ${SCEN_STEPS.length} <span>${step.section==='office'?'OFFICE HOURS':'ROOMMATE'}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${S.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[step.section][S.id]=id;const ch=S.choices.find(c=>c.id===id);if(ch?.say)h.note(ch.say,4500);G.si++;if(G.si>=SCEN_STEPS.length){const sc=campusSkillsScore(G.answers.map,G.answers.syllabus,G.answers.office,G.answers.roommate);G.score=sc;h.finish(ACT_ID,sc,campusSkillsFlags(G.answers.map,G.answers.syllabus,G.answers.office,G.answers.roommate));G.stage='end';}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.si+1} OF ${SCEN_STEPS.length} <span>${step.section==='office'?'OFFICE HOURS':'ROOMMATE'}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${mixed(G,step.section+S.id,S.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[step.section][S.id]=id;teach(G,choiceLesson(S,id));G.si++;if(G.si>=SCEN_STEPS.length){const sc=campusSkillsScore(G.answers.map,G.answers.syllabus,G.answers.office,G.answers.roommate);G.score=sc;h.finish(ACT_ID,sc,campusSkillsFlags(G.answers.map,G.answers.syllabus,G.answers.office,G.answers.roommate));G.stage='end';}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,A=G.answers;
  h.panel.innerHTML=head+result('Campus skills',sc,[

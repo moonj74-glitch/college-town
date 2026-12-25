@@ -8,7 +8,7 @@
 //
 // ALL WORDING IN THIS FILE IS DRAFT — awaiting Jason's audio review (2026-12-18). Every content
 // table below carries that marker. Do not treat any wording here as final-reviewed.
-import { type Activity, type Host, esc, btn, money, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, money, on, bindId, result, mixed, teach, showLesson, choiceLesson, quizLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'money' in content.ts (ACT_IDS + ACTS). Widened through string so
@@ -221,12 +221,13 @@ const KIND_LABEL:Record<AidKind,string>={gift:'Free money',loan:'Loan · pay bac
 
 export const moneyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · MONEY & GPA')+`<h1 id="panel-title">Money & GPA Lab</h1><p class="disclaimer">Educational simulation with made-up schools and numbers. Not financial advice: real aid and GPA policies depend on your school, and a real financial aid office or advisor can explain your own situation. All wording is DRAFT, awaiting audio review.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Nine short scenarios — FAFSA and loans, then GPA recovery — then you read a made-up aid offer and work a small GPA lab. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='scenario';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scenario'){const S=SCENARIOS[G.i];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${GROUP_LABEL[S.group]}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${S.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[S.id]=id;const ch=S.choices.find(c=>c.id===id);if(ch?.say)h.note(ch.say,4500);G.i++;if(G.i>=SCENARIOS.length)G.stage='offer';h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${GROUP_LABEL[S.group]}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${mixed(G,S.id,S.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[S.id]=id;teach(G,choiceLesson(S,id));G.i++;if(G.i>=SCENARIOS.length)G.stage='offer';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='offer'){const O=OFFER,allSorted=O.lines.every(l=>G.sorts[l.id]===l.kind);
   h.panel.innerHTML=head+`<div class="letter-doc"><p class="eyebrow">${esc(O.school.toUpperCase())} <span>AID OFFER</span></p><h2>Your aid offer</h2><p class="fine">Cost of attendance for one year: <b>${money(O.cost)}</b>. Sort every line, then choose how much to borrow.</p>
@@ -240,8 +241,8 @@ export const moneyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
   bindId(h,'next',()=>{G.stage='gpa';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='gpa'){const Q=GPA_QUIZ[G.gpaI];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">GPA LAB · QUESTION ${G.gpaI+1} OF ${GPA_QUIZ.length}</p><h2>${esc(Q.ask)}</h2><ul class="clues">${TRANSCRIPT.map(c=>`<li><b>${esc(c.name)}</b> — ${c.credits} credit${c.credits===1?'':'s'}, ${c.grade.toFixed(1)} grade points</li>`).join('')}</ul></div><div class="topics">${Q.options.map(o=>`<button class="topic" data-answer="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'answer',id=>{G.gpaAnswers[Q.id]=id;h.note(isGpaCorrect(Q,id)?Q.why:'Not quite. '+Q.why,6000);G.gpaI++;if(G.gpaI>=GPA_QUIZ.length){const sc=scoreMoneyRound(G.answers,G.sorts,G.borrowId,G.gpaAnswers);G.score=sc;h.finish(ACT_ID,sc,moneyFlags(G.answers,G.sorts,G.borrowId,G.gpaAnswers));G.stage='end';}h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">GPA LAB · QUESTION ${G.gpaI+1} OF ${GPA_QUIZ.length}</p><h2>${esc(Q.ask)}</h2><ul class="clues">${TRANSCRIPT.map(c=>`<li><b>${esc(c.name)}</b> — ${c.credits} credit${c.credits===1?'':'s'}, ${c.grade.toFixed(1)} grade points</li>`).join('')}</ul></div><div class="topics">${mixed(G,Q.id,Q.options).map(o=>`<button class="topic" data-answer="${o.id}">${esc(o.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'answer',id=>{G.gpaAnswers[Q.id]=id;teach(G,quizLesson(Q,id));G.gpaI++;if(G.gpaI>=GPA_QUIZ.length){const sc=scoreMoneyRound(G.answers,G.sorts,G.borrowId,G.gpaAnswers);G.score=sc;h.finish(ACT_ID,sc,moneyFlags(G.answers,G.sorts,G.borrowId,G.gpaAnswers));G.stage='end';}h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,flags=moneyFlags(G.answers,G.sorts,G.borrowId,G.gpaAnswers);
  h.panel.innerHTML=head+result('Money & GPA lab',sc,[

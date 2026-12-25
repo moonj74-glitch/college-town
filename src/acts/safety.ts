@@ -4,7 +4,7 @@
 // unhelpful) — then the player builds an example reporting path. Safety framing only; nothing here
 // endorses drinking. Reporting paths are EXAMPLES: real schools differ, so players must verify
 // their own campus. Educational and age-appropriate for 14–15-year-olds; never graphic.
-import { type Activity, type Host, esc, btn, on, bindId, result } from './host';
+import { type Activity, type Host, esc, btn, on, bindId, result, mixed, teach, showLesson, choiceLesson } from './host';
 import type { ActId } from '../content';
 
 // The parent session registers 'safety' in content.ts (ACT_IDS + ACTS). Widened through string so
@@ -118,13 +118,14 @@ const fresh=():Round=>({stage:'intro',i:0,answers:{},path:[],immediate:false,che
 
 export const safetyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const head=h.top('CAMPUS LIFE · SAFETY')+`<h1 id="panel-title">Safety Scenarios</h1><p class="disclaimer">Practice for looking out for yourself and each other. Nothing here endorses drinking — these habits matter whether or not anyone drinks. Reporting paths are EXAMPLES: real schools differ, so verify your own campus. If anyone is in immediate danger, call emergency services first.</p>`;
+ if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Six short scenarios in two groups — drink safety and bystander moments — then you build an example reporting path. Score 60 or more to earn the badge.</p>
   <p class="group-label">Safe bystander moves (the four Ds)</p><ul class="clues">${(Object.keys(BYSTANDER_MOVES) as BystanderMove[]).map(k=>`<li><b>${esc(BYSTANDER_MOVES[k].name)}:</b> ${esc(BYSTANDER_MOVES[k].text)}</li>`).join('')}</ul>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
   bindId(h,'go',()=>{G.stage='scenario';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scenario'){const S=SCENARIOS[G.i];
-  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${S.group==='drink'?'DRINK SAFETY':'BYSTANDER'}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${S.choices.map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
-  on(h,'pick',id=>{G.answers[S.id]=id;const ch=S.choices.find(c=>c.id===id);if(ch?.say)h.note(ch.say,4500);G.i++;if(G.i>=SCENARIOS.length)G.stage='path';h.redraw();});
+  h.panel.innerHTML=head+`<div class="event"><p class="eyebrow">SCENARIO ${G.i+1} OF ${SCENARIOS.length} <span>${S.group==='drink'?'DRINK SAFETY':'BYSTANDER'}</span></p><h2>${esc(S.title)}</h2><p>${esc(S.text)}</p></div><div class="topics">${mixed(G,S.id,S.choices).map(c=>`<button class="topic" data-pick="${c.id}">${esc(c.label)}</button>`).join('')}</div><div class="buttons">${h.back(false)}</div>`;
+  on(h,'pick',id=>{G.answers[S.id]=id;teach(G,choiceLesson(S,id));G.i++;if(G.i>=SCENARIOS.length)G.stage='path';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='path'){const ids=Object.keys(CONTACTS) as ContactId[];
   h.panel.innerHTML=head+`<h2>Build an example reporting path</h2><p class="fine">Click contacts in the order you would try them, then check your path. These are EXAMPLE campus contacts — verify your own school’s real ones.</p>

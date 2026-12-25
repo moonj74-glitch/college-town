@@ -168,12 +168,15 @@ export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<v
 export class IndexedStore implements StorageBackend {
  private connection?:Promise<IDBDatabase>;
  constructor(public name='college-town-v01'){}
- private db(){return this.connection??=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(this.name,1);r.onupgradeneeded=()=>r.result.createObjectStore('progress');r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result)};r.onerror=()=>{this.connection=undefined;reject(r.error)};r.onblocked=()=>{this.connection=undefined;reject(Error('Storage is blocked by another tab. Close other College Town tabs.'))};});}
- async read(){const db=await this.db();return new Promise<unknown>((resolve,reject)=>{const tx=db.transaction('progress','readonly');const r=tx.objectStore('progress').get('save');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
- private async put(s:Save,key:string){const db=await this.db();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
+ private db(){return this.connection??=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(this.name,1);r.onupgradeneeded=()=>r.result.createObjectStore('progress');r.onsuccess=()=>{const db=r.result,forget=()=>{this.connection=undefined;};db.onversionchange=()=>{db.close();forget();};db.onclose=forget;resolve(db)};r.onerror=()=>{this.connection=undefined;reject(r.error)};r.onblocked=()=>{this.connection=undefined;reject(Error('Storage is blocked by another tab. Close other College Town tabs.'))};});}
+ // Phones, iPhones above all, can drop the database connection while the page is in the background. A dropped
+ // connection refuses every later save, so it is opened again once.
+ private async tx(mode:IDBTransactionMode){try{return (await this.db()).transaction('progress',mode);}catch(e){if((e as DOMException|undefined)?.name!=='InvalidStateError')throw e;this.connection=undefined;return (await this.db()).transaction('progress',mode);}}
+ async read(){const tx=await this.tx('readonly');return new Promise<unknown>((resolve,reject)=>{const r=tx.objectStore('progress').get('save');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
+ private async put(s:Save,key:string){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
  async write(s:Save){return this.put(s,'save');}
  async keepCopy(s:Save){return this.put(s,'before-restore');}
- async readCopy(){const db=await this.db();return new Promise<unknown>((resolve,reject)=>{const tx=db.transaction('progress','readonly');const r=tx.objectStore('progress').get('before-restore');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
+ async readCopy(){const tx=await this.tx('readonly');return new Promise<unknown>((resolve,reject)=>{const r=tx.objectStore('progress').get('before-restore');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
 }
 export class Progress {
  state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false; blocked='';

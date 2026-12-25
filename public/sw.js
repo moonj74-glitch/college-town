@@ -2,7 +2,7 @@
 // the last copy of each file is kept so the town still opens with no connection, or while the
 // server is answering with an error of its own (500 and up). Saves live in
 // IndexedDB and are never touched here.
-const CACHE='college-town-v0.18.3';
+const CACHE='college-town-v0.19.1';
 // Each file is cached on its own, so one that fails to download doesn't leave the others out (GREV Vibe).
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(['./','./index.html','./favicon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('college-town-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
