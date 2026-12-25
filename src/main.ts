@@ -81,10 +81,13 @@ const reduced=()=>progress.state.settings.reducedMotion||matchMedia('(prefers-re
 const touchy=matchMedia('(pointer:coarse)').matches;
 const button=(label:string,id:string,primary=false,extra='')=>`<button id="${id}" class="${primary?'primary':''}" ${extra}>${label}</button>`;
 function bind(id:string,fn:()=>void){$(id)?.addEventListener('click',()=>{sound.ui();fn();});}
-function note(t:string,ms=4500){$('notice').textContent=t;noticeAt=performance.now();noticeUntil=noticeAt+ms;liftNotice();}
+function note(t:string,ms=4500){$('notice').textContent=t;noticeAt=performance.now();noticeUntil=noticeAt+ms;liftNotice();placeNotice();}
 // While a panel is open the page behind it is covered, notices with it. As a manual popover the notice joins the
 // browser's top layer above the panel; without popovers it stays where it was. It never takes a tap (style.css).
 function liftNotice(){const n=$('notice');try{if(!n.textContent||!panel.matches(':modal')){dropNotice();return;}n.popover='manual';if(n.matches(':popover-open'))n.hidePopover();n.showPopover();}catch{n.removeAttribute('popover');}}
+/** On a touch screen the name of the place sits at the top, where notices show: the notice goes under it, also when that
+    line grows or a panel closes while the notice is up. */
+let placedAt=0;function placeNotice(){placedAt=performance.now();const n=$('notice');n.style.top='';if(!n.textContent||n.hasAttribute('popover'))return;const h=$('explore-hud').getBoundingClientRect(),r=n.getBoundingClientRect();if(h.height&&h.top<r.bottom&&h.bottom>r.top&&h.left<r.right&&h.right>r.left)n.style.top=`${Math.round(h.bottom+8)}px`;}
 function dropNotice(){const n=$('notice');if(!n.hasAttribute('popover'))return;try{n.hidePopover();}catch{}n.removeAttribute('popover');}
 const countWord=(n:number)=>['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty','Twenty-one','Twenty-two','Twenty-three','Twenty-four','Twenty-five'][n]??String(n);
 const found=()=>progress.state.items.length;
@@ -520,7 +523,7 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  else world.camera.rotation.set(pitch,yaw,0);
  keepTick();nudgeTick();if(held&&!progress.state.cafe.tray.includes(held))hold(null);world.holding=held;trayChip();
  world.update(dt,clock,reduced());if(way&&mode==='play'&&now-wayClock>250){wayClock=now;wayTick();}
- if(mode==='lab'){lab.tick(dt);drawLab();}if(now>noticeUntil&&$('notice').textContent){$('notice').textContent='';dropNotice();}
+ if(mode==='lab'){lab.tick(dt);drawLab();}if($('notice').textContent){if(now>noticeUntil){$('notice').textContent='';dropNotice();}else if(now-placedAt>250)placeNotice();}
  // GREV P6: behind the menu, journal, settings, Campus Life panels and the lab, the 3D view is drawn about ten times a
  // second instead of every frame (it draws twice per frame through the outline pass), to spare phone batteries.
  // Walking, conversations, the docked bridge, travel and the title screen keep the full rate.

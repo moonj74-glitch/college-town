@@ -75,5 +75,12 @@ await check('Every keepsake has a model and stands somewhere in Room 2B, the fou
  const seen=await p.evaluate(()=>window.__CT.world.area.targets.filter(t=>t.id.startsWith('look:')).map(t=>{let n=0;t.object.traverse(o=>{if(o.isMesh)n++;});return {id:t.id.slice(5),n,at:[t.pos.x,t.pos.y,t.pos.z].map(v=>v.toFixed(2)).join(),ok:Number.isFinite(t.object.children[0].position.y)};}));
  assert.deepEqual(seen.map(x=>x.id).sort(),[...all].sort());assert.equal(new Set(seen.map(x=>x.at)).size,all.length);for(const x of seen)assert.ok(x.n>0&&x.ok,`${x.id} has no model`);
  await p.evaluate(()=>{window.__CT.teleport(-2,.1,0);window.__CT.look(-.08);});await p.waitForTimeout(1500);await p.screenshot({path:out+'/cabinet.png'});await c.close();});
+await check('On a phone a notice sits under the name of the place, never over it, upright and sideways, with a next step or without',async()=>{
+ for(const [w,h] of [[390,844],[320,568],[844,390]]){const c=await phone(w,h),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:5201/?test=1&guide=1',{timeout:120000});await p.waitForSelector('#enter',{timeout:120000});await p.click('#enter');await p.waitForSelector('#start-play');await p.click('#start-play');
+  await p.waitForFunction(()=>document.querySelector('#notice').textContent&&!document.querySelector('#panel').open,null,{timeout:60000});
+  for(const step of [false,true]){if(step)await p.evaluate(()=>window.__CT.progress.update(s=>({...s,case:['started']})));await p.waitForTimeout(700);
+   const r=await p.evaluate(()=>{const b=s=>{const r=document.querySelector(s).getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,h:r.height};};const n=b('#notice'),l=b('#location');return {n,l,text:document.querySelector('#notice').textContent,hit:n.l<l.r&&n.r>l.l&&n.t<l.b&&n.b>l.t,vh:innerHeight};});
+   assert.ok(r.text,'the notice is still up');assert.ok(r.n.h>0);assert.equal(r.l.h>0,h>500,'the place name steps aside only when the phone is sideways');assert.equal(r.hit,false,`${w}x${h} step ${step}: ${JSON.stringify(r)}`);assert.ok(r.n.b<r.vh*.75,`the notice reaches the controls: ${JSON.stringify(r)}`);await p.screenshot({path:`${out}/notice-${w}${step?'-next':''}.png`});}
+  await c.close();}});
 await check('No page errors',async()=>assert.deepEqual(errors,[]));
 await browser.close();await server.close();fs.writeFileSync(out+'/answers.json',JSON.stringify(results,null,1));process.exit(results.some(r=>r.result==='FAIL')?1:0);

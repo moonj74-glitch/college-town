@@ -1,6 +1,8 @@
-# College Town v0.19.1 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.2 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.2, a notice no longer covers the name of the place on a phone (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** Seen on the live 0.19.1. On an upright phone the notice opened on top of the place name and the next-step line. `placeNotice` in `src/main.ts` now sets it just under that card (checked again every quarter second, because the card grows with a long next step); above an open panel and on a phone held sideways it stays where it was. Check in `tests/answers.mjs`: 390x844, 320x568 and 844x390, with and without a next step; it fails on 0.19.1. The save is unchanged. 0.19.1 (`6a4ab2e`) is live at play-college-town.jasonmoon.org since 9:49 AM on December 25.
 
 **v0.19.1, the newer activities teach what they ask (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-finish`, on `c387013`; not merged, not deployed).** Jason's word, 6:14 AM: College Town starts now. **The save format is unchanged (schema 8).**
 - **The right answer was always the top one.** In the eight Section G activities and the career try-outs, all 66 questions and scenarios showed the best answer first, so pressing the top button every time scored 100. Repair steps were shown exactly backwards. `mixed()` and `mixedSteps()` in `src/acts/host.ts` now mix them once per round and keep them still while the round lasts; steps are never handed over already in order. The data files keep "best first".
