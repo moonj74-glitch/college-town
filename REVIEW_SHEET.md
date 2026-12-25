@@ -240,7 +240,8 @@ Four complete profession mini-games built as structure per Jason's overnight ass
 - [ ] Mechanic: "✓/✗ Cause", "✓/✗ Confirming test", "✓/✗ Repair order. A safe one: …". (v0.19.1)
 - [ ] Line cook: "Ticket sent. Here is what to tighten.", "a workable order is …", "needs at least … °C", "Boards and knives: raw and ready-to-eat food shared an unwashed board.", "The ticket ran past its due time." (v0.19.1)
 - [ ] Developer: "✓ You found the faulty line." and "✗ The line you tapped is not the faulty one. Try another, or go on." (v0.19.1)
-- [ ] The line "All wording is DRAFT, awaiting audio review" still shows to players in these activities. It is Jason's hold, so it was left; say the word and it goes.
+- [x] The line "All wording is DRAFT, awaiting audio review" is no longer shown to players. (Jason, 2026-12-25)
 - [ ] How the four career keepsakes look: a lead-apron pin in blue enamel, a combination wrench with a name tag, a white sticker with a crossed-out bug, a white towel with blue stripes and the station number 4. (v0.19.1)
 - [ ] The guide's "Things to do" card: "Eighteen Campus Life activities (…), each with a badge and many with a decoration for Room 2B. Plus seven hands-on ones, Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round among them, each with a keepsake." It gave the old counts, ten and three. (v0.19.1)
-- [ ] NOT changed, waiting for Jason: the title page still shows tags for three levels, eighteen keepsakes and six neighbors. The game has four levels, twenty-four keepsakes to find and eight neighbors.
+- [x] The title page: four levels, twenty-four keepsakes, eight neighbors. (Jason, 2026-12-25)
+- [ ] The notice when the centennial year is finished: "The centennial year is complete: its keepsakes, its stories and every badge. A certificate is waiting on the wall of Room 2B." It used to say everything in College Town was done, before Maple Street was.

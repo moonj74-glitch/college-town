@@ -72,7 +72,7 @@ let g:Round|null=null;
 const fresh=():Round=>({stage:'intro',i:0,answers:{},score:null});
 
 export const sexualHealthAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · SEXUAL HEALTH')+`<h1 id="panel-title">Sexual Health Basics</h1><p class="disclaimer">A metaphor-based, age-appropriate lesson — never graphic. All wording is DRAFT, awaiting audio review. For real questions, talk to a doctor, school nurse, campus health center, or a trusted adult.</p>`;
+ const head=h.top('CAMPUS LIFE · SEXUAL HEALTH')+`<h1 id="panel-title">Sexual Health Basics</h1><p class="disclaimer">A metaphor-based, age-appropriate lesson — never graphic. For real questions, talk to a doctor, school nurse, campus health center, or a trusted adult.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Five short lessons — anatomy basics, sperm and egg, consent and boundaries, protection at a high level, and where to get accurate information — then a five-question quiz. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the lessons','go',true)}${h.back(false)}</div>`;
@@ -90,7 +90,7 @@ export const sexualHealthAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();cons
   'Consent is a clear, freely given yes — and anyone can change their mind at any time.',
   'Many STIs have no symptoms, so testing and protection matter.',
   'Accurate information comes from doctors, nurses, campus health centers and reputable sources — not rumors or anonymous posts.',
-  'All wording here is DRAFT awaiting audio review; for real questions, talk to a professional or a trusted adult.'],
+  'For real questions, talk to a professional or a trusted adult.'],
   'Health Smart',h.state().acts[ACT_ID].done)+`<div class="buttons">${btn('Play again','again',true)}${h.back(false)}</div>`;
  bindId(h,'again',()=>{g=fresh();h.redraw();});bindId(h,'resume',()=>{g=null;h.resume();});
 }};

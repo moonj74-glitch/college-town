@@ -56,7 +56,7 @@ await check('Nothing is saved: schema 7 with the same fields and progress, and n
  assert.match(await text(page),/Start a round/,'a reload starts fresh');await page.click('#resume');});
 await check('The library map pins Study Hall',async()=>{
  if(await page.evaluate(()=>window.__CT.world.area.id)!=='library')await go(page,'library');
- await page.keyboard.press('KeyM');await page.waitForTimeout(300);assert.match(await text(page),/Sit down for Sam’s practice questions/);await page.keyboard.press('Escape');await page.waitForTimeout(200);});
+ await page.keyboard.press('KeyM');await page.waitForFunction(()=>/Sit down for Sam’s practice questions/.test(document.querySelector('#panel').textContent),null,{timeout:8000});await page.keyboard.press('Escape');await page.waitForTimeout(200);});
 await ctx.close();
 
 const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const pp=await boot(phone);

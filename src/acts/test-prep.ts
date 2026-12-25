@@ -114,7 +114,7 @@ let g:Round|null=null;
 const fresh=():Round=>({stage:'intro',page:0,minutes:Array(PLAN_DAYS).fill(0),check:null,qi:0,answers:{},score:null});
 
 export const testPrepAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · TEST PREP')+`<h1 id="panel-title">Test Prep</h1><p class="disclaimer">Test formats at a high level (formats change — check the current official test), study planning, and test-day skills. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAMPUS LIFE · TEST PREP')+`<h1 id="panel-title">Test Prep</h1><p class="disclaimer">Test formats at a high level (formats change — check the current official test), study planning, and test-day skills.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Learn the formats and study skills, build a 7-day study plan, then take a short quiz. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start','go',true)}${h.back(false)}</div>`;

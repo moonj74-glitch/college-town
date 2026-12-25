@@ -21,6 +21,9 @@ describe('what an answer taught',()=>{
   const l=quizLesson(Q,wrong.id);expect(l.verdict).toBe('wrong');expect(l.chose).toBe(wrong.label);expect(l.answer).toContain(Q.options.find(o=>o.id===Q.correct)!.label);});
  it('says when a choice was partly right',()=>{const s=OFFICE_SCENARIOS[0];expect(choiceLesson(s,'specific').verdict).toBe('right');expect(choiceLesson(s,'grade').verdict).toBe('partly');expect(choiceLesson(s,'nothing').verdict).toBe('wrong');expect(choiceLesson(s,'grade').answer).toContain(s.choices[0].label);});
 });
+describe('what players read',()=>{
+ it('no working note about drafts is shown to players',()=>{for(const f of fs.readdirSync('src/acts'))for(const l of fs.readFileSync('src/acts/'+f,'utf8').split('\n'))if(!l.trim().startsWith('//'))expect(l,f).not.toMatch(/is DRAFT|audio review/i);});
+});
 describe('a dropped save connection',()=>{
  it('is opened again, so later saves still work',async()=>{const store=new IndexedStore('ct-dropped'),p=new Progress(store);await p.init();p.update(s=>collect(s));await p.save();expect(p.status).toBe('Saved');
   // What a phone does to a page in the background.

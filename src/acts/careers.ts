@@ -64,7 +64,7 @@ function debriefScreen(h:Host,o:{eyebrow:string;title:string;score:number;lines:
  <p><b>Entry path (approximate):</b> ${esc(o.fact.entry)}</p>
  <p><b>Pay (approximate):</b> ${esc(o.fact.pay)}</p>
  ${o.keepGranted?`<p class="fine">Keepsake earned: <b>${esc(o.keep.name)}</b> — ${esc(o.keep.blurb)} It’s waiting in Room 2B with your collection.</p>`:''}
- <p class="fine">Career facts here are high-level and approximate; verify pay and entry requirements locally. All wording is DRAFT, awaiting audio review (2026-12-18).</p>
+ <p class="fine">Career facts here are high-level and approximate; verify pay and entry requirements locally.</p>
  <div class="buttons">${btn('Try it again','again',true)}${h.back(false)}</div>`;
  bindId(h,'again',o.onAgain);bindId(h,'resume',o.onResume);
 }
@@ -195,7 +195,7 @@ const freshRad=():RadRound=>({stage:'intro',scanI:0,finding:'',cell:null,scanAns
 
 export const radiologyAct={id:RAD_ID,render(h:Host){
  rad??=freshRad();const G=rad;
- const head=h.top('CAREER TRY-OUTS · MEDICAL IMAGING')+`<h1 id="panel-title">Imaging Tech Try-Out</h1><p class="disclaimer">Synthetic teaching scans — grids of made-up density numbers, not real patient data. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAREER TRY-OUTS · MEDICAL IMAGING')+`<h1 id="panel-title">Imaging Tech Try-Out</h1><p class="disclaimer">Synthetic teaching scans — grids of made-up density numbers, not real patient data.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">A volunteer from the imaging club sets out three synthetic practice scans. “Read each one: say what you see and where. Then we’ll talk machines and radiation safety.” Score 60 or more to complete the try-out.</p>
@@ -376,7 +376,7 @@ const freshMech=():MechRound=>({stage:'intro',caseI:0,cause:'',test:'',order:[],
 
 export const mechanicAct={id:MECH_ID,render(h:Host){
  mech??=freshMech();const G=mech;
- const head=h.top('CAREER TRY-OUTS · AUTO SHOP')+`<h1 id="panel-title">Mechanic Try-Out</h1><p class="disclaimer">Synthetic training vehicles and made-up symptoms — not real customer cars. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAREER TRY-OUTS · AUTO SHOP')+`<h1 id="panel-title">Mechanic Try-Out</h1><p class="disclaimer">Synthetic training vehicles and made-up symptoms — not real customer cars.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The shop mentor rolls three training cars into the bay, each with a list of symptoms. “Diagnose from the symptoms, pick the test that confirms it, then put the repair steps in a safe order. Last: shop safety.” Score 60 or more to complete the try-out.</p>
@@ -490,7 +490,7 @@ const freshCode=():CodeRound=>({stage:'intro',bugI:0,line:null,fix:'',tested:fal
 
 export const codingAct={id:CODE_ID,render(h:Host){
  code??=freshCode();const G=code;
- const head=h.top('CAREER TRY-OUTS · SOFTWARE')+`<h1 id="panel-title">Developer Try-Out</h1><p class="disclaimer">Synthetic bug reports and tiny pseudocode listings — not a real codebase. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAREER TRY-OUTS · SOFTWARE')+`<h1 id="panel-title">Developer Try-Out</h1><p class="disclaimer">Synthetic bug reports and tiny pseudocode listings — not a real codebase.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The coding club hands you two synthetic bug reports with their tiny pseudocode listings. “Find the faulty line, choose the fix, and run the tests.” Score 60 or more to complete the try-out.</p>
@@ -623,7 +623,7 @@ const freshChef=():ChefRound=>({stage:'intro',ticketI:0,orders:{},temps:{},plan:
 
 export const chefAct={id:CHEF_ID,render(h:Host){
  chef??=freshChef();const G=chef;
- const head=h.top('CAREER TRY-OUTS · KITCHEN')+`<h1 id="panel-title">Line Cook Try-Out</h1><p class="disclaimer">Synthetic tickets and made-up timings — not a real service. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAREER TRY-OUTS · KITCHEN')+`<h1 id="panel-title">Line Cook Try-Out</h1><p class="disclaimer">Synthetic tickets and made-up timings — not a real service.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The kitchen lead slides you two order tickets. “Sequence each dish’s steps, check your temperatures, keep raw and ready-to-eat apart, and beat the clock.” Score 60 or more to complete the try-out.</p>

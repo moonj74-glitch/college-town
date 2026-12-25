@@ -53,7 +53,8 @@ await check('Talking: the panel docks low, the speaker stays in view above it, a
 
 await check('The voice: letters appear as it sounds, the mouth opens, hands move; skip and say-again work',async()=>{
  await talkTo(page,'theo',10.6,3.3);await page.waitForTimeout(500);const a=await line(page),s0=await sound(page);assert(s0.blips>0,'voice blips were played');
- await page.waitForFunction(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible,null,{timeout:8000});
+ // From the start of the line, so a slow computer doesn't begin to look when he has finished (PC seat's finding).
+ await page.click('#say-again');await page.waitForFunction(()=>window.__CT.world.area.npcs.find(n=>n.id==='theo').fig.rig.mouth.visible,null,{timeout:8000});
  await page.click('[data-topic="path"]');await page.waitForTimeout(350);const b=await line(page);assert(b.said>0&&b.said<b.full,'a new line starts typing');assert.equal(b.skipOff,false);
  const j1=await joints(page,'theo');await page.waitForTimeout(400);assert.notDeepEqual(await joints(page,'theo'),j1,'gesturing while speaking');
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.topic),'path','keyboard focus stays on the topic you chose');

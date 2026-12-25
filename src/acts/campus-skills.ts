@@ -177,7 +177,7 @@ let g:Round|null=null;
 const fresh=():Round=>({stage:'intro',page:0,qi:0,si:0,answers:{map:{},syllabus:{},office:{},roommate:{}},score:null});
 
 export const campusSkillsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · CAMPUS SKILLS')+`<h1 id="panel-title">Campus Skills</h1><p class="disclaimer">Practical campus life: finding your classroom, reading a syllabus, using office hours in the first week, and dorm/roommate life. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAMPUS LIFE · CAMPUS SKILLS')+`<h1 id="panel-title">Campus Skills</h1><p class="disclaimer">Practical campus life: finding your classroom, reading a syllabus, using office hours in the first week, and dorm/roommate life.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Four short sections — reading the campus map, reading a syllabus (with a grading-weight calculation), office hours, and roommate life — then questions and scenarios. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start','go',true)}${h.back(false)}</div>`;

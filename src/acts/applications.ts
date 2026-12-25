@@ -148,7 +148,7 @@ const fresh=():Round=>({stage:'intro',i:0,answers:{},picks:[],check:null,score:n
 const GROUP_LABEL:Record<AppGroup,string>={application:'APPLICATIONS',recommendation:'RECOMMENDATIONS',volunteering:'VOLUNTEERING'};
 
 export const applicationsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · APPLICATIONS')+`<h1 id="panel-title">Applications & Involvement</h1><p class="disclaimer">Practice for college applications, recommendation letters and volunteering. All wording is DRAFT, awaiting audio review. Real schools differ — verify each school’s own requirements and deadlines.</p>`;
+ const head=h.top('CAMPUS LIFE · APPLICATIONS')+`<h1 id="panel-title">Applications & Involvement</h1><p class="disclaimer">Practice for college applications, recommendation letters and volunteering. Real schools differ — verify each school’s own requirements and deadlines.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Eleven short scenarios in three groups — applications and letters, recommendations, and volunteering — then you pick a valid set of recommenders. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
@@ -173,7 +173,7 @@ export const applicationsAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();cons
   flags.includes('rec-smart')?'You know who to ask and how: objective adults who know your work, asked early and in person.':'Ask teachers, counselors, coaches or employers — early, in person, with your activities and deadlines. Family members and friends are not objective recommenders.',
   flags.includes('volunteer')?'You know what counts in volunteering: sustained, real work, logged with dates and signatures.':'Sustained volunteering at real needs beats one-day events; keep a log with dates, hours and a supervisor’s signature.',
   flags.includes('recommender-ok')?'Your recommender set checked out.':'Your recommender set had gaps — include an academic voice and never family members.',
-  'All wording is DRAFT awaiting audio review; verify each school’s real requirements.'],
+  'Verify each school’s real requirements.'],
   'Strong Candidate',h.state().acts[ACT_ID].done)+`<div class="buttons">${btn('Play again','again',true)}${h.back(false)}</div>`;
  bindId(h,'again',()=>{g=fresh();h.redraw();});bindId(h,'resume',()=>{g=null;h.resume();});
 }};

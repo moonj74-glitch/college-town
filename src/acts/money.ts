@@ -220,7 +220,7 @@ const GROUP_LABEL:Record<MoneyGroup,string>={fafsa:'FAFSA & LOANS',gpa:'GPA RECO
 const KIND_LABEL:Record<AidKind,string>={gift:'Free money',loan:'Loan · pay back',work:'Work-study · earn it'};
 
 export const moneyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · MONEY & GPA')+`<h1 id="panel-title">Money & GPA Lab</h1><p class="disclaimer">Educational simulation with made-up schools and numbers. Not financial advice: real aid and GPA policies depend on your school, and a real financial aid office or advisor can explain your own situation. All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAMPUS LIFE · MONEY & GPA')+`<h1 id="panel-title">Money & GPA Lab</h1><p class="disclaimer">Educational simulation with made-up schools and numbers. Not financial advice: real aid and GPA policies depend on your school, and a real financial aid office or advisor can explain your own situation.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">Nine short scenarios — FAFSA and loans, then GPA recovery — then you read a made-up aid offer and work a small GPA lab. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start the scenarios','go',true)}${h.back(false)}</div>`;
@@ -249,7 +249,7 @@ export const moneyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
   flags.includes('fafsa-smart')?'You know the FAFSA is free and filed every year, grants are gifts, loans are debt, and subsidized interest is paid while you study.':'The FAFSA is free and filed every year. Grants do not need repayment; loans do, with interest. Subsidized loans pause interest while you study at least half-time.',
   flags.includes('aid-read')&&flags.includes('borrow-smart')?'You read the offer correctly and borrowed only what the gap required.':'Net price = cost minus grants and scholarships. Loans are not discounts. Borrow only what the gap requires — extra borrowing costs extra interest.',
   flags.includes('gpa-planner')?'You can compute a credit-weighted GPA, project a retake and plan a realistic recovery.':'GPA = grade points × credit hours ÷ total credits. Retake policies vary — check with an advisor. Recovery is steady semesters, planned with an advisor.',
-  'Made-up numbers for learning only; real aid and GPA rules depend on your school. All wording is DRAFT awaiting audio review.'],
+  'Made-up numbers for learning only; real aid and GPA rules depend on your school.'],
   'Money Smart',h.state().acts[ACT_ID].done)+`<div class="buttons">${btn('Play again','again',true)}${h.back(false)}</div>`;
  bindId(h,'again',()=>{g=fresh();h.redraw();});bindId(h,'resume',()=>{g=null;h.resume();});
 }};

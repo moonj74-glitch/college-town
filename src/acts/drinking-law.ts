@@ -96,7 +96,7 @@ let g:Round|null=null;
 const fresh=():Round=>({stage:'intro',i:0,answers:{},score:null});
 
 export const drinkingLawAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · DRINKING LAW & SAFETY')+`<h1 id="panel-title">Drinking Law & Safety</h1><p class="disclaimer">Safety information only — nothing here endorses drinking. The legal drinking age in the U.S. is 21; for anyone under 21 the safe amount is zero. All wording is DRAFT, awaiting audio review. If someone may have alcohol poisoning, call emergency services (911) first.</p>`;
+ const head=h.top('CAMPUS LIFE · DRINKING LAW & SAFETY')+`<h1 id="panel-title">Drinking Law & Safety</h1><p class="disclaimer">Safety information only — nothing here endorses drinking. The legal drinking age in the U.S. is 21; for anyone under 21 the safe amount is zero. If someone may have alcohol poisoning, call emergency services (911) first.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">The facts below are safety information with sources, then six scenarios. Wrong answers explain the risk. Score 60 or more to earn the badge.</p>
   <ul class="clues">${LAW_FACTS.map(f=>`<li><b>${esc(f.fact)}</b><br><span class="fine">Source: ${esc(f.source)}</span></li>`).join('')}</ul>

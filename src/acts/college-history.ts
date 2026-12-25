@@ -89,7 +89,7 @@ let g:Round|null=null;
 const fresh=():Round=>({stage:'intro',labels:{},check:null,qi:0,answers:{},score:null});
 
 export const collegeHistoryAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
- const head=h.top('CAMPUS LIFE · COLLEGE HISTORY')+`<h1 id="panel-title">College History</h1><p class="disclaimer">Documented history is labeled with its sources and kept apart from College Town’s own fictional story (1926–2126). All wording is DRAFT, awaiting audio review.</p>`;
+ const head=h.top('CAMPUS LIFE · COLLEGE HISTORY')+`<h1 id="panel-title">College History</h1><p class="disclaimer">Documented history is labeled with its sources and kept apart from College Town’s own fictional story (1926–2126).</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){h.panel.innerHTML=head+`<p class="intro">First, label each statement: is it <b>documented history</b> (with a real source) or <b>College Town fiction</b> (the game’s own story)? Then a short quiz. Score 60 or more to earn the badge.</p>
   <div class="buttons">${btn('Start','go',true)}${h.back(false)}</div>`;
