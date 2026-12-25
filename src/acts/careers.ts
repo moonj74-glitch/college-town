@@ -402,7 +402,7 @@ export const mechanicAct={id:MECH_ID,render(h:Host){
    const sc=scoreMechanicCase(C,a);const trueCause=CAUSES.find(c=>c.id===C.cause)!;
    const trueTest=TESTS.find(t=>t.id===trueCause.test)?.label??'';
    const diagOk=a.cause===C.cause,testOk=confirmingTest(C.cause,a.test),orderOk=validateFixOrder(C.cause,a.order).ok;
-   teach(G,{title:C.vehicle,verdict:sc===100?'right':diagOk?'partly':'wrong',text:sc===100?`Textbook. ${trueCause.name}, confirmed by the ${trueTest.toLowerCase()}.`:`The signs point to ${trueCause.name.toLowerCase()}; the confirming test is the ${trueTest.toLowerCase()}, and repairs have a safe order.`,
+   teach(G,{title:C.vehicle,verdict:sc===100?'right':diagOk?'partly':'wrong',text:sc===100?`Textbook. ${trueCause.name}, confirmed by the ${trueTest.toLowerCase()} and repaired in a safe order.`:`The signs point to ${trueCause.name.toLowerCase()}; the confirming test is the ${trueTest.toLowerCase()}, and repairs have a safe order.`,
     lines:sc===100?[]:[`${diagOk?'✓':'✗'} Cause`,`${testOk?'✓':'✗'} Confirming test`,`${orderOk?'✓':'✗'} Repair order. A safe one: ${trueCause.fix.map((f,i)=>`${i+1}. ${f.label}`).join('; ')}.`]});
    G.caseI++;G.cause='';G.test='';G.order=[];
    if(G.caseI>=MECH_CASES.length)G.stage='safety';

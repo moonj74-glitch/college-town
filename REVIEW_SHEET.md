@@ -245,3 +245,8 @@ Four complete profession mini-games built as structure per Jason's overnight ass
 - [ ] The guide's "Things to do" card: "Eighteen Campus Life activities (…), each with a badge and many with a decoration for Room 2B. Plus seven hands-on ones, Gus’s paper bridge, Theo’s zine cover and Dev’s Beanery round among them, each with a keepsake." It gave the old counts, ten and three. (v0.19.1)
 - [x] The title page: four levels, twenty-four keepsakes, eight neighbors. (Jason, 2026-12-25)
 - [ ] The notice when the centennial year is finished: "The centennial year is complete: its keepsakes, its stories and every badge. A certificate is waiting on the wall of Room 2B." It used to say everything in College Town was done, before Maple Street was.
+
+## 19. New in v0.19.4: from the new player's look (added; nothing above was changed)
+
+- [ ] Pressing "use" too early: "A few steps closer: “Talk with Gus” is straight ahead.", "Turn to face it first. “Talk with Gus” is behind you.", "Look straight at it to use it: “Talk with Gus.”", "Nothing to use right here. Walk up to something and its name appears." (v0.19.4)
+- [ ] Mechanic, all right: "Textbook. Weak or corroded battery, confirmed by the battery load test and repaired in a safe order." (v0.19.4)

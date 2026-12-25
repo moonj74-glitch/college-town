@@ -1,9 +1,12 @@
 // "Show me the way" (v0.13): a marker that leads you to one thing you chose to try, through doors and
-// the Night Bus, and steps aside when you get there. It lives only in this tab's memory: it is never
-// saved, never starts by itself, and stopping it (or reloading) changes nothing about your visit.
+// the Night Bus, and steps aside when you get there. It is kept for this tab only (a reload keeps it): it is
+// never saved, never starts by itself, and stopping it changes nothing about your visit.
 import { ACTS,HANDS,LEVEL_OF,type ActId,type AreaId,type HandId } from './content';
 
 export interface Way {area:AreaId;target:string;name:string}
+// What a tab kept, checked. A target that is not there any more is put away by the game itself.
+export function parseWay(raw:string|null|undefined):Way|null{try{const v=JSON.parse(raw||'null') as Partial<Way>|null;
+ return v&&typeof v.area==='string'&&Object.hasOwn(OUTSIDE,v.area)&&typeof v.target==='string'&&/^[\w:-]{1,60}$/.test(v.target)&&typeof v.name==='string'&&v.name.length>0&&v.name.length<=80?{area:v.area,target:v.target,name:v.name}:null;}catch{return null;}}
 // The outdoor place each area opens onto. The party has no doors that open.
 const OUTSIDE:Record<AreaId,AreaId>={quad:'quad',lab:'quad',room:'quad',commons:'quad',apartment:'quad',hill:'hill',library:'hill',party:'party',street:'street',depot:'street'};
 // The thing you walk up to for each Campus Life activity (Your Corner is the room planner).

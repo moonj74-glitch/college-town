@@ -21,7 +21,7 @@ import { slotOf } from './shelf';
 import { KEEPS,HANDS,HAND_IDS,ORDERS,CAFE_PEOPLE,keepsakeInfo,type HandId } from './content';
 import { Sound } from './audio';
 import { plan,planSVG,town,townSVG,bearing,KIND_TITLE,PLACE_NAME,type PinKind } from './map';
-import { nextHop,wayLine,wayToAct,wayToHand,type Way } from './way';
+import { nextHop,parseWay,wayLine,wayToAct,wayToHand,type Way } from './way';
 import { FIRST_DAY_KEY,DONE_NOTE,STEP_IDS,parse as parseFirstDay,start as startFirstDay,steps as firstSteps,nextLine as firstLine,finished as firstFinished,newlyDone,carryingBox,moveInTopic,MOVE_IN_NOTE,BOX_DOWN,type FirstDay,type StepId } from './firstday';
 
 const VERSION='v0.19';
@@ -107,10 +107,12 @@ function firstDayCheck(){if(!firstDay.on)return;const s=progress.state,fresh=new
  if(firstFinished(firstDay,s)){firstDay={...firstDay,on:false};saveFirstDay();sound.success();note(`${box.trim()} That’s your first day done. The town is yours: wander wherever you like.`.trim(),7000);}
  else{sound.ui();note(`First day: ${DONE_NOTE[fresh[fresh.length-1]]}. ${firstSeen.length} of ${STEP_IDS.length} done.${box}`,box?7000:5000);}
  renderNext();}
-// "Show me the way" (v0.13): a gold marker to one thing you chose, through doors and the Night Bus. In memory only.
-let way:Way|null=null,wayClock=0;
-function showWay(w:Way){way=w;note(`Showing the way to ${w.name}. Follow the gold arrow, or stop it from Where next in your journal.`,6000);wayTick();}
-function stopWay(text=''){if(!way)return;way=null;world.setBeacon(null);if(text)note(text,6000);renderNext();}
+// "Show me the way" (v0.13): a gold marker to one thing you chose, through doors and the Night Bus. Kept for this tab only,
+// so a reload (phones reload a tab they had put away) does not drop it. Never part of the save.
+const WAY_KEY='college-town-way';let way:Way|null=(()=>{try{return parseWay(sessionStorage.getItem(WAY_KEY));}catch{return null;}})(),wayClock=0;
+const keepWayHere=()=>{try{if(way)sessionStorage.setItem(WAY_KEY,JSON.stringify(way));else sessionStorage.removeItem(WAY_KEY);}catch{}};
+function showWay(w:Way){way=w;keepWayHere();note(`Showing the way to ${w.name}. Follow the gold arrow, or stop it from Where next in your journal.`,6000);wayTick();}
+function stopWay(text=''){if(!way)return;way=null;keepWayHere();world.setBeacon(null);if(text)note(text,6000);renderNext();}
 function wayTick(){const el=document.getElementById('next-step');if(!way||backdrop){world.setBeacon(null);return;}
  const here=world.area.id,hop=nextHop(here,way),t=world.area.targets.find(x=>x.id===hop&&(!x.enabled||x.enabled()));
  if(!t&&hop===way.target){stopWay(`${way.name} can’t be reached just now. The way has been put away.`);return;}
@@ -168,6 +170,9 @@ async function stepAside(save=true){if(away)return;away=true;input.stop();if(sav
  showElsewhere(false,()=>{try{sessionStorage.setItem(TAKEOVER,'1');}catch{}location.reload();});}
 tabChannel?.addEventListener('message',e=>{if(e.data==='takeover'&&releaseTab)void stepAside();});
 // Escape must never close these panels: there is nothing behind them yet (or no longer).
+// A soft edge at the foot of a panel while there is more of it below, since phones and some computers hide the scroll bar.
+const moreBelow=()=>panel.classList.toggle('more',panel.scrollHeight-panel.clientHeight-panel.scrollTop>24);
+panel.addEventListener('scroll',moreBelow,{passive:true});addEventListener('resize',moreBelow);new MutationObserver(()=>requestAnimationFrame(moreBelow)).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
 panel.addEventListener('cancel',e=>{if(mode==='elsewhere')e.preventDefault();});panel.addEventListener('close',()=>{if(mode==='elsewhere'&&!panel.open)panel.showModal();});
 async function claimTab(){if(!('locks' in navigator))return;let again=false;try{again=!!sessionStorage.getItem(TAKEOVER);sessionStorage.removeItem(TAKEOVER);}catch{}
  if(again){showWaiting();await takeOver();mode='title';panel.close();return;}if(await holdTab({ifAvailable:true})!=='busy')return;
@@ -452,7 +457,11 @@ function handTo(id:string){if(!handsTo(id))return false;const o=ORDERS.find(x=>x
 function throwOut(p:PlotId){const r=throwFrame(p);if(!r)return;sound.pickup();const other:PlotId=p==='wild'?'mowed':'wild',what=ECO_LABEL[r.species];
  const next=surveyLeft(p)?'':surveyLeft(other)?` That’s eight here. Now the ${other==='mowed'?'mowed lawn, around the maple across the square':'unmowed edge, around the ginkgo by the field kit'}.`:' That’s both plots. Back to the field kit to compare them.';
  note(`Inside the frame: ${what[0].toLowerCase()+what.slice(1)}. ${r.n} of 8 on the ${ECO_PLACE[p]}.${next}`,next?7000:4500);}
-function interact(chosen?:Target|null){if(!input.active||travelling)return;const target=chosen??world.pick();if(!target)return;const id=target.id;if(way&&id===way.target&&world.area.id===way.area)stopWay();
+// Pressing "use" with nothing in reach used to do nothing at all, which looked broken to a new player (Vibe's playtest).
+function outOfReach(){const t=world.nearest();if(!t){note('Nothing to use right here. Walk up to something and its name appears.',3500);return;}
+ const c=world.camera.position,b=bearing(t.pos.x-c.x,t.pos.z-c.z,yaw),near=b.dist<=t.reach,ahead=b.dir==='straight ahead'||b.dir.startsWith('ahead');
+ note(near&&!ahead?`Turn to face it first. “${t.label}” is ${b.dir}.`:near?`Look straight at it to use it: “${t.label}.”`:`A few steps closer: “${t.label}” is ${b.dir}.`,4000);}
+function interact(chosen?:Target|null){if(!input.active||travelling)return;const target=chosen??world.pick();if(!target){outOfReach();return;}const id=target.id;if(way&&id===way.target&&world.area.id===way.area)stopWay();
  if(id.startsWith('find:')){const fid=id.slice(5),f=findable(fid)!;commit(x=>collect(x,fid));if(fid===DUCK_ID)sound.squeak();else sound.pickup();const n=found(),lv=LEVEL_OF[f.area],mine=FINDABLES.filter(x=>LEVEL_OF[x.area]===lv),got=mine.filter(x=>progress.state.items.includes(x.id)).length;const done=n===FINDABLES.length?' That’s every last one in College Town!':got===mine.length?` That’s all six on Level ${lv}!`:'';note(`${f.name}${f.rare?' (rare!)':''}. ${f.blurb} · ${n} of ${FINDABLES.length} found.${done}`,6500);if(done)sound.success();}
  else if(id.startsWith('eco:')){const p=id.slice(4);if(isPlot(p))throwOut(p);}
  else if(id.startsWith('door:'))travel(id.slice(5) as AreaId);
@@ -488,7 +497,7 @@ function wrap(v:number){return Math.atan2(Math.sin(v),Math.cos(v));}
 open('title');
 let snapAccumulator=0,lastSnap=0;
 // Frame times are kept only for the development test hooks (window.__CT.frames), at most the last 1,000 (GREV Z.ai M3).
-const recordFrames=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');const frames:number[]=[];let lastRender=0;
+const recordFrames=import.meta.env.DEV&&new URLSearchParams(location.search).has('test');const frames:number[]=[];let lastRender=0,pushing=0;
 function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)/1000;last=now;const dt=Math.min(.05,elapsed);clock+=dt;if(recordFrames){frames.push(elapsed*1000);if(frames.length>1000)frames.shift();}
  let moving=0;
  if(input.active&&!travelling){world.adjustQuality(elapsed);const s=progress.state.settings;let dx=input.look.x;const dy=input.look.y;input.look={x:0,y:0};if(s.snapTurn){snapAccumulator+=dx;if(Math.abs(snapAccumulator)>65&&now-lastSnap>230){yaw=wrap(yaw-Math.sign(snapAccumulator)*Math.PI/6);snapAccumulator=0;lastSnap=now;}}else yaw=wrap(yaw-dx*.003*s.sensitivity);
@@ -497,7 +506,10 @@ function frame(now:number){requestAnimationFrame(frame);const elapsed=(now-last)
  pitch=Math.max(-1.2,Math.min(1.2,pitch+((k.has('ArrowUp')?1:0)-(k.has('ArrowDown')?1:0))*dt));let x=(k.has('KeyD')?1:0)-(k.has('KeyA')?1:0)+input.stick.x;let z=(k.has('KeyS')?1:0)-(k.has('KeyW')?1:0)+input.stick.y;const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}const top=['quad','party','hill','street'].includes(world.area.id)?3.1:2.4;
  // Ease into and out of a walk (about a fifth of a second) instead of starting and stopping dead.
  const wx=(x*Math.cos(yaw)+z*Math.sin(yaw))*top,wz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*top,ease=1-Math.exp(-dt*(len>.01?14:18));vel.x+=(wx-vel.x)*ease;vel.z+=(wz-vel.z)*ease;if(len<.01&&Math.hypot(vel.x,vel.z)<.02)vel.x=vel.z=0;moving=Math.min(1,Math.hypot(vel.x,vel.z)/top);
- const cp=world.camera.position,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
+ const cp=world.camera.position,ox=cp.x,oz=cp.z,px=cp.x+vel.x*dt,pz=cp.z+vel.z*dt;if(world.canMove(cp.x,cp.z,px,cp.z))cp.x=px;else vel.x=0;if(world.canMove(cp.x,cp.z,cp.x,pz))cp.z=pz;else vel.z=0;
+ // Held against the side of a bench or a planter with nothing there to use: step round the shorter way.
+ {const push=Math.hypot(wx,wz),ux=wx/(push||1),uz=wz/(push||1);if(push>1&&!world.interaction&&(cp.x-ox)*ux+(cp.z-oz)*uz<push*dt*.25)pushing+=dt;else pushing=0;
+  if(pushing>.2){const side=world.wayRound(cp.x,cp.z,ux,uz),sx=cp.x-uz*side*1.6*dt,sz=cp.z+ux*side*1.6*dt;if(side&&world.canMove(cp.x,cp.z,sx,sz)){cp.x=sx;cp.z=sz;moving=Math.max(moving,.5);}}}
  world.camera.rotation.set(pitch,yaw,0);const target=world.pick(),give=target&&target.id.startsWith('npc:')&&handsTo(target.id.slice(4)),label=give?`Hand over the ${ORDERS.find(x=>x.id===held)!.item}`:target?.label??'';$('prompt').hidden=!target;$('prompt').textContent=target?(touchy?label:`E  ·  ${label}`):'';$('action').hidden=!target;$('action').textContent=label;saveClock+=Math.min(1,elapsed);if(saveClock>3){saveClock=0;checkpoint();}
  }else{$('prompt').hidden=true;$('action').hidden=true;vel.x=vel.z=0;}
  sound.step(world.area.surface,moving,dt);sound.tick(dt);

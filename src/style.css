@@ -187,3 +187,5 @@ body[data-area=hill] .wordmark,body[data-area=party] .wordmark,body[data-area=hi
 @media(max-width:600px){.wordmark{white-space:nowrap}.wordmark small{letter-spacing:.05em}body:not([data-area=hill]):not([data-area=party]) .location b{background:#fbf6ead9;border-radius:6px;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}}
 @media(max-width:400px){.wordmark{font-size:16px;gap:8px}.seal{padding:8px;font-size:12px}#action{max-width:calc(100vw - 170px)}#look-hint{letter-spacing:.02em;font-size:.65rem}}
 #notice[popover]{top:max(8px,env(safe-area-inset-top))}
+#panel:not(.talk):not(.dock)::after{content:"";display:block;position:sticky;bottom:var(--foot,-32px);height:34px;margin:-34px -10px 0;pointer-events:none;opacity:0;background:linear-gradient(#faf4e600,#faf4e6 82%);transition:opacity .15s}#panel.more:not(.talk):not(.dock)::after{opacity:1}
+@media(max-width:600px){#panel{--foot:-22px}}@media(max-height:500px){#panel{--foot:-20px}}

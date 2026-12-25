@@ -1,6 +1,15 @@
-# College Town v0.19.3 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.4 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.4, Vibe Computer Code's playtest as a new player (VCC-GAME-01; Claude seat, claude-opus-5-6, 2026-12-25; same branch).** The save is unchanged. 0.19.3 (`50e0b87`) is live since 2:21 PM.
+- **"Use" always answers.** E, Space or a locked-mouse click with nothing in reach did nothing at all, and the new player thought the game was broken. `outOfReach` in `src/main.ts` now says what is close and which way, or that there is nothing here (`world.nearest`; keepsakes are never named).
+- **Benches and planters are stepped round.** Walking straight into the side of one stopped you dead; after a fifth of a second you now go round the shorter way (`world.wayRound`), up to about a step and a half. Never while something usable is in view, so tables, neighbors and the statue still stop you.
+- **"Show me the way" survives a reload.** It is kept for the tab (sessionStorage), still never in the save or on the device.
+- **A soft edge at the foot of a panel** while there is more of it below (`#panel.more`); the map looked cut off.
+- The mechanic's "Textbook" line now says the repair order was right too.
+- Left alone: the "E" on a phone-size pill (a real touch screen does not get it; Vibe's browser had no touch), the extra symptom on car 2 (meant as a distractor), and the moving box (it goes down in Room 2B).
+- New set: `tests/newplayer.mjs` (port 5204).
 
 **v0.19.3, a player's look (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** The save is unchanged.
 - **No answer looks chosen before it is.** After a tap a phone keeps "hovering" where the finger was, so on the next screen the answer under it came up shaded, as if picked. Hover shading is now only for devices that have a pointer (`@media(hover:hover)`); a pressed button is still shaded while pressed.

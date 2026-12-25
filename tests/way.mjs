@@ -72,11 +72,13 @@ await check('Stopping is one button, using the thing ends it, and the marker nev
  /* Using it ends the guidance quietly (standing in reach also ends it). */
  assert.equal(await marker(page),null);});
 
-await check('It is never saved: the save is still schema 7 with the same fields, and a reload starts without it',async()=>{
+await check('It is never saved: the save is still schema 7 with the same fields, and this tab alone keeps it: a reload goes on, a new tab starts without it',async()=>{
  await page.keyboard.press('KeyJ');await page.waitForSelector('[data-tab="next"]');await page.evaluate(()=>{const b=document.querySelector('[data-way]');b.dataset.way='hand:bridge';b.click();});await page.waitForTimeout(300);
  const s=await state(page);assert.equal(s.schemaVersion,8);assert.deepEqual(Object.keys(s).sort(),['acts','avatar','cafe','case','case2','case3','case4','corner','displayed','hands','items','keeps','player','room','schemaVersion','settings','talked','zine']);
  assert.equal(/"way"|beacon/i.test(JSON.stringify(s)),false,'nothing about the guidance is in the save');
  await page.evaluate(()=>window.__CT.progress.save());await page.reload();await page.waitForSelector('#enter',{timeout:120000});await page.click('#enter');await page.waitForTimeout(600);
+ assert.match((await page.textContent('#next-step'))??'',/Showing the way/);assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/way/.test(k))),false,'kept for the tab, not the device');
+ await page.evaluate(()=>sessionStorage.clear());await page.reload();await page.waitForSelector('#enter',{timeout:120000});await page.click('#enter');await page.waitForTimeout(600);// what a new tab finds
  assert.equal(await marker(page),null);assert.doesNotMatch((await page.textContent('#next-step'))??'',/Showing the way/);});
 
 await check('A brand-new visit is invited to Gus’s bridge from the first-day card, and the invitation goes once it is earned',async()=>{

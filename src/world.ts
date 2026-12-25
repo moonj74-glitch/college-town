@@ -40,6 +40,13 @@ export class World {
  // How far a point sits inside obstacles. A decoration placed where you stand must never trap you.
  overlap(x:number,z:number){let o=0;for(const [cx,cz,w,d] of this.area.obstacles){const ox=w/2+.28-Math.abs(x-cx),oz=d/2+.28-Math.abs(z-cz);if(ox>0&&oz>0)o+=Math.min(ox,oz);}for(const [cx,cz,r] of this.area.circles){const oc=r+.28-Math.hypot(x-cx,z-cz);if(oc>0)o+=oc;}return o;}
  canMove(fx:number,fz:number,tx:number,tz:number){if(!this.inBounds(tx,tz))return false;const to=this.overlap(tx,tz);return to===0||to<this.overlap(fx,fz)-1e-6;}
+ // Walking straight into the side of a bench: which way round is shorter, 1 or -1 (0: no way round within a step or two).
+ wayRound(x:number,z:number,ux:number,uz:number){const px=-uz,pz=ux,open=[1,-1];for(let d=.15;d<=1.65;d+=.15)for(let i=0;i<2;i++){const s=open[i];if(!s)continue;const sx=x+px*s*d,sz=z+pz*s*d;
+   if(!this.walkable(sx,sz)){open[i]=0;continue;}if(this.walkable(sx+ux*.35,sz+uz*.35)&&this.walkable(sx+ux*.8,sz+uz*.8))return s;}return 0;}
+ // The closest usable thing within a few steps, for someone who pressed "use" with nothing in reach. Keepsakes stay a surprise.
+ nearest(){const c=this.camera.position,f=this.camera.getWorldDirection(new T.Vector3());let best=Infinity,hit:Target|null=null;for(const t of this.area.targets){if(t.small||/^(find|eco):/.test(t.id)||(t.enabled&&!t.enabled()))continue;const d=Math.hypot(t.pos.x-c.x,t.pos.z-c.z);if(d>5.5)continue;
+   // What is in front of you is what you meant, unless something behind is much closer.
+   const score=d-2*((t.pos.x-c.x)*f.x+(t.pos.z-c.z)*f.z)/(d||1);if(score<best){best=score;hit=t;}}return hit;}
  // Interaction favors what you are looking at most directly, then what is closest.
  // Score every usable target first, then check sight lines best-first, so a shelf full of small
  // keepsakes costs one or two raycasts a frame instead of one per keepsake.
