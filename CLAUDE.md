@@ -1,6 +1,13 @@
-# College Town v0.19.2 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.3 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.3, a player's look (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** The save is unchanged.
+- **No answer looks chosen before it is.** After a tap a phone keeps "hovering" where the finger was, so on the next screen the answer under it came up shaded, as if picked. Hover shading is now only for devices that have a pointer (`@media(hover:hover)`); a pressed button is still shaded while pressed.
+- **The credits** ran 51 pixels past the side on a phone held sideways. Fixed in `src/style.css`.
+- **Updates (PC seat's finding):** `public/sw.js` asks past the browser's ten-minute copy, so an update can't store the old page under the new name. Covered in `tests/offline-copy.test.ts`.
+- `tests/study.mjs` waits half a second before M (the game ignores keys for a quarter second after a panel closes).
+- How it was found: a throwaway script opened everything usable in all ten places and pressed about 7,000 buttons at 390x844, 320x568 and 844x390. No page errors, no dead ends, no broken text.
 
 **v0.19.2, a notice no longer covers the name of the place on a phone (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** Seen on the live 0.19.1. On an upright phone the notice opened on top of the place name and the next-step line. `placeNotice` in `src/main.ts` now sets it just under that card (checked again every quarter second, because the card grows with a long next step); above an open panel and on a phone held sideways it stays where it was. Check in `tests/answers.mjs`: 390x844, 320x568 and 844x390, with and without a next step; it fails on 0.19.1. The save is unchanged. 0.19.1 (`6a4ab2e`) is live at play-college-town.jasonmoon.org since 9:49 AM on December 25.
 

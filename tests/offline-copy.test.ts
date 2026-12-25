@@ -30,12 +30,13 @@ describe('the saved copy of the town',()=>{
     expect(await worker(off,KEPT)('./')).toEqual([200,'saved town']);
   });
   it('keeps the game itself on the very first visit, whatever this build named its files',async()=>{
-    const on:Record<string,(e:unknown)=>void>={},kept:string[]=[];
+    const on:Record<string,(e:unknown)=>void>={},kept:string[]=[],asked:(string|undefined)[]=[];class Request{cache?:string;constructor(public url:string,o?:{cache?:string}){this.cache=o?.cache;}}
     const page='<script type="module" src="./assets/index-Ab_1-x.js"></script><link rel="stylesheet" href="./assets/index-Zz9.css">';
     const self={addEventListener:(t:string,f:(e:unknown)=>void)=>{on[t]=f;},skipWaiting(){},clients:{}};
-    const caches={open:async()=>({add:async(u:string)=>{if(u==='./icon-512.png')throw new TypeError('one file would not come');kept.push(u);}})};
-    const install=async(net:Answer)=>{kept.length=0;new Function('self','caches','fetch','location',code)(self,caches,net,new URL(at('sw.js')));let done:Promise<unknown>=Promise.resolve();on.install({waitUntil:(p:Promise<unknown>)=>{done=p;}});await done;return [...kept];};
+    const caches={open:async()=>({add:async(r:{url:string;cache?:string})=>{if(r.url==='./icon-512.png')throw new TypeError('one file would not come');asked.push(r.cache);kept.push(r.url);}})};
+    const install=async(net:Answer)=>{kept.length=0;new Function('self','caches','fetch','location','Request',code)(self,caches,(_u:string,o?:{cache?:string})=>{asked.push(o?.cache);return net();},new URL(at('sw.js')),Request);let done:Promise<unknown>=Promise.resolve();on.install({waitUntil:(p:Promise<unknown>)=>{done=p;}});await done;return [...kept];};
     expect(await install(async()=>new Response(page))).toEqual(expect.arrayContaining(['./','./index.html','./assets/index-Ab_1-x.js','./assets/index-Zz9.css']));
     expect(await install(async()=>{throw new TypeError('no connection');})).toContain('./index.html');
+    expect(asked.length).toBeGreaterThan(6);expect(new Set(asked)).toEqual(new Set(['no-cache']));// never the browser's own ten-minute copy
   });
 });
