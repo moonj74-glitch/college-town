@@ -29,4 +29,13 @@ describe('the saved copy of the town',()=>{
     const off=async():Promise<Response>=>{throw new TypeError('no connection');};
     expect(await worker(off,KEPT)('./')).toEqual([200,'saved town']);
   });
+  it('keeps the game itself on the very first visit, whatever this build named its files',async()=>{
+    const on:Record<string,(e:unknown)=>void>={},kept:string[]=[];
+    const page='<script type="module" src="./assets/index-Ab_1-x.js"></script><link rel="stylesheet" href="./assets/index-Zz9.css">';
+    const self={addEventListener:(t:string,f:(e:unknown)=>void)=>{on[t]=f;},skipWaiting(){},clients:{}};
+    const caches={open:async()=>({add:async(u:string)=>{if(u==='./icon-512.png')throw new TypeError('one file would not come');kept.push(u);}})};
+    const install=async(net:Answer)=>{kept.length=0;new Function('self','caches','fetch','location',code)(self,caches,net,new URL(at('sw.js')));let done:Promise<unknown>=Promise.resolve();on.install({waitUntil:(p:Promise<unknown>)=>{done=p;}});await done;return [...kept];};
+    expect(await install(async()=>new Response(page))).toEqual(expect.arrayContaining(['./','./index.html','./assets/index-Ab_1-x.js','./assets/index-Zz9.css']));
+    expect(await install(async()=>{throw new TypeError('no connection');})).toContain('./index.html');
+  });
 });
