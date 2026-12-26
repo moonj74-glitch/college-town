@@ -279,3 +279,14 @@ DRAFT, not reviewed by a person, and not reviewed by anyone who works in imaging
 - [ ] A person who works in imaging should read these once, if Jason knows one.
 - Sources used: Image Gently (imagegently.org, CT page: child-size settings, one pass is often enough, scan only the indicated area). RSNA News, June 2022 (the magnet is always on). UCSF Radiology, MRI patient screening, and mriquestions.com (screening, clips, visitors screened like patients). ARRT, supporting category requirements (CT after radiography; MRI by two routes). US Bureau of Labor Statistics, Occupational Outlook Handbook (sonographers: associate's degree typical; physicians use the images to diagnose; gel helps the sound through).
 - From general knowledge, not looked up: sound hardly passes a layer of air; many MRI scans take half an hour or more; scanning is hard on the shoulder.
+
+## 23. Changed in v0.21.1: facts corrected (short list; everything else is as it was)
+- Safety: a cup that was left alone is not safe to drink; keep a drink with you **and** covered.
+- Drinking law: 0.08% in most states, **0.05% in Utah**. Under 21 it is illegal to buy alcohol or have it in public; some states have narrow exceptions at home.
+- Sexual health: not having vaginal, oral or anal sex is the **surest** way to avoid pregnancy and STIs.
+- Tests: the SAT allows a calculator in all of Math; the LSAT's logic games ended in 2024.
+- Money: the made-up offer now stays inside the real federal loan limit ($6,000 unsubsidized, $9,500 in all).
+- Kitchen: MyPlate is named as the USDA's guide from 2011 to 2026. Specialties: the fish earns $3, it does not lose money.
+- Mechanic: the worn-brake sign is weeks of squealing, not a soft pedal, which can mean a leak.
+- Code bug: "sum * discount" passes the test that has no discount. Aid letters: the "biggest award" reason is now false for every school.
+- History: the slide rule and the punch card carry their year; the statue question names the legend's exact claim; Lou's log is no longer called better because it is "primary".

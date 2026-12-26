@@ -107,7 +107,7 @@ describe('money act: scenario and offer content',()=>{
   expect(money.offerGifts(money.OFFER)).toBe(13200);
   expect(money.offerWork(money.OFFER)).toBe(2400);
   expect(money.offerNeed(money.OFFER)).toBe(8400);
-  expect(money.sumKind(money.OFFER,'loan')).toBe(15500);
+  expect(money.sumKind(money.OFFER,'loan')).toBe(9500); // the most a first-year student on their own may borrow in federal Direct Loans
   for(const l of money.OFFER.lines)expect(['gift','loan','work']).toContain(l.kind);
  });
 });

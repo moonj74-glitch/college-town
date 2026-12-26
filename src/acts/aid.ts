@@ -43,7 +43,7 @@ export const REASONS=[
  {id:'renew',label:'Its scholarships renew',ok:(l:Letter)=>l.lines.some(x=>x.kind==='gift'&&/[Rr]enew/.test(x.fine))&&!l.lines.some(x=>x.oneYear)},
  {id:'noparent',label:'No loan in my parent’s name',ok:(l:Letter)=>!l.lines.some(x=>x.parent)},
  {id:'lessdebt',label:'Least borrowing over four years',ok:(l:Letter)=>LETTERS.every(o=>fourYearBorrowing(l)<=fourYearBorrowing(o))},
- {id:'bigaward',label:'The biggest award total on the letter',ok:()=>false},
+ {id:'bigaward',label:'Its award total is the biggest, so it costs the least',ok:()=>false},
 ];
 
 let g:{stage:'intro'|'sort'|'compare'|'loan'|'end';letter:number;sorted:Record<string,Kind|undefined>;opened:Set<string>;mistakes:number;pick?:string;reasons:Set<string>;reasonScore:number;borrow:number;years:number}|null=null;

@@ -18,13 +18,13 @@ export interface SafetyScenario {id:string;group:SafetyGroup;title:string;text:s
 // DRAFT WORDING — awaiting Jason's audio review (2026-12-18)
 export const SCENARIOS:SafetyScenario[]=[
  {id:'d-unattended',group:'drink',title:'The unattended cup',text:'At a school event, your friend leaves their cup on a table while they head to the dance floor. You notice it sitting there alone.',choices:[
-  {id:'tell',label:'Catch your friend and let them know their cup is unattended — offer to hold it or help them get a fresh one',points:10,say:'Friends watch out for each other’s drinks, no judgment involved.'},
+  {id:'tell',label:'Catch your friend and tell them their cup was left alone — it’s not safe to drink now, so help them get a fresh one',points:10,say:'Friends watch out for each other’s drinks, no judgment involved.'},
   {id:'watch',label:'Keep an eye on the cup from across the room and mention it later',points:5,say:'Watching helps, but telling your friend right away is better — they can decide what to do.'},
   {id:'ignore',label:'Say nothing. It’s probably fine.',points:0,say:'Drinks left alone can be tampered with. A quick word could prevent a bad night.'},
   {id:'dump',label:'Quietly pour it out when nobody is looking',points:0,say:'Never tamper with someone else’s drink — tell them instead, so they can choose.'}]},
  {id:'d-own',group:'drink',title:'Your own drink',text:'You’re at a crowded event with a drink in your hand. What is the safest habit?',choices:[
   {id:'keep',label:'Keep it with you, covered, and never leave it unattended; if you do leave it, don’t drink it — get a new one',points:10,say:'If a drink leaves your sight, treat it as done. When in doubt, throw it out.'},
-  {id:'table',label:'Leave it on a table while you dance — it’ll be fine',points:0,say:'Unattended drinks are the classic risk. Keep it with you or keep it covered.'},
+  {id:'table',label:'Leave it on a table while you dance — it’ll be fine',points:0,say:'Unattended drinks are the classic risk. Keep it with you and keep it covered.'},
   {id:'finish',label:'If you left it alone for a while, drink it anyway so it doesn’t go to waste',points:0,say:'Never finish a drink that was out of your sight. Get a fresh one instead.'}]},
  {id:'d-tampered',group:'drink',title:'Something seems wrong',text:'Your drink tastes strange, and you think something may have been added to it. What do you do?',choices:[
   {id:'help',label:'Stop drinking it, tell a trusted friend or staff member right away, and get help — seek medical help if you feel unwell',points:10,say:'Trust your instincts. Tell someone and get help quickly; if you feel sick, seek medical help immediately.'},
@@ -143,7 +143,7 @@ export const safetyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
  const sc=G.score??0,flags=safetyFlags(G.answers,G.path,G.immediate);
  const drinkOK=SCENARIOS.filter(s=>s.group==='drink').every(s=>isSafetyStepCorrect(s,G.answers[s.id]??''));
  h.panel.innerHTML=head+result('Safety scenarios',sc,[
-  drinkOK?'You spotted every drink-safety risk: keep drinks with you or covered, and get help fast if one seems tampered with.':'Drink safety to remember: keep your drink with you or covered, never finish one that was out of your sight, and tell someone and get help if it seems tampered with.',
+  drinkOK?'You spotted every drink-safety risk: keep drinks with you and covered, and get help fast if one seems tampered with.':'Drink safety to remember: keep your drink with you and covered, never finish one that was out of your sight, and tell someone and get help if it seems tampered with.',
   flags.includes('escalated')?'You knew to escalate when the first person is unhelpful.':'If the first person you tell is unhelpful, keep going: residence director, Title IX coordinator, campus security.',
   flags.includes('reported')?'Your example reporting path checked out.':'Your example path had gaps — a real report needs a reporting contact (RA, security, or Title IX) and a planned escalation.',
   'EXAMPLE paths only: verify your own campus’s contacts. Immediate danger: emergency services first, always.'],

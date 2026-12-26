@@ -59,7 +59,7 @@ export const kitchen:Activity={id:'kitchen',render(h:Host){
  const G=g,R=G.recipe,cart=G.cart.map(id=>SHELF.find(i=>i.id===id)!),cost=spend(cart);
  if(G.stage==='shop'){const missing=R.needs.filter(n=>!G.cart.includes(n));
   h.panel.innerHTML=head+`<h2>Shopping for ${esc(R.name.toLowerCase())}</h2><p>Budget for two servings: <b>${money(BUDGET)}</b>. You have spent <b class="${cost>BUDGET?'neg':''}">$${cost.toFixed(2)}</b>.</p>
-  <div class="meters">${meter('Balanced plate',plate(cart),plate(cart)<75?'warn':'ok')}</div><p class="fine">A balanced plate is about half fruits and vegetables, a quarter grains and a quarter protein (MyPlate, USDA).</p>
+  <div class="meters">${meter('Balanced plate',plate(cart),plate(cart)<75?'warn':'ok')}</div><p class="fine">A balanced plate is about half fruits and vegetables, a quarter grains and a quarter protein. This simple guide is MyPlate, which the USDA used from 2011 until its new food pyramid of 2026.</p>
   <div class="shelf">${SHELF.map(i=>`<button class="chip${G.cart.includes(i.id)?' on':''}" aria-pressed="${G.cart.includes(i.id)}" data-item="${i.id}">${esc(i.name)} <small>$${i.price.toFixed(2)}${R.needs.includes(i.id)?' · needed':''}</small></button>`).join('')}</div>
   ${missing.length?`<p class="warn-line">Still need: ${missing.map(id=>SHELF.find(i=>i.id===id)!.name.toLowerCase()).join(', ')}.</p>`:''}${cost>BUDGET?'<p class="warn-line">Over budget. Put something back.</p>':''}
   <div class="buttons">${btn('Check out','checkout',true,missing.length||cost>BUDGET?'disabled':'')}${btn('Pick another recipe','other')}</div>`;

@@ -82,7 +82,7 @@ export const OFFER:AidOffer={id:'ct',school:'College Town',cost:24000,lines:[
  {id:'pell',name:'Federal Pell Grant',amount:5200,kind:'gift'},
  {id:'founders',name:'Founders Scholarship',amount:8000,kind:'gift'},
  {id:'sub',name:'Direct Subsidized Loan',amount:3500,kind:'loan'},
- {id:'unsub',name:'Direct Unsubsidized Loan',amount:12000,kind:'loan'},
+ {id:'unsub',name:'Direct Unsubsidized Loan',amount:6000,kind:'loan'},
  {id:'work',name:'Federal Work-Study',amount:2400,kind:'work'}]};
 
 export const sumKind=(o:AidOffer,k:AidKind)=>o.lines.filter(l=>l.kind===k).reduce((n,l)=>n+l.amount,0);
@@ -98,7 +98,7 @@ export const BORROW_CHOICES:BorrowChoice[]=[
  {id:'none',amount:0,label:'Accept no loans at all'},
  {id:'sub',amount:3500,label:'Accept only the subsidized loan ($3,500)'},
  {id:'need',amount:8400,label:'Accept only what the gap requires ($8,400)'},
- {id:'all',amount:15500,label:'Accept every loan offered ($15,500)'},
+ {id:'all',amount:9500,label:'Accept every loan offered ($9,500)'},
  {id:'full',amount:24000,label:'Borrow the full cost of attendance ($24,000)'},
 ];
 // 100 = borrow exactly the gap; partial credit for under-borrowing (bill left unpaid) and a

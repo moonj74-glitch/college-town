@@ -12,10 +12,10 @@ const ACT_ID='drinking-law' as string as ActId;
 export interface LawFact {id:string;fact:string;source:string}
 // DRAFT WORDING — awaiting Jason's audio review (2026-12-18)
 export const LAW_FACTS:LawFact[]=[
- {id:'age',fact:'The legal drinking age in the United States is 21. It is illegal to buy, possess or drink alcohol under 21.',source:'National Minimum Drinking Age Act of 1984 (U.S. federal law); state laws'},
+ {id:'age',fact:'The legal drinking age in the United States is 21. Under 21 it is illegal to buy alcohol or have it in public. Some states have narrow exceptions at home, such as with a parent, so check your state’s law.',source:'National Minimum Drinking Age Act of 1984 (U.S. federal law); state laws'},
  {id:'standard',fact:'A “standard drink” in the U.S. contains about 14 grams of pure alcohol: one 12-oz beer at 5%, one 5-oz glass of wine at 12%, or one 1.5-oz shot of spirits at 40%. Many pours and party cups hold more than one standard drink.',source:'U.S. Dietary Guidelines / NIAAA standard-drink definition'},
  {id:'pacing',fact:'Pacing means no more than one standard drink per hour, with food and water. For anyone under 21, the safe amount is zero.',source:'NIAAA harm-reduction guidance (educational framing)'},
- {id:'limit',fact:'For drivers 21 and over, the legal blood-alcohol limit is 0.08% in every U.S. state. For drivers under 21, zero-tolerance laws set the limit far lower (often 0.00–0.02%).',source:'NHTSA; state traffic laws'},
+ {id:'limit',fact:'For drivers 21 and over, the legal blood-alcohol limit is 0.08% in most U.S. states and 0.05% in Utah. You can be impaired below either one. For drivers under 21, zero-tolerance laws set the limit far lower (often 0.00–0.02%).',source:'NHTSA; state traffic laws'},
  {id:'drive',fact:'Never drive after drinking — at any amount. Use a designated driver, a ride service, public transit, or call someone for help.',source:'NHTSA impaired-driving guidance'},
  {id:'poisoning',fact:'Alcohol poisoning is a medical emergency. Signs include confusion, vomiting, slow or irregular breathing, pale or bluish skin, seizures, or unconsciousness. Call emergency services (911) immediately and stay with the person.',source:'NIAAA / CDC alcohol-poisoning guidance'},
  {id:'samaritan',fact:'Many campuses and states have Good Samaritan / medical-amnesty policies that protect someone who calls for help in an alcohol emergency from disciplinary consequences. Policies vary — verify your own campus.',source:'Campus and state medical-amnesty policies (vary by school)'},
@@ -36,7 +36,7 @@ export function standardDrinks(servings:Serving[]):number{
 }
 // Pacing rule of thumb: no more than one standard drink per hour (and zero under 21).
 export function paceOk(drinks:number,hours:number):boolean{return hours>0&&drinks>=0&&drinks<=hours;}
-// The legal blood-alcohol limit for drivers 21+ is 0.08%.
+// The legal blood-alcohol limit for drivers 21+ is 0.08% in every state but Utah, where it is 0.05%.
 export function overLegalLimit(bac:number):boolean{return bac>=0.08;}
 // Never drive after drinking: any drinks at all means do not drive, whatever the BAC number.
 export function safeToDrive(drinks:number):boolean{return drinks<=0;}
@@ -47,9 +47,9 @@ export interface Scenario {id:string;title:string;text:string;choices:Choice[]}
 // DRAFT WORDING — awaiting Jason's audio review (2026-12-18)
 export const DRINK_SCENARIOS:Scenario[]=[
  {id:'age',title:'The ID check',text:'At a campus event, someone under 21 is offered a drink. What is the safe, legal answer?',choices:[
-  {id:'no',label:'Decline — the legal drinking age in the U.S. is 21, and drinking under 21 is illegal',points:10,say:'The legal drinking age is 21. Nothing about a party changes that.'},
-  {id:'yes',label:'Accept — everyone else is doing it',points:0,say:'Under-21 drinking is illegal and riskier: young bodies are still developing, and campuses discipline it.'},
-  {id:'sip',label:'Just a sip — that must be fine',points:0,say:'There is no legal “sip” exception. The safe and legal choice under 21 is none.'}]},
+  {id:'no',label:'Decline — the legal drinking age in the U.S. is 21, and a drink here would be illegal',points:10,say:'The legal drinking age is 21. Nothing about a party changes that.'},
+  {id:'yes',label:'Accept — everyone else is doing it',points:0,say:'It is illegal at a campus event, and riskier under 21: young bodies are still developing, and campuses discipline it.'},
+  {id:'sip',label:'Just a sip — that must be fine',points:0,say:'At a campus event a sip counts like a full drink. The safe and legal choice under 21 is none.'}]},
  {id:'standard',title:'What counts as one drink?',text:'Someone hands you a large party cup filled with a mixed cocktail. How many standard drinks is that likely to be?',choices:[
   {id:'three',label:'Often 3 or more — party cups and cocktails frequently hold several standard drinks',points:10,say:'A standard drink is about 14 g of alcohol: one 12-oz beer, one 5-oz wine, one 1.5-oz shot. Big cups often hold several.'},
   {id:'one',label:'Exactly one — it’s one cup',points:0,say:'Cup size is not drink size. Large cups and cocktails often contain multiple standard drinks.'},
@@ -110,7 +110,7 @@ export const drinkingLawAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const
  h.panel.innerHTML=head+result('Drinking law & safety',sc,[
   'The legal drinking age in the U.S. is 21 — under 21, the safe and legal amount is zero.',
   'A standard drink is about 14 g of alcohol (one 12-oz beer, one 5-oz wine, one 1.5-oz shot); party cups often hold several. Pace at one drink an hour maximum, with food and water.',
-  'Never drive after drinking, at any amount — rides, designated drivers, transit, or call for help. The 0.08% limit is a legal ceiling for drivers 21+, not a target.',
+  'Never drive after drinking, at any amount — rides, designated drivers, transit, or call for help. The legal limit for drivers 21+ (0.08% in most states, 0.05% in Utah) is a ceiling, not a target.',
   'Alcohol poisoning (confusion, vomiting, slow or irregular breathing, unconsciousness) is a medical emergency: call 911 and stay with the person. Good-Samaritan policies protect callers in many places — verify your campus.'],
   'Safety First',h.state().acts[ACT_ID].done)+`<div class="buttons">${btn('Play again','again',true)}${h.back(false)}</div>`;
  bindId(h,'again',()=>{g=fresh();h.redraw();});bindId(h,'resume',()=>{g=null;h.resume();});

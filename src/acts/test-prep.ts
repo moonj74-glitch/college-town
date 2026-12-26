@@ -12,9 +12,9 @@ export interface TestFormat {id:string;name:string;about:string;sections:string[
 // DRAFT WORDING — awaiting Jason's audio review (2026-12-18)
 // High level only: formats change over time, so players should check the current official test.
 export const TEST_FORMATS:TestFormat[]=[
- {id:'sat',name:'SAT',about:'A college-admissions test used in the U.S., usually taken in high school.',sections:['Reading and Writing','Math (with and without a calculator)']},
+ {id:'sat',name:'SAT',about:'A college-admissions test used in the U.S., usually taken in high school.',sections:['Reading and Writing','Math (a calculator is allowed throughout)']},
  {id:'gre',name:'GRE',about:'A graduate-school admissions test.',sections:['Verbal Reasoning','Quantitative Reasoning','Analytical Writing']},
- {id:'lsat',name:'LSAT',about:'The law-school admissions test.',sections:['Logical Reasoning','Reading Comprehension','Analytical Reasoning (the format has changed over time — check the current test)']},
+ {id:'lsat',name:'LSAT',about:'The law-school admissions test.',sections:['Logical Reasoning','Reading Comprehension','Argumentative Writing (separate and unscored; the old “logic games” section ended in 2024)']},
 ];
 
 export interface StudyTip {id:string;name:string;text:string}

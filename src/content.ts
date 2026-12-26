@@ -280,7 +280,7 @@ export const CLUES4:Record<string,string>={
  noor:'Noor, the apprentice mechanic: it’s the same bus every night, Bus 7. A worn part would make it late every night, not one night a week.',
  market:'Rosa: on Thursdays this block of Maple Street closes from 5 to 10 pm for the farmers’ market.',
  detour:'Lou: on market nights the bus comes round by Birch Street instead. That adds about 12 minutes.',
- source:'The printed timetable at the stop is dated spring 2019. The market began in 2023. The timetable (a secondary source) has gone stale; Lou’s log, the primary record, shows what really happens.',
+ source:'The printed timetable at the stop is dated spring 2019. The market began in 2023. The timetable shows only the 2019 plan, and it has gone stale; Lou’s log, written on every run, shows what really happens.',
  revealed:'You chose to reveal the answer. Sam, outside the bookstore, can help you word a notice.',
  clear:'Your notice, tightened with Sam: “'+NOTICE4+'”',
  solved:'Lou posted the notice at the dispatcher’s window and over the old timetable. Nobody was at fault: the market and the timetable were each made sensibly, separately. Case closed.',

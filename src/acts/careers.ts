@@ -261,7 +261,7 @@ export const SYMPTOMS:{id:string;label:string}[]=[
  {id:'squeal-belt',label:'A high-pitched squeal from the engine bay on startup'},
  {id:'overheat',label:'The temperature gauge climbs into the red within minutes'},
  {id:'puddle',label:'A green puddle under the front of the car'},
- {id:'brake-light',label:'The brake warning light stays on and the pedal feels soft'},
+ {id:'brake-light',label:'The brake warning light is on, and the brakes have squealed for weeks'},
  {id:'grind-brake',label:'A grinding noise when braking'},
 ];
 
@@ -449,7 +449,7 @@ export const BUGS:Bug[]=[
   fixes:[
    {id:'minus',label:'Line 6: change to sum = sum - discount',ok:true,passes:[true,true,true],say:'Subtracting the discount is the fix — the tests prove it.'},
    {id:'ignore',label:'Delete the discount lines so discounts are ignored',ok:false,passes:[false,false,true],say:'Ignoring discounts fails every test that uses one.'},
-   {id:'times',label:'Line 6: change to sum = sum * discount',ok:false,passes:[false,false,false],say:'Multiplying by the discount is nonsense — every test fails.'}],
+   {id:'times',label:'Line 6: change to sum = sum * discount',ok:false,passes:[false,false,true],say:'Multiplying by the discount is nonsense — every test that uses a discount fails.'}],
   tests:[
    {id:'t1',input:'total([10, 5], 3)',expected:'12'},
    {id:'t2',input:'total([10], 10)',expected:'0'},

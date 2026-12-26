@@ -1,6 +1,8 @@
-# College Town v0.21.0 — move-in day, with Section G joined, and its activities finished
+# College Town v0.21.1 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.21.1, facts corrected (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0211`).** The PC seat's paid fact check of 0.21.0 named 22 doubts and dropped one itself. All 21 that were left are repaired; facts were looked up at official pages first (GHSA, NIAAA, CDC, DEA, Federal Student Aid, College Board, LSAC, USDA). Safety: a cup left alone is not safe to drink; "with you AND covered"; 0.05% in Utah. New `tests/facts.test.ts`. No activity, id or save field changed, so 0.21.1 and 0.21.0 read each other's saves.
 
 **v0.21.0, content batch 2: medical imaging specialties (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0210`, on `8f15b44`; not published).** CT scans, MRI and ultrasound, so all four professions now have three specialties each: twelve shifts, 36 tasks. They are about the technologist's job. Nobody in them reads a scan, and the head of each says it is not medical advice. The facts come from the sources in REVIEW_SHEET section 22. Tests: `tests/specialties.test.ts`, `tests/specialties.mjs`.
 
