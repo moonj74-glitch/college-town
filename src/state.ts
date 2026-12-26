@@ -19,6 +19,9 @@ const keys=(o:Record<string,unknown>,k:string[])=>Object.keys(o).length===k.leng
 const num=(v:unknown,a:number,b:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
 const int=(v:unknown,a:number,b:number)=>num(v,a,b)&&Number.isInteger(v);
 const list=(v:unknown,allowed:readonly string[],max:number):v is string[]=>Array.isArray(v)&&v.length<=max&&v.every(x=>typeof x==='string'&&allowed.includes(x))&&new Set(v).size===v.length;
+// The marks of an activity or a try-out. One this version does not know is kept as it is, so a visit from a newer version
+// still opens and loses nothing: a newer version can then be taken back safely.
+const marks=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=64&&v.every(x=>typeof x==='string'&&/^[a-z0-9][a-z0-9:-]{0,39}$/i.test(x))&&new Set(v).size===v.length;
 const SETTING_KEYS=['fov','sensitivity','invertY','snapTurn','reducedMotion','textSize'];
 function checkSettings(s:unknown,withVolume:boolean):asserts s is Settings{
  if(!obj(s)||!keys(s,withVolume?[...SETTING_KEYS,'volume']:SETTING_KEYS)||!num(s.fov,45,95)||!num(s.sensitivity,.25,2.5)||!num(s.textSize,85,150)||(withVolume&&!int(s.volume,0,100))||!['invertY','snapTurn','reducedMotion'].every(k=>typeof s[k]==='boolean'))throw Error('Backup contains invalid settings.');
@@ -90,14 +93,14 @@ export function validate(v:unknown):Save {
  if(!obj(r)||!keys(r,['placed','printHung'])||typeof r.printHung!=='boolean'||(r.printHung&&!c.includes('solved'))||!Array.isArray(r.placed)||r.placed.length>DECOR.length)throw Error('Backup contains an invalid room.');
  const acts=v.acts as Record<string,Record<string,unknown>>;
  if(!obj(acts)||!keys(acts,[...ACT_IDS]))throw Error('Backup contains invalid Campus Life progress.');
- for(const id of ACT_IDS){const x=acts[id];if(!obj(x)||!keys(x,['plays','best','done','flags'])||!int(x.plays,0,1e6)||!int(x.best,0,100)||typeof x.done!=='boolean'||!list(x.flags,ACTS[id].flags,ACTS[id].flags.length)||(x.done&&(x.plays as number)<1))throw Error('Backup contains invalid Campus Life progress.');}
+ for(const id of ACT_IDS){const x=acts[id];if(!obj(x)||!keys(x,['plays','best','done','flags'])||!int(x.plays,0,1e6)||!int(x.best,0,100)||typeof x.done!=='boolean'||!marks(x.flags)||(x.done&&(x.plays as number)<1))throw Error('Backup contains invalid Campus Life progress.');}
  if(!list(v.keeps,KEEP_IDS,KEEP_IDS.length))throw Error('Backup contains invalid keepsakes.');
  const keeps=v.keeps as string[],owned=[...items,...keeps];
  const k=v.corner;
  if(!obj(k)||!keys(k,['wall','display'])||!int(k.wall,0,PAINTS.length-1)||!list(k.display,owned,owned.length))throw Error('Backup contains an invalid room.');
  const hands=v.hands as Record<string,Record<string,unknown>>;
  if(!obj(hands)||!keys(hands,[...HAND_IDS]))throw Error('Backup contains invalid hands-on progress.');
- for(const id of HAND_IDS){const x=hands[id];if(!obj(x)||!keys(x,['plays','best','done','flags'])||!int(x.plays,0,1e6)||!int(x.best,0,100)||typeof x.done!=='boolean'||!list(x.flags,HANDS[id].flags,HANDS[id].flags.length)||(x.done&&(x.plays as number)<1))throw Error('Backup contains invalid hands-on progress.');}
+ for(const id of HAND_IDS){const x=hands[id];if(!obj(x)||!keys(x,['plays','best','done','flags'])||!int(x.plays,0,1e6)||!int(x.best,0,100)||typeof x.done!=='boolean'||!marks(x.flags)||(x.done&&(x.plays as number)<1))throw Error('Backup contains invalid hands-on progress.');}
  if(v.zine!==null&&!validZine(v.zine))throw Error('Backup contains an invalid zine cover.');
  if(keeps.includes('framed-zine')&&v.zine===null)throw Error('Backup contains a framed zine without a design.');
  const cf=v.cafe;

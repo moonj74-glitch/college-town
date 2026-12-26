@@ -1,6 +1,8 @@
-# College Town v0.19.6 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.7 (go-back copy) — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.7, a version to go back to (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0197-goback`).** 0.19.6 and nothing else, except that it keeps marks it does not know instead of refusing the visit. Publish it only if 0.20.1 has to be taken back. Not a line of development.
 
 **v0.19.6, two small corrections from the playtest (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0196`, not published).** The overheating sedan no longer lists slow cranking in cold weather, a battery sign that has nothing to do with a coolant leak. The arrival notice says where the box goes down. The prompt names the E key only where there is no touch screen; that was already so and now has a check. Both texts are in REVIEW_SHEET section 20.
 
