@@ -36,7 +36,7 @@ await check('The guide names four levels and has a card for Level 4',async()=>{
  saved=await state(page);await page.click('#start-play');await page.waitForTimeout(500);});
 
 await check('Move-in day: you arrive carrying a box, low in view, that never blocks what you aim at',async()=>{
- assert.match(await page.textContent('#notice'),/^Move-in day: one box, one key\. Your room is 2B, in Halvard Hall\./);
+ assert.match(await page.textContent('#notice'),/^Move-in day: one box, one key\. Your room is 2B, in Halvard Hall, and the box goes down there\./);
  assert.equal(await page.textContent('#next-step'),'First day · Find your room. Room 2B is up in Halvard Hall, on the quad.');
  const b=await box(page);assert.equal(b.boxing,true);assert.equal(b.visible,true);assert(b.y<-.4&&b.y>-1.2&&Math.abs(b.x)<.3,'box sits low and centred: '+JSON.stringify(b));
  await page.screenshot({path:out+'/movein-box.png'});
