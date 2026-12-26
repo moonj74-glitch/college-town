@@ -31,12 +31,18 @@ describe('the saved copy of the town',()=>{
   });
   it('keeps the game itself on the very first visit, whatever this build named its files',async()=>{
     const on:Record<string,(e:unknown)=>void>={},kept:string[]=[],asked:(string|undefined)[]=[];class Request{cache?:string;constructor(public url:string,o?:{cache?:string}){this.cache=o?.cache;}}
+    let lost='',took=false;
     const page='<script type="module" src="./assets/index-Ab_1-x.js"></script><link rel="stylesheet" href="./assets/index-Zz9.css">';
-    const self={addEventListener:(t:string,f:(e:unknown)=>void)=>{on[t]=f;},skipWaiting(){},clients:{}};
-    const caches={open:async()=>({add:async(r:{url:string;cache?:string})=>{if(r.url==='./icon-512.png')throw new TypeError('one file would not come');asked.push(r.cache);kept.push(r.url);}})};
+    const self={addEventListener:(t:string,f:(e:unknown)=>void)=>{on[t]=f;},skipWaiting(){took=true;},clients:{}};
+    const caches={open:async()=>({add:async(r:{url:string;cache?:string})=>{if(r.url==='./icon-512.png'||r.url===lost)throw new TypeError('one file would not come');asked.push(r.cache);kept.push(r.url);}})};
     const install=async(net:Answer)=>{kept.length=0;new Function('self','caches','fetch','location','Request',code)(self,caches,(_u:string,o?:{cache?:string})=>{asked.push(o?.cache);return net();},new URL(at('sw.js')),Request);let done:Promise<unknown>=Promise.resolve();on.install({waitUntil:(p:Promise<unknown>)=>{done=p;}});await done;return [...kept];};
     expect(await install(async()=>new Response(page))).toEqual(expect.arrayContaining(['./','./index.html','./assets/index-Ab_1-x.js','./assets/index-Zz9.css']));
-    expect(await install(async()=>{throw new TypeError('no connection');})).toContain('./index.html');
+    // A weak connection must not replace the copy already kept with half a game: the install fails instead.
+    await expect(install(async()=>{throw new TypeError('no connection');})).rejects.toThrow();
+    await expect(install(async()=>new Response('busy',{status:503}))).rejects.toThrow();
+    await expect(install(async()=>new Response('<p>sign in to the network</p>'))).rejects.toThrow();
+    lost='./assets/index-Ab_1-x.js';took=false;await expect(install(async()=>new Response(page))).rejects.toThrow();expect(took).toBe(false);lost='';
+    await install(async()=>new Response(page));expect(took).toBe(true);
     expect(asked.length).toBeGreaterThan(6);expect(new Set(asked)).toEqual(new Set(['no-cache']));// never the browser's own ten-minute copy
   });
 });

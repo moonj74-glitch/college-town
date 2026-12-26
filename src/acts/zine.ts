@@ -45,7 +45,8 @@ export const zine={id:'zine' as const,render(h:Host){const s=h.state();
  h.panel.querySelectorAll<HTMLCanvasElement>('[data-icon]').forEach(c=>{const x=c.getContext('2d')!;x.translate(18,18);drawSticker(x,Number(c.dataset.icon),12);});
  const title=h.panel.querySelector<HTMLInputElement>('#z-title')!,cap=h.panel.querySelector<HTMLTextAreaElement>('#z-caption')!;
  // Typing updates the cover live without rebuilding the panel, so the cursor stays put.
- let typed=false;const once=()=>{if(!typed){typed=true;snap();}};title.addEventListener('focus',()=>{typed=false;});cap.addEventListener('focus',()=>{typed=false;});
+ const canUndo=()=>{const u=h.panel.querySelector<HTMLButtonElement>('#undo');if(u)u.disabled=!d.undo.length;};
+ let typed=false;const once=()=>{if(!typed){typed=true;snap();canUndo();}};title.addEventListener('focus',()=>{typed=false;});cap.addEventListener('focus',()=>{typed=false;});
  title.addEventListener('input',()=>{once();d.z.title=cleanText(title.value,ZINE_KIT.title);paint();});cap.addEventListener('input',()=>{once();d.z.caption=cleanText(cap.value,ZINE_KIT.caption);paint();});
  const act=(fn:()=>void)=>{snap();fn();h.redraw();};
  on(h,'tpl',v=>act(()=>{d.z.tpl=Number(v);}));on(h,'bg',v=>act(()=>{d.z.bg=Number(v);}));
@@ -62,7 +63,7 @@ export const zine={id:'zine' as const,render(h:Host){const s=h.state();
   let best=-1,bd=1e9;d.z.stickers.forEach((t,i)=>{const dd=Math.hypot((t.x-x)*ZINE_W/100,(t.y-y)*ZINE_H/100);if(dd<ZINE_W*.08*t.s&&dd<bd){bd=dd;best=i;}});
   if(best>=0&&best!==d.sel){d.sel=best;h.sound.ui();h.redraw();h.panel.querySelector<HTMLElement>('.zine-canvas')?.focus();return;}
   const t=d.z.stickers[d.sel];if(t){snap();t.x=clamp(x,0,100);t.y=clamp(y,0,100);h.sound.ui();h.redraw();h.panel.querySelector<HTMLElement>('.zine-canvas')?.focus();}});
- canvas.addEventListener('keydown',e=>{const dir={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(dir&&d.z.stickers[d.sel]){e.preventDefault();e.stopPropagation();nudge(dir);paint();}});
+ canvas.addEventListener('keydown',e=>{const dir={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(dir&&d.z.stickers[d.sel]){e.preventDefault();e.stopPropagation();nudge(dir);canUndo();paint();}});
  bindId(h,'pin',()=>{const was=h.state();d.z={...d.z,title:cleanText(d.z.title,ZINE_KIT.title),caption:cleanText(d.z.caption,ZINE_KIT.caption)};
   h.commit(x=>setZine(x,d.z));if(JSON.stringify(h.state().zine)!==JSON.stringify(d.z)){h.note('That cover couldn’t be saved. Try removing a sticker or shortening the text.');return;}
   h.commit(x=>finishHand(flagHand(x,'zine','pinned'),'zine',100,['pinned']));const first=!was.keeps.includes('framed-zine');h.commit(x=>grantKeep(x,'framed-zine'));

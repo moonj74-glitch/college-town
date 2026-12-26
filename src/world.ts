@@ -112,8 +112,10 @@ export class World {
  // seconds), so one busy moment doesn't leave the picture soft for the rest of the visit. A step up that is followed by a
  // step down within three windows becomes the ceiling, so it can't see-saw. Simple shadows stay once chosen (switching
  // back would recompile every material).
+ // The touch budget is a little over 1/30 s: Low Power Mode on an iPhone holds every page at 30 frames, and a softer picture
+ // can't change that.
  private calm=0;private sinceUp=Infinity;private ceiling=1;
- adjustQuality(seconds:number){if(seconds>.25)return;this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.032:.022,avg=this.frameCost/this.frameCount;this.sinceUp++;
+ adjustQuality(seconds:number){if(seconds>.25)return;this.frameCost+=seconds;this.frameCount++;if(this.frameCount<120)return;const budget=matchMedia('(pointer:coarse)').matches?.035:.022,avg=this.frameCost/this.frameCount;this.sinceUp++;
   if(avg>budget&&this.quality>.55){if(this.sinceUp<=3)this.ceiling=Math.max(.55,this.quality-.15);this.calm=0;this.setQuality(Math.max(.55,this.quality-.15));if(this.quality<=.7)this.simpleShadows();}
   else if(avg<budget*.8&&this.quality<this.ceiling-.001){if(++this.calm>=5){this.calm=0;this.sinceUp=0;this.setQuality(Math.min(this.ceiling,this.quality+.15));}}
   else this.calm=0;

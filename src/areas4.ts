@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Builder, Paint, mat, tex, sign } from './gfx';
 import { CAB, DISPLAY_SLOTS, slotOf } from './shelf';
 import { person, planter, findableModel, disposeModel, decorModel, displayModel } from './models';
-import { PAINTS, CORE_FINDS, ACT_IDS, keepsakeInfo } from './content';
+import { PAINTS, CORE_FINDS, CORE_ACTS, keepsakeInfo } from './content';
 import { base, addNpc, addExtra, blobShadow, interiorLights, windowGlow, lightShaft, npcLife, V, LOOKS, type Area, type Rect, type Shared, type Target } from './areas';
 import { zineTexture, paintZineTexture } from './zineArt';
 import type { Save } from './state';
@@ -214,7 +214,7 @@ export function roomCorner(a:Area,s:T.Scene,b:Builder){
  const framed=new T.Group();framed.name='framed-notice';framed.visible=false;s.add(framed);{const fb=new Builder(framed);fb.box(.04,.5,.66,'#31564d',2.98,1.7,1.1,{cast:false});fb.flush();sign(framed,'THURSDAYS · MARKET NIGHTS\nNight Bus via Birch St.\nabout 9:52, not 9:40\nOther nights: no change',.58,.42,2.955,1.7,1.1,{bg:'#fffdf6',fg:'#31564d',size:52,ry:-Math.PI/2});}
  a.targets.push({id:'framed-notice',label:'Read the framed bus notice',pos:V(2.95,1.7,1.1),reach:2.6,enabled:()=>framed.visible});
  let key='';
- return (save:Save)=>{const solved4=save.case4.includes('solved');if(framed.visible!==solved4){framed.visible=solved4;key='';}const done=CORE_FINDS.every(f=>save.items.includes(f.id))&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&ACT_IDS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
+ return (save:Save)=>{const solved4=save.case4.includes('solved');if(framed.visible!==solved4){framed.visible=solved4;key='';}const done=CORE_FINDS.every(f=>save.items.includes(f.id))&&save.case.includes('solved')&&save.case2.includes('solved')&&save.case3.includes('sealed')&&CORE_ACTS.every(id=>save.acts[id].done);const k=JSON.stringify(save.corner)+done;if(k===key)return false;key=k;cert.visible=done;
   const w=save.corner.wall;paint.visible=w>0;if(w>0)paint.material=mat('#ffffff',{map:tex.plaster(PAINTS[w][1]),outline:false});
   return true;};
 }

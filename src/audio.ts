@@ -12,7 +12,7 @@ export class Sound {
   try{this.ctx=new C();}catch{return;}
   // iPhone/iPad (Safari 17+): Web Audio follows the ringer's silent switch unless the page asks for media playback,
   // so players could think the game has no sound. Only when the game's volume is up; ignored where unsupported.
-  try{const session=(navigator as unknown as {audioSession?:{type:string}}).audioSession;if(session&&this.volume>0)session.type='playback';}catch{}
+  this.askForPlayback();
   // A gentle limiter last in line, so music, a voice and footsteps together can never clip.
   const limit=this.ctx.createDynamicsCompressor();limit.threshold.value=-8;limit.knee.value=6;limit.ratio.value=12;limit.attack.value=.003;limit.release.value=.2;limit.connect(this.ctx.destination);
   this.master=this.ctx.createGain();this.master.gain.value=this.volume*this.volume;this.master.connect(limit);
@@ -22,7 +22,8 @@ export class Sound {
   const n=this.ctx.sampleRate*2;this.noise=this.ctx.createBuffer(1,n,this.ctx.sampleRate);const d=this.noise.getChannelData(0);let last=0;for(let i=0;i<n;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5;}
   this.music.attach(this.ctx,this.musicBus,this.noise);
  }
- setVolume(v:number){this.volume=v;if(this.master&&this.ctx)this.master.gain.setTargetAtTime(v*v,this.ctx.currentTime,.05);}
+ private askForPlayback(){try{const session=(navigator as unknown as {audioSession?:{type:string}}).audioSession;if(session&&this.volume>0&&session.type!=='playback')session.type='playback';}catch{}}
+ setVolume(v:number){this.volume=v;if(this.ctx)this.askForPlayback();if(this.master&&this.ctx)this.master.gain.setTargetAtTime(v*v,this.ctx.currentTime,.05);}
  setVoice(v:number){this.voiceLevel=v;if(this.voiceBus&&this.ctx)this.voiceBus.gain.setTargetAtTime(v,this.ctx.currentTime,.05);}
  setMusic(v:number){this.musicLevel=v;this.duck(this.ducked,true);}
  // The music steps back while someone is speaking.

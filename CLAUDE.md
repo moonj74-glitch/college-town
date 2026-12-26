@@ -1,6 +1,14 @@
-# College Town v0.21.1 — move-in day, with Section G joined, and its activities finished
+# College Town v0.21.2 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.21.2, the code check's findings (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0212`, on `a2697b5`).** The PC seat's paid code check of 0.21.0 named 19 faults; the discount test was already repaired in 0.21.1, and the other 18 are repaired here. No id, activity or save field changed: 0.19.7 and later read each other's saves.
+- **Visits:** a restore and the copy of what it replaces are stored in one step (`swap` in `src/state.ts`). If the stored visit could not be read at the start, what is really stored is kept: as the undo copy when it can be read after all, otherwise untouched under `unreadable-1`, `unreadable-2` and so on. A store that still can't be read refuses the first confirm and says why.
+- **Offline:** `public/sw.js` no longer takes over unless the page and every script and style file is stored, so a weak connection can't leave half a game.
+- **Dead end:** in the apartment, a debt left when every way back is used is carried into the next month.
+- **Certificate:** counts the ten activities it was made for (`CORE_ACTS`), so new activities can't take it back.
+- **Smaller:** Maya now comes to the counselor; $12.00 of food fits $12; rinsing after cracking eggs is a mistake; an unsorted aid offer isn't called correct; Space on a focused button only presses that button; Undo works right after typing; the bridge says it still holds; the event day counts its real turns; badge progress counts as something to back up; sound asks for playback when the volume is turned up; speech controls follow the speech; the picture stays sharp at 30 frames on a phone.
+- Tests: `tests/paid-check.test.ts`, `tests/offline-copy.test.ts`, `tests/found.mjs`.
 
 **v0.21.1, facts corrected (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0211`).** The PC seat's paid fact check of 0.21.0 named 22 doubts and dropped one itself. All 21 that were left are repaired; facts were looked up at official pages first (GHSA, NIAAA, CDC, DEA, Federal Student Aid, College Board, LSAC, USDA). Safety: a cup left alone is not safe to drink; "with you AND covered"; 0.05% in Utah. New `tests/facts.test.ts`. No activity, id or save field changed, so 0.21.1 and 0.21.0 read each other's saves.
 

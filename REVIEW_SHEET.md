@@ -290,3 +290,11 @@ DRAFT, not reviewed by a person, and not reviewed by anyone who works in imaging
 - Mechanic: the worn-brake sign is weeks of squealing, not a soft pedal, which can mean a leak.
 - Code bug: "sum * discount" passes the test that has no discount. Aid letters: the "biggest award" reason is now false for every school.
 - History: the slide rule and the punch card carry their year; the statue question names the legend's exact claim; Lou's log is no longer called better because it is "primary".
+
+## 24. New sentences in v0.21.2 (short list; the rest of the version is repairs)
+- Apartment: "You have used every way back this game has, so this debt goes with you." Button: "Carry the debt and go on". Then: "You still owe $…, and it comes out of next month." At the end, if still owing: "The fee each time is what makes a debt grow."
+- Kitchen: "Rinse the vegetables before you crack the eggs, so raw egg on your hands never reaches them."
+- Money: "Nothing is sorted yet. Say what each line is: free money, a loan or work."
+- Bridge: "It still holds … washers across … cm. The brief is done."
+- Certificate: "earned the 10 Campus Life badges of that year".
+- Restore, only if the stored visit still can't be read: "The stored visit still can’t be read, so it was not replaced. Close other College Town tabs and reload to try again. If you confirm once more, this backup takes its place."

@@ -80,6 +80,9 @@ export const PAINTS:[string,string][]=[['Sage','#a9bfa8'],['Butter','#e9d39a'],[
 // hardcoded count.
 export const ACT_IDS=['counselor','apartment','aid','kitchen','wellness','timemachine','oddities','corner','popups','ecology','safety','sexual-health','applications','money','campus-skills','drinking-law','college-history','test-prep'] as const;
 export type ActId=typeof ACT_IDS[number];
+// The certificate counts the ten activities of the centennial year. Activities added later never take back a certificate
+// that somebody has already earned.
+export const CORE_ACTS:readonly ActId[]=ACT_IDS.slice(0,10);
 export interface ActDef {name:string;place:string;area:AreaId;badge:string;who:string;flags:readonly string[]}
 export const ACTS:Record<ActId,ActDef>={
  counselor:{name:'Counselor’s Files',place:'the counseling desk in the Student Commons',area:'commons',badge:'Pathfinder',who:'Ms. Adeyemi, the counselor',flags:['f-maya','f-luis','f-jordan','f-ana','f-kwame','f-bea']},

@@ -25,7 +25,8 @@ export const FILES:File[]=[
 export function rate(f:File,p:Path,stepIndex:number,asked:string[]){const fit=f.fit[p],keys=f.key.filter(k=>asked.includes(k)).length;return {fit,step:stepIndex===0,keys,points:fit*20+(stepIndex===0?25:0)+keys*7.5,outcome:(fit>=3&&stepIndex===0?'good':fit>=2?'ok':'poor') as 'good'|'ok'|'poor'};}
 
 let g:{files:File[];i:number;asked:string[];path?:Path;step?:number;points:number;stage:'file'|'later'|'end';last?:ReturnType<typeof rate>;stepOrder:number[]}|null=null;
-const fresh=()=>{const r=rng(Date.now()%7919);return {files:shuffle(FILES,r).slice(0,3),i:0,asked:[] as string[],points:0,stage:'file' as const,stepOrder:shuffle([0,1,2],r)};};
+export const dealFiles=(seed:number)=>{const r=rng(seed);r();return {files:shuffle(FILES,r).slice(0,3),r};}; // the first number of a small seed is always near 0, so it is passed over
+const fresh=()=>{const {files,r}=dealFiles(Date.now()%7919);return {files,i:0,asked:[] as string[],points:0,stage:'file' as const,stepOrder:shuffle([0,1,2],r)};};
 export const counselor:Activity={id:'counselor',render(h:Host){g??=fresh();const G=g,F=G.files[G.i];
  const head=h.top('COUNSELOR’S FILES')+`<h1 id="panel-title">Counselor’s Files</h1>`;
  if(G.stage==='file'){h.panel.innerHTML=head+`<p class="fine">Ms. Adeyemi slides a folder across the desk. “Three students today. Ask before you advise; you get three questions each. Lots of good paths exist. Find one that fits <i>them</i>.”</p>

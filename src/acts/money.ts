@@ -237,7 +237,7 @@ export const moneyAct:Activity={id:ACT_ID,render(h:Host){g??=fresh();const G=g;
   <div class="buttons">${btn('Check my offer','check',true)}${allSorted&&G.borrowId?btn('To the GPA lab','next',true):''}${h.back(false)}</div>`;
   on(h,'sort',v=>{const [id,k]=v.split(':');G.sorts[id]=k;G.offerChecked=false;h.redraw();});
   on(h,'borrow',id=>{G.borrowId=id;G.offerChecked=false;h.redraw();});
-  bindId(h,'check',()=>{G.offerChecked=true;const wrong=O.lines.filter(l=>G.sorts[l.id]&&G.sorts[l.id]!==l.kind).length;h.note(wrong?`${wrong} line(s) sorted wrong — grants and scholarships are free money; loans are repaid with interest; work-study is earned.`:'Every line sorted correctly.',5000);h.redraw();});
+  bindId(h,'check',()=>{G.offerChecked=true;const wrong=O.lines.filter(l=>G.sorts[l.id]&&G.sorts[l.id]!==l.kind).length,open=O.lines.filter(l=>!G.sorts[l.id]).length;h.note(wrong?`${wrong} line(s) sorted wrong — grants and scholarships are free money; loans are repaid with interest; work-study is earned.`:open?`${open===O.lines.length?'Nothing is':`${open} line${open===1?' is':'s are'} not`} sorted yet. Say what each line is: free money, a loan or work.`:'Every line sorted correctly.',5000);h.redraw();});
   bindId(h,'next',()=>{G.stage='gpa';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  if(G.stage==='gpa'){const Q=GPA_QUIZ[G.gpaI];

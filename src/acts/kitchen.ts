@@ -34,13 +34,14 @@ export const RECIPES:Recipe[]=[
 export const BUDGET=12;
 // MyPlate: about half the plate fruits and vegetables, a quarter grains, a quarter protein.
 export function plate(items:Item[]){const n=(g:Group)=>items.filter(i=>i.group===g).length;const produce=n('veg')+n('fruit'),grain=n('grain'),protein=n('protein');let s=0;if(produce>=2)s+=50;else if(produce===1)s+=25;if(grain)s+=25;if(protein)s+=25;return s;}
-export const spend=(items:Item[])=>items.reduce((a,i)=>a+i.price,0);
+export const spend=(items:Item[])=>Math.round(items.reduce((a,i)=>a+i.price,0)*100)/100; // whole cents: $12.00 is not over $12
 // The order must keep hands washed first, raw meat or eggs handled after produce, and a wash after raw food.
 export function orderProblems(r:Recipe,order:string[]){const p:string[]=[];const at=(id:string)=>order.indexOf(id);
  if(at('hands')!==0)p.push(HANDS.critical!);
  if(at('board')>=0&&at('veg')>at('board'))p.push(r.steps.find(s=>s.id==='board')!.critical!);
  if(at('wash')>=0&&(at('board')>at('wash')||at('crack')>at('wash')))p.push('Wash your hands after handling raw meat or eggs, not before.');
  if(at('rinse')>=0&&at('veg')>=0&&at('rinse')>at('veg'))p.push('Rinse produce before you cut it, so dirt on the outside isn’t carried inside by the knife.');
+ if(at('crack')>=0&&at('rinse')>at('crack'))p.push('Rinse the vegetables before you crack the eggs, so raw egg on your hands never reaches them.');
  if(at('cook')!==order.length-1)p.push('Cooking comes after all the prep.');
  return p;}
 // One minute of cooking. Heat setting raises the temperature; forgetting to stir scorches the pan.

@@ -165,9 +165,14 @@ export function place(s:Save,id:string,cell:number,rot=0):Save{
 }
 export function rotate(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.map(p=>p.id===id?{...p,rot:(p.rot+1)%4}:p)}};}
 export function unplace(s:Save,id:string):Save{return {...s,room:{...s.room,placed:s.room.placed.filter(p=>p.id!==id)}};}
-// keepCopy/readCopy (optional, GREV P5): one spare copy of the visit, kept just before a restore so it can be undone.
-// It sits beside the save under its own key; the save itself and its format are unchanged.
-export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<void>;keepCopy?(s:Save):Promise<void>;readCopy?():Promise<unknown>}
+// swap/readCopy (optional, GREV P5): one spare copy of the visit, kept just before a restore so it can be undone.
+// It sits beside the save under its own key; the save itself and its format are unchanged. The copy and the restored visit
+// are stored in ONE step: either both are kept or neither is. If the stored visit could not be read at the start
+// (`unread`), the visit on the screen is only a temporary one, so what is really stored is kept instead: as the copy when it
+// can be read after all, and otherwise as it is, under a name of its own.
+export interface Swap {current:Save;unread:boolean;played:boolean;force:boolean}
+export interface StorageBackend {read():Promise<unknown>;write(s:Save):Promise<void>;swap?(next:Save,o:Swap):Promise<void>;readCopy?():Promise<unknown>}
+export class StillUnread extends Error {}
 export class IndexedStore implements StorageBackend {
  private connection?:Promise<IDBDatabase>;
  constructor(public name='college-town-v01'){}
@@ -178,12 +183,19 @@ export class IndexedStore implements StorageBackend {
  async read(){const tx=await this.tx('readonly');return new Promise<unknown>((resolve,reject)=>{const r=tx.objectStore('progress').get('save');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
  private async put(s:Save,key:string){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
  async write(s:Save){return this.put(s,'save');}
- async keepCopy(s:Save){return this.put(s,'before-restore');}
+ async swap(next:Save,o:Swap){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{const st=tx.objectStore('progress');let why:unknown;const stop=(e:unknown)=>{why=e;tx.abort();};
+  tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(why??tx.error??Error('Save aborted'));
+  if(!o.unread){try{st.put(o.current,'before-restore');st.put(next,'save');}catch(e){stop(e);}return;}
+  const spare=(raw:unknown)=>{const q=st.getAllKeys();q.onsuccess=()=>{const keys=q.result.map(String);if(raw!==undefined){let ok=true;try{validate(raw);}catch{ok=false;}
+    if(ok)st.put(raw,'before-restore');else{let n=1;while(keys.includes('unreadable-'+n))n++;st.put(raw,'unreadable-'+n);if(o.played&&!keys.includes('before-restore'))st.put(o.current,'before-restore');}}
+   else if(o.played&&!keys.includes('before-restore'))st.put(o.current,'before-restore');st.put(next,'save');};};
+  const r=st.get('save');r.onsuccess=()=>spare(r.result);
+  r.onerror=e=>{e.preventDefault();e.stopPropagation();if(o.force)spare(undefined);else stop(new StillUnread('The stored visit still can’t be read, so it was not replaced. Close other College Town tabs and reload to try again. If you confirm once more, this backup takes its place.'));};});}
  async readCopy(){const tx=await this.tx('readonly');return new Promise<unknown>((resolve,reject)=>{const r=tx.objectStore('progress').get('before-restore');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
 }
 export class Progress {
  state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false; blocked='';
- private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1;
+ private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1; private force=false;
  onChange=()=>{};
  constructor(public backend:StorageBackend){}
  async init(){try{const raw=await this.backend.read();if(raw!==undefined){this.state=validate(raw);this.migrated=obj(raw)&&raw.schemaVersion===1;}this.status=raw===undefined?'New visit':'Saved';}catch(e){this.protectedSave=true;this.error=`Existing storage could not be read; it has been left untouched. Temporary session. ${String(e)}`;this.status='Temporary session';}this.onChange();}
@@ -201,5 +213,5 @@ export class Progress {
  export(){return JSON.stringify(this.state,null,2);}
  // The visit as it was just before the last restore, checked like any backup; undefined if there is none.
  async copy():Promise<Save|undefined>{if(!this.backend.readCopy)return undefined;const raw=await this.backend.readCopy();return raw===undefined?undefined:validate(raw);}
- async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');if(this.backend.keepCopy)await this.backend.keepCopy(structuredClone(this.state));await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
+ async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');if(this.backend.swap)try{await this.backend.swap(candidate,{current:structuredClone(this.state),unread:this.protectedSave,played:this.revision>0,force:this.force});}catch(e){if(e instanceof StillUnread)this.force=true;throw e;}else await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
 }
