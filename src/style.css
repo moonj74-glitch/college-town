@@ -189,3 +189,6 @@ body[data-area=hill] .wordmark,body[data-area=party] .wordmark,body[data-area=hi
 #notice[popover]{top:max(8px,env(safe-area-inset-top))}
 #panel:not(.talk):not(.dock)::after{content:"";display:block;position:sticky;bottom:var(--foot,-32px);height:34px;margin:-34px -10px 0;pointer-events:none;opacity:0;background:linear-gradient(#faf4e600,#faf4e6 82%);transition:opacity .15s}#panel.more:not(.talk):not(.dock)::after{opacity:1}
 @media(max-width:600px){#panel{--foot:-22px}}@media(max-height:500px){#panel{--foot:-20px}}
+.readings .topic{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.readings b{font-variant-numeric:tabular-nums}
+/* The look hint keeps clear of the stick and its MOVE label at every text size: it takes two lines when it must (v0.20). */
+#look-hint{max-width:calc(100vw - 176px);text-align:right;line-height:1.3}

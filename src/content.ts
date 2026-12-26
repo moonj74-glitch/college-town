@@ -308,9 +308,9 @@ export const HANDS:Record<HandId,HandDef>={
  cafe:{name:'Dev’s Beanery Round',place:'the Beanery window on the west side of the quad',area:'quad',who:'Dev',keep:'beanery-mug',flags:['served','helped']},
  // v0.14-draft section G3 (2026-12-18): career try-outs. Wording DRAFT — REVIEW_SHEET.md section 12.
  'career-radiology':{name:'Imaging Tech Try-Out',place:'the imaging club table in the Student Commons',area:'commons',who:'the imaging club volunteer',keep:'rad-pin',flags:['scans','modality','alara']},
- 'career-mechanic':{name:'Mechanic Try-Out',place:'the training bench in the Make Lab',area:'lab',who:'the shop mentor',keep:'mech-wrench',flags:['diag','ordered','shop-safe']},
- 'career-coding':{name:'Developer Try-Out',place:'the coding club corner of the Hollis Library',area:'library',who:'the coding club',keep:'code-sticker',flags:['isolated','fixed']},
- 'career-chef':{name:'Line Cook Try-Out',place:'the practice kitchen counter in the Student Commons',area:'commons',who:'the kitchen lead',keep:'chef-towel',flags:['sequenced','temps-safe','clean-kitchen','on-time']},
+ 'career-mechanic':{name:'Mechanic Try-Out',place:'the training bench in the Make Lab',area:'lab',who:'the shop mentor',keep:'mech-wrench',flags:['diag','ordered','shop-safe','spec-brakes','spec-electrical','spec-ev']},
+ 'career-coding':{name:'Developer Try-Out',place:'the coding club corner of the Hollis Library',area:'library',who:'the coding club',keep:'code-sticker',flags:['isolated','fixed','spec-web','spec-data','spec-security']},
+ 'career-chef':{name:'Line Cook Try-Out',place:'the practice kitchen counter in the Student Commons',area:'commons',who:'the kitchen lead',keep:'chef-towel',flags:['sequenced','temps-safe','clean-kitchen','on-time','spec-baking','spec-care','spec-lead']},
 };
 // Keepsakes you earn by doing, not ones found lying around. They join the room display, but the
 // count of 18 finds (and everything that depends on it) stays exactly as it was.

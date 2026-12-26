@@ -1,6 +1,16 @@
-# College Town v0.19.6 — move-in day, with Section G joined, and its activities finished
+# College Town v0.20.0 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.20.0, content batch 1: career specialties (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0200`, on `58ef519`; not published).** Under the order of 2026-12-25 (Round 7: every profession specialty complete).
+- **Nine short shifts**, three each for the mechanic (brakes and tires; electrical and diagnostics; hybrid and electric cars), the developer (front end; data; security) and the cook (baking and pastry; schools and hospitals; running a kitchen). They are offered on the first and last screens of the try-out, in any order; nothing is locked. All in `src/acts/specialties.ts`.
+- **Four kinds of task:** choose, put in order (any workable order counts), tap everything that applies, and find the reading that is off. Every answer is explained on its own screen, and a miss names what would have been right.
+- **Saved** as flags (`spec-…`) on the try-out's own entry; the save version is still 8. A finished shift is not a play of the try-out and does not change its best score. **Going back:** 0.19.6 and earlier refuse a visit that holds one of these flags, so once this is published, repair forward instead of going back.
+- **No new keepsake:** the cabinet holds exactly 31.
+- The journal's hands-on list shows how many are done, and its number words now follow the real count (it still said three).
+- At the largest text on a small phone, "DRAG TO LOOK" ran over "MOVE". Fixed.
+- **Next batch:** medical imaging specialties, after their facts are checked against sources.
+- Checks: `tests/specialties.test.ts` (8) and `tests/specialties.mjs` (port 5205). New words: REVIEW_SHEET section 21.
 
 **v0.19.6, two small corrections from the playtest (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0196`, not published).** The overheating sedan no longer lists slow cranking in cold weather, a battery sign that has nothing to do with a coolant leak. The arrival notice says where the box goes down. The prompt names the E key only where there is no touch screen; that was already so and now has a check. Both texts are in REVIEW_SHEET section 20.
 

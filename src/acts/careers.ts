@@ -12,6 +12,7 @@
 import { type Host, esc, btn, bindId, on, mixed, mixedSteps, teach, showLesson, choiceLesson } from './host';
 import type { HandId } from '../content';
 import { finishHand, grantKeep } from '../state';
+import { bindSpecialtyMenu, isCareerHand, renderSpecialty, specialtyMenu, type CareerHand } from './specialties';
 
 const RAD_ID='career-radiology' as string as HandId;
 const MECH_ID='career-mechanic' as string as HandId;
@@ -57,7 +58,7 @@ export const CAREER_FLAGS={
 } as const;
 
 // The shared debrief screen every career try-out ends with.
-function debriefScreen(h:Host,o:{eyebrow:string;title:string;score:number;lines:string[];fact:CareerFact;keep:{id:string;name:string;blurb:string};keepGranted:boolean;onAgain:()=>void;onResume:()=>void}){
+function debriefScreen(h:Host,o:{career:HandId;eyebrow:string;title:string;score:number;lines:string[];fact:CareerFact;keep:{id:string;name:string;blurb:string};keepGranted:boolean;onAgain:()=>void;onResume:()=>void}){
  h.panel.innerHTML=h.top('CAREER TRY-OUTS')+`<h1 id="panel-title">${esc(o.title)}</h1>
  <div class="result"><p class="eyebrow">${esc(o.eyebrow)} <span>${o.score}/100</span></p><ul class="clues">${o.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
  <h2>What the job is really like</h2><p>${esc(o.fact.reality)}</p>
@@ -65,7 +66,8 @@ function debriefScreen(h:Host,o:{eyebrow:string;title:string;score:number;lines:
  <p><b>Pay (approximate):</b> ${esc(o.fact.pay)}</p>
  ${o.keepGranted?`<p class="fine">Keepsake earned: <b>${esc(o.keep.name)}</b> — ${esc(o.keep.blurb)} It’s waiting in Room 2B with your collection.</p>`:''}
  <p class="fine">Career facts here are high-level and approximate; verify pay and entry requirements locally.</p>
- <div class="buttons">${btn('Try it again','again',true)}${h.back(false)}</div>`;
+ <div class="buttons">${btn('Try it again','again',true)}${h.back(false)}</div>${isCareerHand(o.career)?specialtyMenu(h,o.career):''}`;
+ if(isCareerHand(o.career))bindSpecialtyMenu(h,o.career);
  bindId(h,'again',o.onAgain);bindId(h,'resume',o.onResume);
 }
 
@@ -239,7 +241,7 @@ export const radiologyAct={id:RAD_ID,render(h:Host){
    h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,flags=radiologyFlags(G.scanAnswers,G.modAnswers,G.alaraAnswers);
- debriefScreen(h,{eyebrow:'IMAGING SHIFT COMPLETE',title:'Imaging tech try-out — debrief',score:sc,fact:CAREER_FACTS.radiology,keep:CAREER_KEEPS.radiology,keepGranted:G.keepGranted,
+ debriefScreen(h,{career:RAD_ID,eyebrow:'IMAGING SHIFT COMPLETE',title:'Imaging tech try-out — debrief',score:sc,fact:CAREER_FACTS.radiology,keep:CAREER_KEEPS.radiology,keepGranted:G.keepGranted,
   lines:[
    flags.includes('scans')?'You read all three synthetic scans correctly — finding and location.':'Reads to remember: a dense bright cluster can be a mass; a straight dark line can be a fracture; not every scan shows a finding.',
    flags.includes('modality')?'You know which modalities use ionizing radiation (X-ray, CT) and which do not (MRI, ultrasound).':'X-ray and CT use ionizing radiation; MRI and ultrasound do not.',
@@ -375,12 +377,13 @@ let mech:MechRound|null=null;
 const freshMech=():MechRound=>({stage:'intro',caseI:0,cause:'',test:'',order:[],answers:{},picks:[],score:null,keepGranted:false});
 
 export const mechanicAct={id:MECH_ID,render(h:Host){
+ if(renderSpecialty(h,MECH_ID as CareerHand,'CAREER TRY-OUTS · AUTO SHOP'))return;
  mech??=freshMech();const G=mech;
  const head=h.top('CAREER TRY-OUTS · AUTO SHOP')+`<h1 id="panel-title">Mechanic Try-Out</h1><p class="disclaimer">Synthetic training vehicles and made-up symptoms — not real customer cars.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The shop mentor rolls three training cars into the bay, each with a list of symptoms. “Diagnose from the symptoms, pick the test that confirms it, then put the repair steps in a safe order. Last: shop safety.” Score 60 or more to complete the try-out.</p>
-  <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>`;
+  <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>${specialtyMenu(h,MECH_ID as CareerHand)}`;bindSpecialtyMenu(h,MECH_ID as CareerHand);
   bindId(h,'go',()=>{G.stage='case';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='case'){const C=MECH_CASES[G.caseI];
   const cause=G.cause?CAUSES.find(c=>c.id===G.cause):undefined;
@@ -421,7 +424,7 @@ export const mechanicAct={id:MECH_ID,render(h:Host){
    G.stage='end';h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,flags=mechanicFlags(G.answers,G.picks);
- debriefScreen(h,{eyebrow:'SHIFT COMPLETE',title:'Mechanic try-out — debrief',score:sc,fact:CAREER_FACTS.mechanic,keep:CAREER_KEEPS.mechanic,keepGranted:G.keepGranted,
+ debriefScreen(h,{career:MECH_ID,eyebrow:'SHIFT COMPLETE',title:'Mechanic try-out — debrief',score:sc,fact:CAREER_FACTS.mechanic,keep:CAREER_KEEPS.mechanic,keepGranted:G.keepGranted,
   lines:[
    flags.includes('diag')?'You diagnosed all three vehicles from their symptoms and picked the confirming test each time.':'Diagnosis first: match every sign, then confirm with the right test before replacing any part.',
    flags.includes('ordered')?'Your repair orders respected every prerequisite — safe order matters as much as the fix.':'Repairs have an order: power off and cool down first, supports before going underneath, test before replacing.',
@@ -489,12 +492,13 @@ let code:CodeRound|null=null;
 const freshCode=():CodeRound=>({stage:'intro',bugI:0,line:null,fix:'',tested:false,answers:{},score:null,keepGranted:false});
 
 export const codingAct={id:CODE_ID,render(h:Host){
+ if(renderSpecialty(h,CODE_ID as CareerHand,'CAREER TRY-OUTS · SOFTWARE'))return;
  code??=freshCode();const G=code;
  const head=h.top('CAREER TRY-OUTS · SOFTWARE')+`<h1 id="panel-title">Developer Try-Out</h1><p class="disclaimer">Synthetic bug reports and tiny pseudocode listings — not a real codebase.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The coding club hands you two synthetic bug reports with their tiny pseudocode listings. “Find the faulty line, choose the fix, and run the tests.” Score 60 or more to complete the try-out.</p>
-  <div class="buttons">${btn('Open the tickets','go',true)}${h.back(false)}</div>`;
+  <div class="buttons">${btn('Open the tickets','go',true)}${h.back(false)}</div>${specialtyMenu(h,CODE_ID as CareerHand)}`;bindSpecialtyMenu(h,CODE_ID as CareerHand);
   bindId(h,'go',()=>{G.stage='bug';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='bug'){const B=BUGS[G.bugI];
   const results=G.tested?runTests(B,G.fix):null;
@@ -521,7 +525,7 @@ export const codingAct={id:CODE_ID,render(h:Host){
    h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,flags=codingFlags(G.answers);
- debriefScreen(h,{eyebrow:'TICKETS CLOSED',title:'Developer try-out — debrief',score:sc,fact:CAREER_FACTS.coding,keep:CAREER_KEEPS.coding,keepGranted:G.keepGranted,
+ debriefScreen(h,{career:CODE_ID,eyebrow:'TICKETS CLOSED',title:'Developer try-out — debrief',score:sc,fact:CAREER_FACTS.coding,keep:CAREER_KEEPS.coding,keepGranted:G.keepGranted,
   lines:[
    flags.includes('isolated')?'You isolated the faulty line in both listings — reading code carefully is most of the job.':'Isolating a bug means reading the code against the report until one line explains the symptom.',
    flags.includes('fixed')?'Both fixes passed every test — a fix is only done when the tests prove it.':'Always run the tests: a fix is only real when the tests pass, and hardcoding passes by luck only.'],
@@ -622,12 +626,13 @@ let chef:ChefRound|null=null;
 const freshChef=():ChefRound=>({stage:'intro',ticketI:0,orders:{},temps:{},plan:'',answers:{},score:null,keepGranted:false});
 
 export const chefAct={id:CHEF_ID,render(h:Host){
+ if(renderSpecialty(h,CHEF_ID as CareerHand,'CAREER TRY-OUTS · KITCHEN'))return;
  chef??=freshChef();const G=chef;
  const head=h.top('CAREER TRY-OUTS · KITCHEN')+`<h1 id="panel-title">Line Cook Try-Out</h1><p class="disclaimer">Synthetic tickets and made-up timings — not a real service.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">The kitchen lead slides you two order tickets. “Sequence each dish’s steps, check your temperatures, keep raw and ready-to-eat apart, and beat the clock.” Score 60 or more to complete the try-out.</p>
-  <div class="buttons">${btn('Read the tickets','go',true)}${h.back(false)}</div>`;
+  <div class="buttons">${btn('Read the tickets','go',true)}${h.back(false)}</div>${specialtyMenu(h,CHEF_ID as CareerHand)}`;bindSpecialtyMenu(h,CHEF_ID as CareerHand);
   bindId(h,'go',()=>{G.stage='ticket';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='ticket'){const T=TICKETS[G.ticketI];
   const complete=T.items.every(i=>(G.orders[i.id]??[]).length===i.steps.length)&&T.items.filter(i=>i.tempChoices).every(i=>G.temps[i.id]!==undefined)&&!!G.plan;
@@ -659,7 +664,7 @@ export const chefAct={id:CHEF_ID,render(h:Host){
    h.redraw();});
   bindId(h,'resume',h.resume);return;}
  const sc=G.score??0,flags=chefFlags(G.answers);
- debriefScreen(h,{eyebrow:'SERVICE OVER',title:'Line cook try-out — debrief',score:sc,fact:CAREER_FACTS.chef,keep:CAREER_KEEPS.chef,keepGranted:G.keepGranted,
+ debriefScreen(h,{career:CHEF_ID,eyebrow:'SERVICE OVER',title:'Line cook try-out — debrief',score:sc,fact:CAREER_FACTS.chef,keep:CAREER_KEEPS.chef,keepGranted:G.keepGranted,
   lines:[
    flags.includes('sequenced')?'Every dish was sequenced with its prerequisites respected — mise en place before cooking.':'Sequence matters: prep before cooking, washing before chopping, resting after roasting.',
    flags.includes('temps-safe')?'Every temperature met its safety minimum.':'Know the minimums: poultry 74 °C (165 °F), hot holding 60 °C (140 °F) — and check local code.',
