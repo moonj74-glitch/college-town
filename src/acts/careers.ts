@@ -304,7 +304,7 @@ export const confirmingTest=(causeId:string,testId:string)=>TESTS.find(t=>t.id==
 export interface EngineCase {id:string;vehicle:string;symptoms:string[];cause:string}
 export const MECH_CASES:EngineCase[]=[
  {id:'car-1',vehicle:'A hatchback that won’t start on a cold morning',symptoms:['click-no-start','slow-crank'],cause:'battery'},
- {id:'car-2',vehicle:'A sedan running hot with a puddle underneath',symptoms:['overheat','puddle','slow-crank'],cause:'coolant'},
+ {id:'car-2',vehicle:'A sedan running hot with a puddle underneath',symptoms:['overheat','puddle'],cause:'coolant'},
  {id:'car-3',vehicle:'A wagon that grinds when braking',symptoms:['grind-brake','brake-light'],cause:'brakes'},
 ];
 // A cause matches a symptom set when every one of its signs is present.

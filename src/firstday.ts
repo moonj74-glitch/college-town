@@ -39,7 +39,7 @@ export const DONE_NOTE:Record<StepId,string>={room:'you found your room',hello:'
 export const carryingBox=(fd:FirstDay)=>fd.on&&!fd.room;
 // Added after the room step's notice (whose wording is held), never in place of it.
 export const BOX_DOWN='You set your box down by the bed. Room 2B is home now.';
-export const MOVE_IN_NOTE='Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.';
+export const MOVE_IN_NOTE='Move-in day: one box, one key. Your room is 2B, in Halvard Hall, and the box goes down there. Anyone on the quad can point the way.';
 // One extra question for the Level 1 neighbors while you carry the box. It changes nothing in the visit.
 const MOVE_IN_LINES:Record<string,string>={
  rosa:'“Welcome to the neighborhood! Halvard Hall is the building at the far end of the quad, away from the street. 2B’s door is the one on the right. I fixed the hall light up there last week, so you’ll see where you’re going. Lift with your legs.”',

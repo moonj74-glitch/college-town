@@ -165,6 +165,9 @@ describe('career-mechanic: diagnosis rules',()=>{
   expect(diagnoseEngine([],'battery')).toBe(false);
   expect(diagnoseEngine(['click-no-start','slow-crank'],'nope')).toBe(false);
  });
+ it('a training vehicle shows only the signs of its own fault (v0.19.6)',()=>{
+  for(const c of MECH_CASES)expect([...c.symptoms].sort()).toEqual([...CAUSES.find(x=>x.id===c.cause)!.signs].sort());
+ });
  it('confirmingTest accepts only the test designed for the cause',()=>{
   for(const c of CAUSES){
    expect(confirmingTest(c.id,c.test)).toBe(true);

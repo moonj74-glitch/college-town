@@ -1,6 +1,8 @@
-# College Town v0.19.5 — move-in day, with Section G joined, and its activities finished
+# College Town v0.19.6 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.19.6, two small corrections from the playtest (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0196`, not published).** The overheating sedan no longer lists slow cranking in cold weather, a battery sign that has nothing to do with a coolant leak. The arrival notice says where the box goes down. The prompt names the E key only where there is no touch screen; that was already so and now has a check. Both texts are in REVIEW_SHEET section 20.
 
 **v0.19.5, the step round a bench made steady (Claude seat, claude-opus-5-6, 2026-12-25; same branch).** 0.19.4 was never published: the PC seat found that its step shook the view at some benches. It was asked again every frame and argued with the ordinary slide along the edge; keeping the side alone still left about one walk in sixty shaking here. Now one step round is one decision (`world.goRound`): the side is chosen once and kept until the way ahead is clear by half a metre, and if there is no way round it waits until you let go or turn. `tests/newplayer.mjs` walks the four spots that shook and 18,000 made-up walks through all ten places at 30, 60 and 144 frames a second. `tests/town.mjs` waits for the keyboard focus instead of reading it at once.
 
@@ -128,7 +130,7 @@ v0.1 built in ChatGPT/Codex October 28, 2026; imported unchanged.
   - Hiding the first-day list, or restoring a backup, puts it away at once. A refused backup leaves it in your hands.
   - It can't be picked or block what you aim at. It hides behind Dev's tray if you somehow hold both.
   - It is kept on the device with the first-day list and never in the save. A reload keeps it, and an existing visit never sees it.
-- **Arrival:** pressing “Let's go” on the first guide shows “Move-in day: one box, one key. Your room is 2B, in Halvard Hall. Anyone on the quad can point the way.”
+- **Arrival:** pressing “Let's go” on the first guide shows “Move-in day: one box, one key. Your room is 2B, in Halvard Hall, and the box goes down there. Anyone on the quad can point the way.”
   - Found and fixed: the first version showed this when the guide opened, so it could run out before you pressed Let's go.
 - **Asking the way:** while you carry the box, Rosa, Theo and Gus answer “I'm moving in today. Where's Room 2B?” (first in their list). It changes nothing in the visit.
 - **Guide:** a new card, “And one spring morning”, names Level 4. The “Three levels” card is held wording, so it was first left alone; on 2026-12-09 Jason said yes to “Four levels”, and its heading and first sentence now name Maple Street too, and the title screen's small print says “Four levels” as well. Type check and `tests/movein.mjs` 11/11 passed after the change (`verification/v0.18/movein-four-levels-log.txt`).

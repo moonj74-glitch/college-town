@@ -59,6 +59,10 @@ await check('A panel with more below shows a soft edge at its foot, and none at 
  await page.waitForTimeout(400);await page.keyboard.press('KeyM');await page.waitForTimeout(600);let e=await edge();assert.ok(e.left>24&&e.more&&e.o===1&&e.wide<=0,JSON.stringify(e));await page.screenshot({path:`${out}/more-below.png`});
  await page.evaluate(()=>{const P=document.querySelector('#panel');P.scrollTop=P.scrollHeight;});await page.waitForFunction(()=>getComputedStyle(document.querySelector('#panel'),'::after').opacity==='0');e=await edge();assert.ok(!e.more&&e.o===0&&e.left<=1,JSON.stringify(e));await page.screenshot({path:`${out}/more-end.png`});
  await page.evaluate(()=>window.__CT.open('board'));await page.waitForTimeout(500);e=await edge();assert.ok(!e.more&&e.left<=1,JSON.stringify(e));});
+await check('The prompt names the E key on a computer and only the thing itself on a phone',async()=>{
+ const seen=p=>p.evaluate(async()=>{const W=window.__CT.world;for(const t of W.area.targets){const v=t.pos;for(const [dx,dz] of [[0,1.7],[1.7,0],[0,-1.7],[-1.7,0]]){const x=v.x+dx,z=v.z+dz;if(!W.walkable(x,z))continue;window.__CT.teleport(x,z,Math.atan2(dx,dz));for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);const e=document.querySelector('#prompt');if(!e.hidden&&e.textContent)return [e.textContent,document.querySelector('#action').textContent];}}return null;});
+ await quad();const d=await seen(page);assert.ok(d&&/^E\s+·/.test(d[0]),JSON.stringify(d));
+ const ph=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),p=await boot(ph);const m=await seen(p);assert.ok(m&&m[0]===m[1]&&!/^E\s/.test(m[0]),JSON.stringify(m));await ph.close();});
 await check('No page errors',async()=>assert.deepEqual(errors,[]));
 await browser.close();await server.close();fs.writeFileSync(`${out}/newplayer-results.json`,JSON.stringify({results,errors},null,1));
 const failed=results.filter(r=>r.result==='FAIL').length;console.log(`${results.length-failed}/${results.length} PASS`);process.exit(failed?1:0);

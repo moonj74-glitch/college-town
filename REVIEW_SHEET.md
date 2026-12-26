@@ -250,3 +250,8 @@ Four complete profession mini-games built as structure per Jason's overnight ass
 
 - [ ] Pressing "use" too early: "A few steps closer: “Talk with Gus” is straight ahead.", "Turn to face it first. “Talk with Gus” is behind you.", "Look straight at it to use it: “Talk with Gus.”", "Nothing to use right here. Walk up to something and its name appears." (v0.19.4)
 - [ ] Mechanic, all right: "Textbook. Weak or corroded battery, confirmed by the battery load test and repaired in a safe order." (v0.19.4)
+
+## 20. New in v0.19.6: two corrections (nothing else was changed)
+
+- [ ] The arrival notice now says where the box goes: "Move-in day: one box, one key. Your room is 2B, in Halvard Hall, and the box goes down there. Anyone on the quad can point the way." (v0.19.6)
+- [ ] Mechanic, the sedan that runs hot: "The engine cranks slowly, especially in cold weather" is no longer among its signs. That is a battery sign, not a coolant one. (v0.19.6)
