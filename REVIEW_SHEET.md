@@ -264,6 +264,6 @@ DRAFT, not reviewed by a person. All of it is in `src/acts/specialties.ts`: name
 - [ ] Mechanic: Brakes and tires; Electrical and diagnostics; Hybrid and electric cars. The last one says plainly that orange cables can kill and only trained people touch them.
 - [ ] Developer: Front end: what people see; Data; Security.
 - [ ] Cook: Baking and pastry; Cooking for schools and hospitals (nut allergy, hot and cold food); Running a kitchen.
-- [ ] Facts to confirm: healthy charging voltage about 13.5 to 14.7 V; US certificates named (ASE for brakes, suspension and steering, electrical, hybrid and electric; CompTIA Security+; food protection manager). Hot food at 60 °C or more is "in this kitchen", the same number as the line cook try-out; the US FDA Food Code itself says 57 °C.
+- [ ] Facts to confirm: healthy charging voltage about 13.5 to 14.7 V; US certificates named (ASE for brakes, suspension and steering, electrical, hybrid and electric; CompTIA Security+; food protection manager). Hot food at 60 °C (140 °F) or more is "in this kitchen", the same number as the line cook try-out; the US FDA Food Code itself says 57 °C.
 - [ ] Pay is never given as a number.
 - [ ] Journal: "Specialties: 2 of 3 done.", "Seven short things to do with your hands."

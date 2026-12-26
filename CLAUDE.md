@@ -1,11 +1,13 @@
-# College Town v0.20.0 — move-in day, with Section G joined, and its activities finished
+# College Town v0.20.1 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.20.1, a newer visit can be opened by an older version from here on (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0201`, on `1d98f0a`).** The PC seat showed that 0.19.5 and 0.19.6 refuse a visit in which a new specialty was finished. The reader (`marks` in `src/state.ts`) now keeps a mark it does not know instead of refusing the visit, and every later write keeps it too. Broken marks are still refused. To take 0.20.1 back, publish 0.19.7 (branch `claude/20261226-college-town-0197-goback`: 0.19.6 plus this reader), never 0.19.5 or 0.19.6. The kitchen temperatures in the specialties show Fahrenheit as well.
 
 **v0.20.0, content batch 1: career specialties (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0200`, on `58ef519`; not published).** Under the order of 2026-12-25 (Round 7: every profession specialty complete).
 - **Nine short shifts**, three each for the mechanic (brakes and tires; electrical and diagnostics; hybrid and electric cars), the developer (front end; data; security) and the cook (baking and pastry; schools and hospitals; running a kitchen). They are offered on the first and last screens of the try-out, in any order; nothing is locked. All in `src/acts/specialties.ts`.
 - **Four kinds of task:** choose, put in order (any workable order counts), tap everything that applies, and find the reading that is off. Every answer is explained on its own screen, and a miss names what would have been right.
-- **Saved** as flags (`spec-…`) on the try-out's own entry; the save version is still 8. A finished shift is not a play of the try-out and does not change its best score. **Going back:** 0.19.6 and earlier refuse a visit that holds one of these flags, so once this is published, repair forward instead of going back.
+- **Saved** as flags (`spec-…`) on the try-out's own entry; the save version is still 8. A finished shift is not a play of the try-out and does not change its best score. **Going back:** see v0.20.1.
 - **No new keepsake:** the cabinet holds exactly 31.
 - The journal's hands-on list shows how many are done, and its number words now follow the real count (it still said three).
 - At the largest text on a small phone, "DRAG TO LOOK" ran over "MOVE". Fixed.

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {fresh,validate,finishAct,flagAct,earned,toggleDisplay,paint,place,actsDone,type Save} from '../src/state';
+import {fresh,validate,finishAct,finishHand,flagAct,earned,toggleDisplay,paint,place,actsDone,type Save} from '../src/state';
 import {ACT_IDS,ACTS,DECOR} from '../src/content';
 import * as apt from '../src/acts/apartment';
 import * as aid from '../src/acts/aid';
@@ -26,8 +26,10 @@ describe('save schema v5: Campus Life progress',()=>{
   const bad={...v4,room:{placed:[{id:'globe',cell:0,rot:0}],printHung:false}};expect(()=>validate(bad)).toThrow();});
  it('finishing keeps the best score, counts plays, passes at 60 and only accepts known milestones',()=>{let s=fresh();s=finishAct(s,'kitchen',40,60,['r-omelet','nonsense']);expect(s.acts.kitchen).toEqual({plays:1,best:40,done:false,flags:['r-omelet']});
   s=finishAct(s,'kitchen',85);s=finishAct(s,'kitchen',50);expect(s.acts.kitchen).toMatchObject({plays:3,best:85,done:true});expect(validate(s)).toEqual(s);});
- it('rejects broken progress: unknown activity, impossible scores, done without playing, unknown flags',()=>{const s=fresh();
-  for(const bad of [{...s,acts:{...s.acts,extra:{plays:0,best:0,done:false,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:1,best:140,done:true,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:0,best:0,done:true,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:1,best:10,done:false,flags:['hacked']}}},{...s,corner:{wall:9,display:[]}},{...s,corner:{wall:0,display:['kazoo']}}])expect(()=>validate(bad)).toThrow();});
+ it('rejects broken progress: unknown activity, impossible scores, done without playing, marks that are not marks',()=>{const s=fresh();
+  for(const bad of [{...s,acts:{...s.acts,extra:{plays:0,best:0,done:false,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:1,best:140,done:true,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:0,best:0,done:true,flags:[]}}},{...s,acts:{...s.acts,aid:{plays:1,best:10,done:false,flags:['not a mark!']}}},{...s,acts:{...s.acts,aid:{plays:1,best:10,done:false,flags:['twice','twice']}}},{...s,acts:{...s.acts,aid:{plays:1,best:10,done:false,flags:Array.from({length:65},(_,i)=>'m'+i)}}},{...s,acts:{...s.acts,aid:{plays:1,best:10,done:false,flags:[7 as unknown as string]}}},{...s,corner:{wall:9,display:[]}},{...s,corner:{wall:0,display:['kazoo']}}])expect(()=>validate(bad)).toThrow();});
+ it('keeps a mark from a newer version, in activities and try-outs, and goes on playing without losing it (v0.20.1)',()=>{const s=fresh(),newer={...s,acts:{...s.acts,aid:{plays:2,best:70,done:true,flags:['from-later']}},hands:{...s.hands,'career-radiology':{plays:0,best:0,done:false,flags:['spec-later']}}};
+  const back=validate(JSON.parse(JSON.stringify(newer)));expect(back).toEqual(newer);const on=finishHand(finishAct(back,'aid',90),'career-radiology',80,['scans']);expect(on.acts.aid.flags).toEqual(['from-later']);expect(on.hands['career-radiology'].flags).toEqual(['spec-later','scans']);expect(validate(on)).toEqual(on);});
  it('earned decorations unlock only after their activity, and validation agrees',()=>{let s=fresh();expect(earned(s,'chess-set')).toBe(false);expect(place(s,'chess-set',3)).toBe(s);
   s=finishAct(s,'oddities',90,60,['solved']);s=place(s,'chess-set',3);expect(s.room.placed.some(p=>p.id==='chess-set')).toBe(true);expect(validate(s)).toEqual(s);
   for(const d of DECOR.filter(d=>d.unlock))expect(ACT_IDS).toContain(d.unlock);});
