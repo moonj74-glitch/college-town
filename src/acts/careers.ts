@@ -196,12 +196,13 @@ let rad:RadRound|null=null;
 const freshRad=():RadRound=>({stage:'intro',scanI:0,finding:'',cell:null,scanAnswers:{},modAnswers:{},alaraI:0,alaraAnswers:{},score:null,keepGranted:false});
 
 export const radiologyAct={id:RAD_ID,render(h:Host){
+ if(renderSpecialty(h,RAD_ID as CareerHand,'CAREER TRY-OUTS · MEDICAL IMAGING'))return;
  rad??=freshRad();const G=rad;
  const head=h.top('CAREER TRY-OUTS · MEDICAL IMAGING')+`<h1 id="panel-title">Imaging Tech Try-Out</h1><p class="disclaimer">Synthetic teaching scans — grids of made-up density numbers, not real patient data.</p>`;
  if(showLesson(h,head,G))return;
  if(G.stage==='intro'){
   h.panel.innerHTML=head+`<p class="intro">A volunteer from the imaging club sets out three synthetic practice scans. “Read each one: say what you see and where. Then we’ll talk machines and radiation safety.” Score 60 or more to complete the try-out.</p>
-  <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>`;
+  <div class="buttons">${btn('Start the shift','go',true)}${h.back(false)}</div>${specialtyMenu(h,RAD_ID as CareerHand)}`;bindSpecialtyMenu(h,RAD_ID as CareerHand);
   bindId(h,'go',()=>{G.stage='scan';h.redraw();});bindId(h,'resume',h.resume);return;}
  if(G.stage==='scan'){const S=SCANS[G.scanI];
   h.panel.innerHTML=head+`<p class="eyebrow">SCAN ${G.scanI+1} OF ${SCANS.length}</p><h2>${esc(S.title)}</h2><p class="fine">${esc(S.context)}</p>

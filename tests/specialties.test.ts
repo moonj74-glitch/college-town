@@ -6,10 +6,10 @@ import {flagHand,fresh,validate} from '../src/state';
 const careers=Object.keys(SPECIALTIES) as CareerHand[],all=careers.flatMap(c=>SPECIALTIES[c].map(s=>({c,s}))),tasks=all.flatMap(x=>x.s.tasks);
 const best=(t:Task):Answer=>t.kind==='choice'?t.choices.reduce((a,b)=>b.points>a.points?b:a).id:t.kind==='read'?t.odd:t.kind==='order'?t.steps.map(s=>s.id):t.items.filter(i=>i.ok).map(i=>i.id);
 describe('career specialties',()=>{
- it('gives the mechanic, the developer and the cook three each, with three tasks of at least two kinds',()=>{expect(careers).toEqual(['career-mechanic','career-coding','career-chef']);expect(all).toHaveLength(9);
+ it('gives all four professions three each, with three tasks of at least two kinds',()=>{expect(careers).toEqual(['career-radiology','career-mechanic','career-coding','career-chef']);expect(all).toHaveLength(12);
   for(const {s} of all){expect(s.tasks).toHaveLength(3);expect(new Set(s.tasks.map(t=>t.kind)).size,s.id).toBeGreaterThan(1);expect(s.work.length).toBeGreaterThan(40);expect(s.path.length).toBeGreaterThan(40);}});
  it('has a saved mark for each, and no two share a name',()=>{for(const c of careers)expect(HANDS[c].flags.filter(f=>f.startsWith('spec-'))).toEqual(SPECIALTIES[c].map(s=>specFlag(s.id)));
-  expect(new Set(all.map(x=>x.s.id)).size).toBe(9);expect(new Set(tasks.map(t=>t.id)).size).toBe(27);expect(HAND_IDS.filter(isCareerHand)).toEqual(careers);});
+  expect(new Set(all.map(x=>x.s.id)).size).toBe(12);expect(new Set(tasks.map(t=>t.id)).size).toBe(36);expect(HAND_IDS.filter(isCareerHand)).toEqual(careers);});
  it('scores the best answers 100 and an empty or wrong one low',()=>{for(const {s} of all){const right=Object.fromEntries(s.tasks.map(t=>[t.id,best(t)]));expect(scoreSpecialty(s,right),s.id).toBe(100);expect(scoreSpecialty(s,{}),s.id).toBe(0);}
   for(const t of tasks){expect(scoreTask(t,t.kind==='choice'||t.kind==='read'?'nonsense':[])).toBe(0);if(t.kind==='pick')expect(scoreTask(t,t.items.map(i=>i.id)),'tapping everything').toBeLessThan(60);}});
  it('has one best answer to each question, one reading that is off, and steps that only depend on earlier ones',()=>{for(const t of tasks){

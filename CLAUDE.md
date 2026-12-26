@@ -1,6 +1,8 @@
-# College Town v0.20.1 — move-in day, with Section G joined, and its activities finished
+# College Town v0.21.0 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.21.0, content batch 2: medical imaging specialties (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0210`, on `8f15b44`; not published).** CT scans, MRI and ultrasound, so all four professions now have three specialties each: twelve shifts, 36 tasks. They are about the technologist's job. Nobody in them reads a scan, and the head of each says it is not medical advice. The facts come from the sources in REVIEW_SHEET section 22. Tests: `tests/specialties.test.ts`, `tests/specialties.mjs`.
 
 **v0.20.1, a newer visit can be opened by an older version from here on (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0201`, on `1d98f0a`).** The PC seat showed that 0.19.5 and 0.19.6 refuse a visit in which a new specialty was finished. The reader (`marks` in `src/state.ts`) now keeps a mark it does not know instead of refusing the visit, and every later write keeps it too. Broken marks are still refused. To take 0.20.1 back, publish 0.19.7 (branch `claude/20261226-college-town-0197-goback`: 0.19.6 plus this reader), never 0.19.5 or 0.19.6. The kitchen temperatures in the specialties show Fahrenheit as well.
 
@@ -11,7 +13,6 @@
 - **No new keepsake:** the cabinet holds exactly 31.
 - The journal's hands-on list shows how many are done, and its number words now follow the real count (it still said three).
 - At the largest text on a small phone, "DRAG TO LOOK" ran over "MOVE". Fixed.
-- **Next batch:** medical imaging specialties, after their facts are checked against sources.
 - Checks: `tests/specialties.test.ts` (8) and `tests/specialties.mjs` (port 5205). New words: REVIEW_SHEET section 21.
 
 **v0.19.6, two small corrections from the playtest (Claude seat, claude-opus-5-6, 2026-12-25; branch `claude/20261225-college-town-0196`, not published).** The overheating sedan no longer lists slow cranking in cold weather, a battery sign that has nothing to do with a coolant leak. The arrival notice says where the box goes down. The prompt names the E key only where there is no touch screen; that was already so and now has a check. Both texts are in REVIEW_SHEET section 20.

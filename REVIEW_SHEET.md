@@ -267,3 +267,15 @@ DRAFT, not reviewed by a person. All of it is in `src/acts/specialties.ts`: name
 - [ ] Facts to confirm: healthy charging voltage about 13.5 to 14.7 V; US certificates named (ASE for brakes, suspension and steering, electrical, hybrid and electric; CompTIA Security+; food protection manager). Hot food at 60 °C (140 °F) or more is "in this kitchen", the same number as the line cook try-out; the US FDA Food Code itself says 57 °C.
 - [ ] Pay is never given as a number.
 - [ ] Journal: "Specialties: 2 of 3 done.", "Seven short things to do with your hands."
+
+## 22. New in v0.21.0: medical imaging specialties (added; nothing above was changed)
+
+DRAFT, not reviewed by a person, and not reviewed by anyone who works in imaging. In `src/acts/specialties.ts`, under `career-radiology`.
+
+- [ ] CT scans: child-size settings; scanning only what was asked for; the steps before a scan.
+- [ ] MRI: the magnet is always on; who and what may go in; an unknown clip stops the scan.
+- [ ] Ultrasound: gel and air; what to say when a patient asks whether something is wrong; the steps of an exam.
+- [ ] The line at the top: "A made-up shift for practice, with no real patients. It shows the job and is not medical advice."
+- [ ] A person who works in imaging should read these once, if Jason knows one.
+- Sources used: Image Gently (imagegently.org, CT page: child-size settings, one pass is often enough, scan only the indicated area). RSNA News, June 2022 (the magnet is always on). UCSF Radiology, MRI patient screening, and mriquestions.com (screening, clips, visitors screened like patients). ARRT, supporting category requirements (CT after radiography; MRI by two routes). US Bureau of Labor Statistics, Occupational Outlook Handbook (sonographers: associate's degree typical; physicians use the images to diagnose; gel helps the sound through).
+- From general knowledge, not looked up: sound hardly passes a layer of air; many MRI scans take half an hour or more; scanning is hard on the shoulder.

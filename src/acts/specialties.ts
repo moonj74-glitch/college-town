@@ -1,6 +1,7 @@
 // Career specialties (v0.20): where each try-out's job can go. Three short shifts for each profession, each with three
 // tasks of different kinds, and what that work is really like. They are offered beside the try-out, never required.
-// Everything is made up for teaching: no real cars, code, people or kitchens.
+// Everything is made up for teaching: no real cars, code, patients or kitchens. The imaging
+// shifts are about the technologist's job; nobody in them reads a scan or gives medical advice.
 //
 // ALL WORDING IN THIS FILE IS DRAFT, awaiting Jason's review (REVIEW_SHEET.md section 21). The right answer is written
 // first in every list; the game mixes them.
@@ -14,9 +15,40 @@ export interface PickTask {kind:'pick';id:string;title:string;text:string;items:
 export interface ReadTask {kind:'read';id:string;title:string;text:string;rows:{id:string;label:string;value:string}[];odd:string;why:string}
 export type Task=ChoiceTask|OrderTask|PickTask|ReadTask;
 export interface Specialty {id:string;name:string;line:string;tasks:Task[];work:string;path:string}
-export type CareerHand='career-mechanic'|'career-coding'|'career-chef';
+export type CareerHand='career-radiology'|'career-mechanic'|'career-coding'|'career-chef';
 
 export const SPECIALTIES:Record<CareerHand,Specialty[]>={
+ 'career-radiology':[
+  {id:'ct',name:'CT scans',line:'A ring of X-rays, a moving table, and as little radiation as will do the job.',tasks:[
+   {kind:'choice',id:'small',title:'A small patient',text:'Your next patient is six years old. The scanner is still set for the grown-up you scanned before.',choices:[
+    {id:'child',label:'Switch to the child-size settings before anything else',points:10,say:'Children are more sensitive to radiation, and a small body needs less of it for a clear picture. The settings are made to fit the patient.'},
+    {id:'same',label:'Leave it. More radiation makes a better picture',points:0,say:'More is not better. Past the point where the picture is clear, it only adds dose.'},
+    {id:'refuse',label:'Send the child home, because radiation is dangerous',points:0,say:'A doctor asked for this scan because it can help. Whether to do it is their decision. Your part is to do it with as little radiation as you can.'}]},
+   {kind:'read',id:'plan',title:'One line is wrong',text:'The doctor asked for a scan of the chest. Here is what is set up on your screen. Tap the line you would fix.',rows:[{id:'who',label:'Name and birthday',value:'match the wristband'},{id:'part',label:'Exam',value:'chest'},{id:'area',label:'Area to scan',value:'neck to hips'},{id:'pass',label:'Passes',value:'one'}],odd:'area',why:'Neck to hips is far more than the chest. Every extra slice is extra radiation, and it answers a question nobody asked.'},
+   {kind:'order',id:'ready',title:'Before you press the button',text:'Tap the steps in the order you would do them.',steps:[{id:'name',label:'Check that this is the right person',after:[]},{id:'ask',label:'Go through the safety questions with them',after:['name']},{id:'place',label:'Help them onto the table and explain about holding still',after:['ask']},{id:'out',label:'Go behind the barrier',after:['place']},{id:'scan',label:'Watch them through the window and start the scan',after:['out']}],why:'The right person and the right answers come first, because a scan can’t be taken back. Holding still matters too: a blurred scan may have to be done again, with more radiation.'}],
+   work:'Fast, and often urgent. A scan takes minutes, and the next person may be coming straight from an ambulance. A radiologist, who is a doctor, reads the pictures.',
+   path:'In the US, usually X-ray training and an exam first, then more training and a second exam in CT. State rules differ.'},
+  {id:'mri',name:'MRI',line:'No X-rays at all. A magnet strong enough to pull a chair across the room.',tasks:[
+   {kind:'choice',id:'night',title:'After the last patient',text:'It is late, the last scan is done and the screens are dark. Someone comes to clean the magnet room with a steel floor polisher.',choices:[
+    {id:'stop',label:'Stop them at the door. The magnet is still on',points:10,say:'The magnet is always on, day and night, scan or no scan. It could pull the polisher across the room with a person in the way.'},
+    {id:'off',label:'Let them in. The machine is off',points:0,say:'The screens are off. The magnet isn’t. That mix-up is how people get hurt.'},
+    {id:'quick',label:'Let them in if they are quick',points:0,say:'It takes a second or two for steel to fly.'}]},
+   {kind:'pick',id:'door',title:'At the magnet room door',text:'A boy is having a scan, and his mother wants to stay with him. Tap everything you would do, and leave the rest.',items:[{id:'pockets',label:'Have them leave keys, phones and coins outside',ok:true,say:'Loose metal can fly into the magnet.'},{id:'inside',label:'Ask about pacemakers, implants and metal in the eyes',ok:true,say:'The magnet can move or upset metal and devices inside a body.'},{id:'mother',label:'Ask his mother all the same questions',ok:true,say:'The magnet can’t tell who the patient is. Everyone who goes in is checked.'},{id:'skip',label:'Skip the questions, because he had a scan last year',ok:false,say:'A lot can change in a year. Ask every time.'},{id:'phone',label:'Let him keep his phone if it is switched off',ok:false,say:'Off or on, it still has metal in it.'}]},
+   {kind:'read',id:'form',title:'The answer that stops everything',text:'You read the safety form together. Tap the answer that means the scan has to wait.',rows:[{id:'pocket',label:'Pockets',value:'empty'},{id:'ring',label:'Jewelry',value:'taken off'},{id:'clip',label:'Metal in your body',value:'“a clip, not sure what kind”'},{id:'before',label:'Scanned before',value:'never'}],odd:'clip',why:'Some clips are safe in the magnet, and some are not. Nobody guesses. The scan waits until the records show exactly what it is and the right person says yes.'}],
+   work:'Slower than CT, and loud. Many scans take half an hour or more. Much of the job is keeping metal out and helping nervous people lie still.',
+   path:'In the US, some people start in X-ray and add MRI. Others go straight into an MRI program. Either way there is an exam.'},
+  {id:'ultrasound',name:'Ultrasound',line:'Pictures made of echoes, steered by hand.',tasks:[
+   {kind:'choice',id:'gel',title:'A black patch',text:'You put the probe on the skin, and half of the picture stays black.',choices:[
+    {id:'more',label:'Add more gel, so there is no air under the probe',points:10,say:'Sound hardly gets through even a thin layer of air. The gel fills the gap, and the echoes come back.'},
+    {id:'bright',label:'Turn the brightness all the way up',points:0,say:'There are no echoes to brighten. You would get a paler patch with nothing in it.'},
+    {id:'press',label:'Press as hard as you can',points:0,say:'That hurts, and it may still leave air at the edge. Gel first.'}]},
+   {kind:'choice',id:'wrong',title:'“Is something wrong?”',text:'The patient has been watching your face, and asks.',choices:[
+    {id:'honest',label:'“I take the pictures. The doctor will look at them and talk with you.”',points:10,say:'It is honest, and it is kind. Reading the pictures is the doctor’s job. You can add when they will hear.'},
+    {id:'fine',label:'“Everything looks fine!”',points:0,say:'You would like it to be true, but it isn’t yours to say. If the doctor finds something, those words will hurt.'},
+    {id:'quiet',label:'Say nothing and keep looking at the screen',points:0,say:'Silence sounds like bad news. A calm, true sentence helps.'}]},
+   {kind:'order',id:'exam',title:'From hello to finished',text:'Tap the steps in the order you would do them.',steps:[{id:'hello',label:'Check who they are and explain what will happen',after:[]},{id:'gel2',label:'Put gel on the skin',after:['hello']},{id:'look',label:'Move the probe and save the pictures',after:['gel2']},{id:'check3',label:'Make sure the pictures show what the doctor asked about',after:['look']},{id:'wipe',label:'Help them wipe off the gel, and clean the probe',after:['check3']}],why:'You check the pictures while the person is still there, because it is easy to take one more now. The probe is cleaned every time, before it touches anybody else.'}],
+   work:'You steer by hand and eye, often in a dim room, and you talk with people the whole time. Holding the probe is hard on the shoulder.',
+   path:'In the US, often a two-year degree in sonography. Most employers want a certification exam as well.'}],
  'career-mechanic':[
   {id:'brakes',name:'Brakes and tires',line:'The parts that stop the car, and the parts that touch the road.',tasks:[
    {kind:'read',id:'pads',title:'Four pads, four numbers',text:'You measured the brake pads at each wheel. On this car the shop replaces pads at 3 mm. Tap the reading that needs work.',rows:[{id:'fl',label:'Front left',value:'7 mm'},{id:'fr',label:'Front right',value:'2 mm'},{id:'rl',label:'Rear left',value:'6 mm'},{id:'rr',label:'Rear right',value:'6 mm'}],odd:'fr',why:'2 mm is under the shop’s line. One front pad this much thinner than its partner is a clue too: something on that side may be sticking. Replace both front sides, and find out why.'},
@@ -138,7 +170,7 @@ export function bindSpecialtyMenu(h:Host,career:CareerHand){on(h,'spec',id=>{sta
 
 // Draws the specialty being played, if there is one for this profession. False means the try-out draws itself.
 export function renderSpecialty(h:Host,career:CareerHand,right:string):boolean{const G=round;if(!G||G.career!==career)return false;
- const S=G.spec,head=h.top(right)+`<h1 id="panel-title">${esc(S.name)}</h1><p class="disclaimer">A made-up shift for practice. Nothing here is a real car, program, person or kitchen.</p>`;
+ const S=G.spec,head=h.top(right)+`<h1 id="panel-title">${esc(S.name)}</h1><p class="disclaimer">${career==='career-radiology'?'A made-up shift for practice, with no real patients. It shows the job and is not medical advice.':'A made-up shift for practice. Nothing here is a real car, program, person or kitchen.'}</p>`;
  if(showLesson(h,head,G))return true;
  const leave=()=>{bindId(h,'resume',h.resume);bindId(h,'spec-leave',()=>{round=null;h.redraw();});};
  if(G.i>=S.tasks.length){const sc=G.score??0;
