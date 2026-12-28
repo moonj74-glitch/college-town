@@ -11,7 +11,7 @@ for(const [name,width,height] of [['phone sideways',844,390],['small phone sidew
  try{await page.goto('http://127.0.0.1:5197/?test=1');await page.waitForSelector('#enter',{timeout:120000});
   const at=await page.$eval('#enter',b=>{const r=b.getBoundingClientRect();return {top:r.top,end:r.bottom,scroll:document.querySelector('#panel').scrollTop,side:document.querySelector('#panel').scrollWidth-document.querySelector('#panel').clientWidth};});
   assert.ok(at.top>=0&&at.end<=height&&at.scroll===0&&at.side<=0,JSON.stringify(at));
-  await page.click('#enter');await page.waitForFunction(()=>!document.querySelector('#enter'));assert.deepEqual(errors,[]);console.log('PASS',name);
+  await page.click('#enter');await page.waitForFunction(()=>!/A little town/.test(document.querySelector('#panel').textContent)||!document.querySelector('#panel').open);assert.deepEqual(errors,[]);console.log('PASS',name);
  }catch(e){fails++;console.log('FAIL',name,String(e).slice(0,400));}
  await page.context().close();}
 await browser.close();await server.close();process.exit(fails?1:0);
