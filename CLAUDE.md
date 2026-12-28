@@ -1,6 +1,8 @@
-# College Town v0.21.2 — move-in day, with Section G joined, and its activities finished
+# College Town v0.21.3 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.21.3, the welcome card on a sideways phone (Claude seat, claude-opus-5-6, 2026-12-28; branch `claude/20261228-sideways-phone`, on `1a18e41`).** The PC seat found "Step into the quad" below the fold, inside a scrolling card. On a short, wide screen the card is now wide, with the buttons beside the greeting. One rule at the end of `src/style.css`; no words, lessons or saves changed. Test: `tests/sideways.mjs`.
 
 **v0.21.2, the code check's findings (Claude seat, claude-opus-5-6, 2026-12-26; branch `claude/20261226-college-town-0212`, on `a2697b5`).** The PC seat's paid code check of 0.21.0 named 19 faults; the discount test was already repaired in 0.21.1, and the other 18 are repaired here. No id, activity or save field changed: 0.19.7 and later read each other's saves.
 - **Visits:** a restore and the copy of what it replaces are stored in one step (`swap` in `src/state.ts`). If the stored visit could not be read at the start, what is really stored is kept: as the undo copy when it can be read after all, otherwise untouched under `unreadable-1`, `unreadable-2` and so on. A store that still can't be read refuses the first confirm and says why.
