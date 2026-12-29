@@ -33,4 +33,16 @@ describe('a dropped save connection',()=>{
  it('sends each save off at once, so a page being closed does not wait for a reply',async()=>{const real=IDBTransaction.prototype.commit;let sent=0;IDBTransaction.prototype.commit=function(){sent++;return real.call(this);};
   try{const store=new IndexedStore('ct-leaving'),p=new Progress(store);await p.init();p.update(s=>({...s,settings:{...s.settings,volume:20}}));await p.save();expect(sent).toBe(1);
    expect((await store.read() as {settings:{volume:number}}).settings.volume).toBe(20);}finally{IDBTransaction.prototype.commit=real;}});
+ // A store that answers only when told to, so "the page is left while a save is under way" can be played step by step.
+ const slow=()=>{const wrote:number[]=[],go:(()=>void)[]=[];return{wrote,go,store:{read:async()=>undefined,write:(s:{settings:{volume:number}})=>{wrote.push(s.settings.volume);return new Promise<void>(r=>go.push(r));}} as unknown as ConstructorParameters<typeof Progress>[0]};};
+ const vol=(p:Progress,v:number)=>p.update(s=>({...s,settings:{...s.settings,volume:v}}));const turn=()=>new Promise(r=>setTimeout(r,0));
+ it('leaving sends the newest change off now, though an earlier save has not answered',async()=>{const {wrote,go,store}=slow(),p=new Progress(store);await p.init();
+  vol(p,10);void p.save();await turn();vol(p,20);void p.save();vol(p,30);await turn();expect(wrote).toEqual([10]);
+  p.leave();expect(wrote).toEqual([10,30]);p.leave();expect(wrote).toEqual([10,30]);
+  // The queue goes on afterwards and never puts the older 20 over the 30.
+  for(let i=0;i<8;i++){go.splice(0).forEach(f=>f());await turn();}expect(wrote).not.toContain(20);expect(wrote.at(-1)).toBe(30);expect(p.status).toBe('Saved');});
+ it('leaving writes nothing when all is saved, when another tab has the visit, or beside a restore',async()=>{const a=slow(),p=new Progress(a.store);await p.init();p.leave();expect(a.wrote).toEqual([]);
+  vol(p,40);const back={...structuredClone(p.state),settings:{...p.state.settings,volume:77}};const done=p.restore(back);p.leave();await turn();expect(a.wrote).toEqual([77]);a.go.splice(0).forEach(f=>f());await done;await turn();expect(p.state.settings.volume).toBe(77);
+  for(let i=0;i<6;i++){a.go.splice(0).forEach(f=>f());await turn();}expect(a.wrote.at(-1)).toBe(77);
+  const b=slow(),q=new Progress(b.store);await q.init();vol(q,50);void q.block('Open in another tab');q.leave();await turn();expect(b.wrote).toEqual([]);});
 });

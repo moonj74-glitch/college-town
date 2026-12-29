@@ -196,7 +196,7 @@ export class IndexedStore implements StorageBackend {
 }
 export class Progress {
  state=fresh(); revision=0; committed=0; status='Ready'; error=''; protectedSave=false; migrated=false; blocked='';
- private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1; private force=false;
+ private tail:Promise<unknown>=Promise.resolve(); private scheduled=-1; private force=false; private restoring=0; private left:{rev:number;state:Save}|undefined;
  onChange=()=>{};
  constructor(public backend:StorageBackend){}
  async init(){try{const raw=await this.backend.read();if(raw!==undefined){this.state=validate(raw);this.migrated=obj(raw)&&raw.schemaVersion===1;}this.status=raw===undefined?'New visit':'Saved';}catch(e){this.protectedSave=true;this.error=`Existing storage could not be read; it has been left untouched. Temporary session. ${String(e)}`;this.status='Temporary session';}this.onChange();}
@@ -206,13 +206,21 @@ export class Progress {
   if(this.protectedSave){this.status='Temporary session';this.onChange();return Promise.resolve();}
   if(this.revision===this.committed||this.scheduled===this.revision)return this.tail.then(()=>{});
   const snapshot=structuredClone(this.state),rev=this.revision;this.scheduled=rev;this.status='Saving…';this.onChange();
-  const task=this.tail.then(async()=>{try{await this.backend.write(snapshot);this.committed=rev;this.error='';this.status=this.blocked||(this.revision===rev?'Saved':'Unsaved changes');}catch(e){this.error=`Couldn't save — your current progress can still be backed up. ${String(e)}`;this.status='Couldn’t save';}finally{if(this.scheduled===rev)this.scheduled=-1;this.onChange();}});
+  const task=this.tail.then(async()=>{try{await this.backend.write(this.left&&this.left.rev>rev?this.left.state:snapshot);this.committed=rev;this.error='';this.status=this.blocked||(this.revision===rev?'Saved':'Unsaved changes');}catch(e){this.error=`Couldn't save — your current progress can still be backed up. ${String(e)}`;this.status='Couldn’t save';}finally{if(this.scheduled===rev)this.scheduled=-1;this.onChange();}});
   this.tail=task.catch(()=>{});return task;
+ }
+ // The page is being left or hidden: the newest change is sent off now, not after the reply to an earlier save. A save already
+ // waiting in the queue then sends this newest state too, never an older one. During a restore nothing is sent: the restore
+ // keeps a copy of this visit itself, and the visit must not land on top of the restored one.
+ leave(){
+  if(this.blocked||this.protectedSave||this.restoring||this.revision===this.committed)return;
+  const rev=this.revision,state=structuredClone(this.state);void this.save().catch(()=>{});if(this.left?.rev===rev)return;
+  this.left={rev,state};void this.backend.write(state).catch(()=>{}); // the queued save reports what happened
  }
  // Stop writing at once (another tab has the visit now). Writes already queued still finish; the promise settles when they have.
  block(reason:string){this.blocked=reason;this.status=reason;this.onChange();return this.tail.then(()=>{});}
  export(){return JSON.stringify(this.state,null,2);}
  // The visit as it was just before the last restore, checked like any backup; undefined if there is none.
  async copy():Promise<Save|undefined>{if(!this.backend.readCopy)return undefined;const raw=await this.backend.readCopy();return raw===undefined?undefined:validate(raw);}
- async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');if(this.backend.swap)try{await this.backend.swap(candidate,{current:structuredClone(this.state),unread:this.protectedSave,played:this.revision>0,force:this.force});}catch(e){if(e instanceof StillUnread)this.force=true;throw e;}else await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.onChange();});this.tail=task.catch(()=>{});return task;}
+ async restore(raw:unknown){if(this.blocked)throw Error(this.blocked);const candidate=validate(raw);const expected=this.revision;this.restoring++;const task=this.tail.then(async()=>{if(this.revision!==expected)throw Error('Progress changed while importing. Preview the backup again.');if(this.backend.swap)try{await this.backend.swap(candidate,{current:structuredClone(this.state),unread:this.protectedSave,played:this.revision>0,force:this.force});}catch(e){if(e instanceof StillUnread)this.force=true;throw e;}else await this.backend.write(candidate);this.state=candidate;this.revision++;this.committed=this.revision;this.error='';this.protectedSave=false;this.status='Saved';this.left=undefined;this.onChange();});this.tail=task.catch(()=>{}).then(()=>{this.restoring--;});return task;}
 }

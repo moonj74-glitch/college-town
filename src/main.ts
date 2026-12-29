@@ -485,8 +485,8 @@ bind('keep-way',keepWay);bind('keep-close',()=>keepShow(keepQueue.shift()??null)
 panel.addEventListener('cancel',e=>{e.preventDefault();if(busy||mode==='title'||mode==='elsewhere')return;if(backdrop)open('title');else open('pause');});
 panel.addEventListener('close',()=>{if(mode!=='play'&&!busy)requestAnimationFrame(()=>{if(!panel.open&&mode!=='play')open(backdrop?'title':'pause');});});window.addEventListener('resize',()=>{world.resize();lastRender=0;});
 // Save where you are the moment the page is hidden or closed (phones may end a background tab without warning).
-document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();sound.suspend();}else if(mode==='play')sound.start();else if(mode!=='elsewhere')sound.wake();});
-addEventListener('pagehide',()=>checkpoint());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();progress.leave();sound.suspend();}else if(mode==='play')sound.start();else if(mode!=='elsewhere')sound.wake();});
+addEventListener('pagehide',()=>{checkpoint();progress.leave();});
 // GREV P17: phones can take the graphics back (often after the app was in the background), leaving a frozen or black
 // view. Save where you are, say so plainly and offer a reload. A save that could not finish offers a backup first.
 let contextLost=false;
