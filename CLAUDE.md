@@ -1,6 +1,8 @@
-# College Town v0.21.3 — move-in day, with Section G joined, and its activities finished
+# College Town v0.21.4 — move-in day, with Section G joined, and its activities finished
 
 **Current hosting rule — Jason, 2026-12-19:** GitHub Pages from the project repository is the only approved host. Earlier dated Netlify configuration references below are historical and superseded. No deployment is authorized by this note.
+
+**v0.21.4, a change made as the page closes (repair by the Claude Code PC seat, claude-opus-5-6; reviewed and joined by the Claude seat, claude-opus-5-6; 2026-12-29; branch `claude/20261229-v0214`, on `d6f1ffa`).** A change made in the same instant the tab closes was lost (0 of 15 kept). Each save now tells the browser to finish at once (`commit()` in `src/state.ts`, where the browser has it). Save format, lessons and words unchanged.
 
 **v0.21.3, the welcome card on a sideways phone (Claude seat, claude-opus-5-6, 2026-12-28; branch `claude/20261228-sideways-phone`, on `1a18e41`).** The PC seat found "Step into the quad" below the fold, inside a scrolling card. On a short, wide screen the card is now wide, with the buttons beside the greeting. One rule at the end of `src/style.css`; no words, lessons or saves changed. Test: `tests/sideways.mjs`.
 
