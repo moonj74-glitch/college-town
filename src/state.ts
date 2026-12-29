@@ -181,7 +181,8 @@ export class IndexedStore implements StorageBackend {
  // connection refuses every later save, so it is opened again once.
  private async tx(mode:IDBTransactionMode){try{return (await this.db()).transaction('progress',mode);}catch(e){if((e as DOMException|undefined)?.name!=='InvalidStateError')throw e;this.connection=undefined;return (await this.db()).transaction('progress',mode);}}
  async read(){const tx=await this.tx('readonly');return new Promise<unknown>((resolve,reject)=>{const r=tx.objectStore('progress').get('save');let value:unknown;r.onsuccess=()=>value=r.result;tx.oncomplete=()=>resolve(value);tx.onerror=tx.onabort=()=>reject(tx.error??Error('Could not read storage'));});}
- private async put(s:Save,key:string){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));});}
+ // commit() at once: a page that is being left no longer waits for the reply to put(), which used to drop the last change.
+ private async put(s:Save,key:string){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{tx.objectStore('progress').put(s,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error??Error('Save aborted'));tx.commit?.();});}
  async write(s:Save){return this.put(s,'save');}
  async swap(next:Save,o:Swap){const tx=await this.tx('readwrite');return new Promise<void>((resolve,reject)=>{const st=tx.objectStore('progress');let why:unknown;const stop=(e:unknown)=>{why=e;tx.abort();};
   tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(why??tx.error??Error('Save aborted'));

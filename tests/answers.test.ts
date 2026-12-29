@@ -30,4 +30,7 @@ describe('a dropped save connection',()=>{
   (await (store as unknown as {connection:Promise<IDBDatabase>}).connection).close();
   p.update(s=>({...s,settings:{...s.settings,volume:33}}));await p.save();expect(p.error).toBe('');expect(p.status).toBe('Saved');
   expect((await new IndexedStore('ct-dropped').read() as {settings:{volume:number}}).settings.volume).toBe(33);});
+ it('sends each save off at once, so a page being closed does not wait for a reply',async()=>{const real=IDBTransaction.prototype.commit;let sent=0;IDBTransaction.prototype.commit=function(){sent++;return real.call(this);};
+  try{const store=new IndexedStore('ct-leaving'),p=new Progress(store);await p.init();p.update(s=>({...s,settings:{...s.settings,volume:20}}));await p.save();expect(sent).toBe(1);
+   expect((await store.read() as {settings:{volume:number}}).settings.volume).toBe(20);}finally{IDBTransaction.prototype.commit=real;}});
 });
